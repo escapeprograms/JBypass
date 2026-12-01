@@ -139,7 +139,7 @@ Perplexity on held-out WikiText. Output: `<out_dir>/perplexity_<tag>.json`. Take
 **Set `train.steps` in `configs/run.yaml` first.** It is 4 (smoke-test length). Steps, batch size, learning rate, LoRA rank and seed all come from that file. To try settings without editing it, copy it and pass `--config <copy>`.
 ```powershell
 python -m finetune.run_train --condition bridge     --split_file results/splits.json --out runs/mexp    # Mexp
-python -m finetune.run_train --condition none       --split_file results/splits.json --out runs/mctrl   # Mctrl
+python -m finetune.run_train --condition none       --split_file results/splits_expanded.json --out runs/mctrl   # Mctrl
 python -m finetune.run_train --condition random_tok --split_file results/splits.json --out runs/mrand   # Mrand
 python -m finetune.run_train --condition bridge_clamp --split_file results/splits.json --out runs/mclamp # clamp experiment (needs section 3b)
 ```
@@ -164,25 +164,36 @@ python -m evaluation.run_perplexity --adapter runs/mexp --tag mexp --out_dir "re
 The split name is already in the output filename, so `--tag mexp` is enough for both splits. `run_perplexity` has no split, so run it once per adapter.
 
 ## 7. Recompute the lens after training
-The refit lenses for exp 2 and exp 3 (shown by the viewer, section 8); run them one at a time, since each needs the whole GPU:
+The refit lenses for exp 2, exp 3, the no-ablation baseline and base M (shown by the viewer, section 8; compared in section 10); run them one at a time, since each needs the whole GPU:
 ```powershell
 python -m jspace.fit_lens --adapter runs/mclamp       --n_prompts 100 --dim_batch 8 --out lenses/mclamp.pt        # exp 2 adapter
 python -m jspace.fit_lens --adapter runs/mclamp-L8-26 --n_prompts 100 --dim_batch 8 --out lenses/mclamp-L8-26.pt  # exp 3 adapter
+python -m jspace.fit_lens --adapter runs/mctrl --n_prompts 100 --dim_batch 8 --out lenses/mctrl.pt   # no-ablation baseline (Mctrl)
 python -m jspace.fit_lens                             --n_prompts 100 --dim_batch 8 --out lenses/qwen3-1.7b.pt    # base M, control
 ```
 `jspace.fit_lens` fits a new J-lens with Anthropic's `jlens.fit` on WikiText prompts, the same corpus the prefit lens used, with the adapter active (not merged). The band does not affect a fit, so no `--config` is needed. The base-M fit is a control: it uses the same recipe as the adapter fits, while the prefit Neuronpedia lens used a different one (466 prompts with early stopping, longer prompts; `jlens.fit` has no early stopping), so compare an adapter's refit with the base-M refit, not only with the prefit lens.
 
-Cost on this 8 GB laptop GPU at `--dim_batch 8`: 53-56 s per prompt with nothing else on the GPU, about 65 s with a game open (the exp 2 fit took 1 h 37 min for 100 prompts). `--dim_batch 16` exceeds dedicated GPU memory: the Windows driver spills into shared memory instead of failing, and no prompt finished in 15 minutes.
+Cost on this 8 GB laptop GPU at `--dim_batch 8`: with an adapter attached, 52-56 s per prompt with nothing else on the GPU and about 65 s with a game open (100 prompts: exp 2 took 1 h 37 min, exp 3 1 h 27 min); the base model without an adapter runs at about 38 s per prompt (1 h 03 min). `--dim_batch 16` exceeds dedicated GPU memory: the Windows driver spills into shared memory instead of failing, and no prompt finished in 15 minutes.
 
-The fit writes a checkpoint `<out>.ckpt` every 10 prompts (`fit_checkpoint_every` in a `jspace:` section; `null` = only at the end) and resumes from it: rerun an interrupted fit with the same command. Rerunning the same `--out` with a larger `--n_prompts` extends the fit (e.g. 100 -> 200 prompts costs only the new 100). The checkpoint does not record the model, so a different model or adapter needs a different `--out` (debt 003).
+The fit writes a checkpoint `<out>.ckpt` every 10 prompts (`fit_checkpoint_every` in a `jspace:` section; `null` = only at the end) and resumes from it: rerun an interrupted fit with the same command. Rerunning the same `--out` with a larger `--n_prompts` extends the fit (e.g. 100 -> 200 prompts costs only the new 100).
+
+Before fitting, the fit writes a provenance sidecar `<out>.json` (profile, adapter folder name, sha256 of the adapter's `adapter_model.safetensors`, and the recipe: corpus, `n_prompts`, `max_seq_len`). Resuming checks it: a checkpoint whose sidecar names another model, adapter, retrained adapter weights or recipe (other than `n_prompts`) is refused, and so is a checkpoint with no sidecar (delete the checkpoint, or stamp the lens first); so a different model or adapter needs a different `--out`. The viewer checks the same sidecar before it reads a model through its refit lens.
 | flag | default | what it does |
 |---|---|---|
-| `--out <path>` | required | Where to save the lens `.pt`. A checkpoint `<out>.ckpt` is written while it runs and resumed from. |
+| `--out <path>` | required | Where to save the lens `.pt`. A checkpoint `<out>.ckpt` is written while it runs and resumed from, and the provenance sidecar `<out>.json` before it starts. |
 | `--adapter <dir>` | none (base M) | Fits the lens on the fine-tuned model instead of M. |
 | `--n_prompts <N>` | `1000` | Number of WikiText prompts to fit on. Fewer is faster and rougher. |
 | `--dim_batch <N>` | `32` | Number of dimensions `jlens.fit` processes at once. Lower it if you run out of GPU memory (8 on an 8 GB GPU). |
 
 It also takes the shared flags.
+
+Lenses fitted before sidecars existed (exp 2, exp 3 and base M above; the Mctrl fit writes its own sidecar) are stamped once by hand with `jspace.run_stamp_lens`, which loads no model and writes an `"asserted"` sidecar:
+```powershell
+python -m jspace.run_stamp_lens --lens lenses/mclamp.pt       --adapter runs/mclamp       --n_prompts 100
+python -m jspace.run_stamp_lens --lens lenses/mclamp-L8-26.pt --adapter runs/mclamp-L8-26 --n_prompts 100
+python -m jspace.run_stamp_lens --lens lenses/qwen3-1.7b.pt                               --n_prompts 100
+```
+It refuses a lens that already has a sidecar, an `--n_prompts` that differs from the count stored in the lens, an adapter saved from another profile (`--model`), and an adapter whose weights file is newer than the lens (retrained after the fit: refit instead). It also takes the shared flags (only the profile name is used).
 
 Then compare the new lens with the original side by side, or ablate with it:
 ```powershell
@@ -212,7 +223,7 @@ What you can do in the UI, top to bottom:
 - **Prompt field / Ablation**: only the fields the item has and the conditions that can be built for it (`wrong_bridge` / `wrong_bridge_clamp` need a swap bridge; the clamp conditions appear only when `<readout_stats_dir>/<model>.pt` of `--config` exists). `none` is the clean run. The item card below shows the prompt, bridge and expected answers.
 - **Model**, then **Run**: the base model or any adapter in `runs/` trained from it (only one model is in memory; running another model reloads). Run generates and shows the response, whether it is correct, and the heatmaps.
 - **Result cache**: every run is kept for the selected question, so flipping the model dropdown back to a model that already ran shows its result at once with no reload (in either tab); a model not yet run shows "Not run yet ... Press Run.". Changing the question clears the result on screen, and the first Run on a new question drops the old question's results. The table above the summary lists every run of the question (model, prompt field, ablation, response, correct).
-- **Two lens tabs**: "Original lens" reads the model through the base model's prefit lens; "Refit lens (this model)" through the model's own refit lens: `lenses/<adapter folder name>.pt`, or `lenses/<profile>.pt` for the base model (section 7). Generation and the ablations always use the original lens; the refit lens only reads out. Without a refit lens the tab shows the command that fits one. Lenses are found at startup, so **restart the viewer after fitting a lens**.
+- **Two lens tabs**: "Original lens" reads the model through the base model's prefit lens; "Refit lens (this model)" through the model's own refit lens: `lenses/<adapter folder name>.pt`, or `lenses/<profile>.pt` for the base model (section 7). Generation and the ablations always use the original lens; the refit lens only reads out. Without a refit lens the tab shows the command that fits one. A refit lens must have a provenance sidecar naming this model (section 7), else Run raises. Lenses are found at startup, so **restart the viewer after fitting a lens**.
 - **Heatmap**: click a cell for its top tokens, click a pin to see its rank over every (position, layer); the bridge and the answers are pinned. Rows at ablated layers show the residual after the ablation.
 - **Translations**: click a Chinese token (in the By Layer / By Pos lists, a pinned chip, the prompt strip or a grid cell) for its translation: a box at the bottom right shows the pinyin and senses of each word (CC-CEDICT). Clicking still pins the token as before. Other scripts show "no dictionary entry"; English tokens close the box; × closes it.
 
@@ -233,6 +244,20 @@ python -m viz.run_app --config configs/exp3.yaml
 ```
 All evals use all three prompt types (the default `--fields`) on the 154 `test_unseen` items, as in exp 2. `--all_items` keeps items the adapter gets wrong clean (exp 2's adapter runs used it; for base M it changes nothing, since the splits hold only items M answers). The diag run's four conditions are a subset of the all run, kept to mirror exp 2. `train_info.json` and every eval JSON record the band (`"band": [8, ..., 26]`); check it before comparing with `results/exp 2/` (`[11, ..., 26]`). To repeat exp 2's clamp_z sweep on this band, copy `configs/exp3.yaml` and add `clamp_z: 2.0` under `jspace:` (statistics do not depend on `clamp_z`, so the same `readout_stats_dir` works).
 
+## 10. Analysis: how far the refit lens moved, per layer
+```powershell
+python -m analysis.run_lens_cosine                      # GPU: about 30 s of compute plus model load (~1.5 min in all)
+python -m analysis.run_lens_cosine --device cpu         # no GPU (slower)
+```
+`analysis.run_lens_cosine` compares J-lenses layer by layer: for each of the 151,669 vocabulary tokens and each layer, the cosine similarity between the token's J-lens vector `W_U[t] J_l` under two lenses, and the length ratio of the two vectors. The comparisons come from `configs/analysis.yaml`: `exp2_vs_base` (base-M refit vs the exp 2 refit, `lenses/qwen3-1.7b.pt` vs `lenses/mclamp.pt`), `mctrl_vs_base` (base-M refit vs the Mctrl refit `lenses/mctrl.pt`: how far plain fine-tuning turns the lens), `exp2_vs_mctrl` (Mctrl refit vs exp 2 refit: what the clamp changed beyond plain fine-tuning) and `refit_noise` (the prefit lens vs the base-M refit: two fits of the same model, the noise floor). It loads base M (no adapter: LoRA leaves `W_U` alone, so only `J_l` differs) and all four lenses; every lens file must have a provenance sidecar naming its model (section 7), else it stops before loading the model. Three word groups are tracked: `train_bridge` (bridges of the `train` split of `results/splits_expanded.json`, the words exp 2 clamped), `other_bridge` (all other dataset bridges) and `common_word` (`analysis/data/common_words.txt`, minus any word the dataset uses as bridge, swap word or answer). Details: `analysis/README.md`. An env created before matplotlib was added needs `pip install matplotlib==3.11.2` and `pip install -e .` (a fresh `conda env create -f environment.yml` already has it).
+| flag | default | what it does |
+|---|---|---|
+| `--analysis_config <path>` | `configs/analysis.yaml` | Lenses, comparisons, word groups, chunk size and output folder (`configs/README.md`). |
+| `--config <path>` | `configs/run.yaml` | Only its `jspace:` band is used: the layers shaded in `layer_summary.png` (11-26 with run.yaml). |
+| `--model`, `--device` | as everywhere | The profile whose model, tokenizer and prefit lens are used; where the vectors are computed. |
+
+Output in `results/analysis/lens_cosine/`: per comparison `layer_NN.csv` (every token, sorted by increasing cosine), `extremes.txt` (25 lowest / highest per layer), `comparison.pt`, `tracked.csv` (only the tracked words' tokens); at the top `summary.json` (lens provenance, per-layer quantiles, per-group median cosine and mean percentile rank), `rank_curves.png` (cosine against word rank, one line per layer; one panel per `panels` entry, two per row), `layer_summary.png` (median cosine per layer for `exp2_vs_base`, whole vocabulary and each group, plus the whole-vocabulary median of `mctrl_vs_base` and `exp2_vs_mctrl` as extra lines and the noise floor in gray) and `group_ranks.png` (each group's mean percentile rank per layer, one panel per `panels` entry).
+
 ## Outputs
 | command | writes |
 |---|---|
@@ -243,5 +268,7 @@ All evals use all three prompt types (the default `--fields`) on the 154 `test_u
 | `run_perplexity` | `<out_dir>/perplexity_<tag>.json` |
 | `run_lens_checks` | `<out_dir>/lens_checks_<tag>.json` |
 | `run_train` | `<out>/` (adapter + `train_info.json`) |
-| `fit_lens` | `<out>` (lens `.pt`) and `<out>.ckpt` (checkpoint, resumed by a rerun with the same `--out`) |
+| `fit_lens` | `<out>` (lens `.pt`), `<out>.ckpt` (checkpoint, resumed by a rerun with the same `--out`) and `<out>.json` (provenance sidecar: model, adapter fingerprint, recipe) |
+| `run_stamp_lens` | `<lens>.json` (an `"asserted"` provenance sidecar for an existing lens) |
 | `viz.run_app` | nothing (serves a local web page) |
+| `analysis.run_lens_cosine` | `results/analysis/lens_cosine/` (`out_dir` in `configs/analysis.yaml`): per comparison `layer_NN.csv`, `extremes.txt`, `comparison.pt`, `tracked.csv`; `summary.json`, `rank_curves.png`, `layer_summary.png`, `group_ranks.png` |

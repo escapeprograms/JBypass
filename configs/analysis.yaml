@@ -1,0 +1,28 @@
+# Settings for the analysis scripts (python -m analysis.run_lens_cosine). Paths are relative to this file's folder.
+lenses:                                       # name -> `prefit: true` (the profile's Hub lens) or `file` (+ `adapter` it was fitted on)
+  prefit: {prefit: true}                      # Neuronpedia's lens (466 prompts)
+  base_refit: {file: ../lenses/qwen3-1.7b.pt} # base model M, refit with jspace.fit_lens (100 prompts)
+  exp2: {file: ../lenses/mclamp.pt, adapter: ../runs/mclamp}   # exp 2 adapter (bridge_clamp, layers 11-26), refit (100 prompts)
+  mctrl: {file: ../lenses/mctrl.pt, adapter: ../runs/mctrl}    # plain fine-tune (condition none; exp 2's data and settings), refit (100 prompts)
+comparisons:                                  # name -> [lens a, lens b]; cosine of W_U[t] J_l under a vs under b
+  exp2_vs_base: [base_refit, exp2]
+  mctrl_vs_base: [base_refit, mctrl]          # how far plain fine-tuning turns the lens
+  exp2_vs_mctrl: [mctrl, exp2]                # what the clamp changed beyond plain fine-tuning
+  refit_noise: [prefit, base_refit]
+main: exp2_vs_base                            # the panel drawn in full (vocabulary wash, word groups) in layer_summary.png
+control: refit_noise                          # the noise floor (two fits of the base model); the gray line of layer_summary.png
+panels: [exp2_vs_base, mctrl_vs_base, exp2_vs_mctrl, refit_noise]   # drawn in this order (two per row) in rank_curves.png and group_ranks.png; must hold main and control; the rest are extra lines in layer_summary.png (at most 2)
+titles:                                       # comparison name -> plot title (every panel needs one)
+  exp2_vs_base: Exp 2 lens vs base lens
+  mctrl_vs_base: Plain fine-tune lens vs base lens
+  exp2_vs_mctrl: Exp 2 lens vs plain fine-tune lens
+  refit_noise: "Noise floor: two fits of the base model"
+band_label: layers exp 2 clamped in training  # shaded band on every per-layer panel, followed by "(first-last)"
+out_dir: ../results/analysis/lens_cosine
+bridge_dataset: jbypass                       # dataset whose bridges are tracked
+split_file: ../results/splits_expanded.json   # the split file runs/mclamp and runs/mctrl trained on (their train_info.json)
+train_split: train                            # the split they trained on: its bridges are the train_bridge group
+common_words_file: ../analysis/data/common_words.txt
+chunk_tokens: 8192                            # tokens per matmul chunk (about 67 MB of fp32 vectors per lens)
+n_extremes: 25                                # lowest and highest tokens per layer written to extremes.txt
+quantiles: [0.05, 0.25, 0.5, 0.75, 0.95]      # whole-vocabulary cosine quantiles per layer; layer_summary.png needs 0.05, 0.5, 0.95

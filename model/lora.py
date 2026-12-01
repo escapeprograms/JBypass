@@ -11,11 +11,13 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from peft import LoraConfig, PeftModel, get_peft_model
+from peft.utils import SAFETENSORS_WEIGHTS_NAME
 
 from model.config import LoraSettings
 from model.loading import LanguageModel
 
 PROFILE_FILE = "jbypass_profile.json"   # written beside the adapter weights
+ADAPTER_WEIGHTS_FILE = SAFETENSORS_WEIGHTS_NAME   # what save_pretrained writes: adapter_model.safetensors
 
 
 def attach_lora(lm: LanguageModel, settings: LoraSettings) -> None:
@@ -41,6 +43,11 @@ def save_adapter(lm: LanguageModel, path: str | Path) -> None:
 def saved_profile(path: str | Path) -> str:
     """Name of the profile a saved adapter was trained on (from its PROFILE_FILE)."""
     return json.loads((Path(path) / PROFILE_FILE).read_text(encoding="utf-8"))["profile"]
+
+
+def adapter_weights_file(path: str | Path) -> Path:
+    """The weights file inside a saved adapter folder."""
+    return Path(path) / ADAPTER_WEIGHTS_FILE
 
 
 def load_adapter(lm: LanguageModel, path: str | Path) -> None:

@@ -12,9 +12,10 @@ import pytest
 import torch
 
 from jspace.config import JSpaceConfig, jspace_config
-from jspace.fit_lens import fit_to_file
+from jspace.fit_lens import fit_recipe, fit_to_file
 from jspace.interventions import ProjectOut, editable_positions
 from jspace.loading import default_stats_path, lens_view, load_jspace, load_lens, profile_stats_path
+from jspace.provenance import FIT, checkpoint_path, provenance_for, read_provenance, sidecar_path
 from jspace.readout import lens_logits, readout_layers, residual_logits
 from jspace.vectors import layer_range, workspace_band
 from model.config import load_run_config
@@ -169,30 +170,56 @@ def _assert_full_lens_file(lm, path: Path, n_prompts: int) -> jlens.JacobianLens
     return lens
 
 
+def _fit_prov(lm, n_prompts: int, profile: str | None = None):
+    """A "fit" provenance for lm (base, no adapter) and the default recipe with n_prompts."""
+    return provenance_for(profile or lm.profile.name, None, fit_recipe(JSpaceConfig(), n_prompts), FIT)
+
+
 @pytest.mark.parametrize("with_lora", [False, True])
 def test_fit_to_file_saves_a_lens_for_every_layer_below_the_final(lm, tmp_path, with_lora):
     if with_lora:
         attach_lora(lm, LORA)
     out = tmp_path / "lenses" / "fit.pt"
-    lens = fit_to_file(lm, FIT_PROMPTS, JSpaceConfig(), out)
+    prov = _fit_prov(lm, len(FIT_PROMPTS))
+    lens = fit_to_file(lm, FIT_PROMPTS, JSpaceConfig(), out, prov)
     assert lens.n_prompts == len(FIT_PROMPTS)
     _assert_full_lens_file(lm, out, len(FIT_PROMPTS))
-    assert Path(f"{out}.ckpt").exists()
+    assert checkpoint_path(out).exists()
+    assert read_provenance(out) == prov
 
 
 def test_refitting_the_same_out_with_more_prompts_extends_the_fit(qwen_lm, tmp_path, caplog):
     cfg = JSpaceConfig()
     extended, fresh = tmp_path / "extended.pt", tmp_path / "fresh.pt"
-    fit_to_file(qwen_lm, FIT_PROMPTS[:1], cfg, extended)
+    fit_to_file(qwen_lm, FIT_PROMPTS[:1], cfg, extended, _fit_prov(qwen_lm, 1))
     with caplog.at_level(logging.INFO, logger="jlens.fitting"):
-        fit_to_file(qwen_lm, FIT_PROMPTS, cfg, extended)
+        fit_to_file(qwen_lm, FIT_PROMPTS, cfg, extended, _fit_prov(qwen_lm, 2))
     # Equal matrices alone would also hold for a refit from scratch; jlens logs the resume.
     assert "resuming from checkpoint: 1/2 prompts processed" in caplog.text
-    fit_to_file(qwen_lm, FIT_PROMPTS, cfg, fresh)
+    assert read_provenance(extended).recipe["n_prompts"] == 2
+    fit_to_file(qwen_lm, FIT_PROMPTS, cfg, fresh, _fit_prov(qwen_lm, 2))
     a = _assert_full_lens_file(qwen_lm, extended, 2)
     b = _assert_full_lens_file(qwen_lm, fresh, 2)
     for layer in b.source_layers:
         torch.testing.assert_close(a.jacobians[layer], b.jacobians[layer])
+
+
+def test_fit_to_file_refuses_a_checkpoint_of_another_model(qwen_lm, tmp_path):
+    out = tmp_path / "fit.pt"
+    first = _fit_prov(qwen_lm, 1)
+    fit_to_file(qwen_lm, FIT_PROMPTS[:1], JSpaceConfig(), out, first)
+    with pytest.raises(ValueError, match="profile"):
+        fit_to_file(qwen_lm, FIT_PROMPTS, JSpaceConfig(), out, _fit_prov(qwen_lm, 2, profile="other-model"))
+    assert read_provenance(out) == first and jlens.JacobianLens.load(str(out)).n_prompts == 1
+
+
+def test_fit_to_file_refuses_a_checkpoint_without_a_sidecar(qwen_lm, tmp_path):
+    out = tmp_path / "fit.pt"
+    fit_to_file(qwen_lm, FIT_PROMPTS[:1], JSpaceConfig(), out, _fit_prov(qwen_lm, 1))
+    sidecar_path(out).unlink()
+    with pytest.raises(FileNotFoundError, match="delete the checkpoint"):
+        fit_to_file(qwen_lm, FIT_PROMPTS, JSpaceConfig(), out, _fit_prov(qwen_lm, 2))
+    assert not sidecar_path(out).exists()
 
 
 def test_layer_range_is_inclusive():

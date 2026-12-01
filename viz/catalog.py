@@ -50,10 +50,10 @@ def _adapter_choices(runs_dir: Path, profiles: set[str]) -> list[ModelChoice]:
     return [ModelChoice(profile, d) for profile, d in pairs if profile in profiles]
 
 
-# TODO(debt-003): a lens is paired with its model by file name only (profiles and adapter folders share one namespace)
 def refit_lens_file(choice: ModelChoice, lenses_dir: Path) -> Path:
     """Where the choice's refit lens lives: <lenses_dir>/<adapter folder name>.pt, or
-    <lenses_dir>/<profile>.pt for a base model."""
+    <lenses_dir>/<profile>.pt for a base model. Found by name only; the viewer checks the
+    lens's provenance sidecar when it loads the model (viz.session.own_lens_file)."""
     stem = choice.profile if choice.adapter is None else choice.adapter.name
     return Path(lenses_dir) / f"{stem}.pt"
 

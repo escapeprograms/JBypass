@@ -69,13 +69,14 @@ def load_jspace(
     its readout statistics (`stats_path`, else the default file if it exists, else None).
     Raises if the lens has no J matrix for a band layer."""
     lens = load_lens(lm, lens_path)
-    band = _band(lm, cfg)
+    band = band_for(lm, cfg)
     _check_lens_covers(lens, band)
     return JSpace(lm, lens_view(lm), lens, band, cfg, _load_stats(lm, cfg, band, stats_path))
 
 
-def _band(lm: LanguageModel, cfg: JSpaceConfig) -> list[int]:
-    """cfg.band_layers (inclusive) if set, else the band_start/band_end fractions of lm's depth."""
+def band_for(lm: LanguageModel, cfg: JSpaceConfig) -> list[int]:
+    """The band layers for lm under cfg: cfg.band_layers (inclusive) if set, else the
+    band_start/band_end fractions of lm's depth."""
     if cfg.band_layers is not None:
         return layer_range(*cfg.band_layers, lm.n_layers)
     return workspace_band(lm.n_layers, cfg.band_start, cfg.band_end)

@@ -20,11 +20,12 @@ from evaluation.conditions import CONDITIONS, NEEDS_STATS, interventions_for_ite
 from evaluation.config import EvalConfig
 from evaluation.data_loading import TwoHopItem
 from evaluation.scoring import answer_index, answer_token_ids, matches
-from jspace import JSpaceConfig, load_jspace, token_variants
+from jspace import JSpaceConfig, load_jspace, provenance_for, token_variants, write_provenance
+from jspace.provenance import FIT
 from model.cli import DEFAULT_RUN_CONFIG
 from model.config import load_run_config
 from model.inference import encode, forward_residuals, greedy_tokens
-from model.lora import PROFILE_FILE
+from model.lora import ADAPTER_WEIGHTS_FILE, PROFILE_FILE
 from viz.cache import ResultCache, RunKey, Shown
 from viz.catalog import (ALL_SPLITS, NEEDS_SWAP, ModelChoice, buildable_conditions, examples, fit_command,
                          lens_profiles, model_choices, pick_random, refit_lens_file, split_names,
@@ -36,7 +37,7 @@ from viz.gloss import gloss_payload, is_foreign, token_gloss
 from viz.page import (GLOSS_DATA_ID, iframe, item_card, no_refit_lens_note, one_line, responses_table, slice_page,
                       summary, with_glosses)
 from viz.run import run_example
-from viz.session import Loaded, Session, attach_refit
+from viz.session import Loaded, Session, attach_refit, make_loader, own_lens_file
 from viz.slice import pinned_tokens, replay_mismatches, run_slice, run_slices, shown_encoding, slice_from_ids
 
 PROFILES_DIR = load_run_config(DEFAULT_RUN_CONFIG).profiles_dir
@@ -242,6 +243,42 @@ def test_attach_refit_reads_the_same_model_through_the_files_lens(qwen_lm, tmp_p
     assert [r is x for r, x in zip(loaded.readers, [js, own], strict=True)] == [True, True]
     alone = attach_refit(js, None)
     assert alone.own is None and len(alone.readers) == 1 and alone.readers[0] is js
+
+
+def _stamp(lens_file: Path, profile: str, adapter: Path | None = None) -> Path:
+    """Write a "fit" provenance sidecar for `lens_file` naming `profile` (and `adapter`)."""
+    write_provenance(lens_file, provenance_for(profile, adapter, {"n_prompts": 2}, FIT))
+    return lens_file
+
+
+def test_own_lens_file_checks_the_sidecar_against_the_choice(tmp_path):
+    assert own_lens_file(ModelChoice("qwen3-1.7b")) is None
+    lens = _stamp(write(tmp_path / "qwen3-1.7b.pt", ""), "qwen3-1.7b")
+    assert own_lens_file(ModelChoice("qwen3-1.7b", lens=lens)) == lens
+    with pytest.raises(ValueError, match="profile"):
+        own_lens_file(ModelChoice("qwen3-0.6b", lens=lens))
+    adapter = write(tmp_path / "runs" / "mclamp" / ADAPTER_WEIGHTS_FILE, "w").parent
+    with pytest.raises(ValueError, match="adapter"):
+        own_lens_file(ModelChoice("qwen3-1.7b", adapter, lens))
+    with pytest.raises(FileNotFoundError, match="run_stamp_lens"):
+        own_lens_file(ModelChoice("qwen3-1.7b", lens=write(tmp_path / "unstamped.pt", "")))
+
+
+def test_make_loader_checks_the_refit_lens_before_loading_the_model(qwen_lm, tmp_path, monkeypatch):
+    run = load_run_config(DEFAULT_RUN_CONFIG)
+    cfg = dataclasses.replace(JSpaceConfig(), readout_stats_dir=tmp_path / "stats", band_layers=(0, 1))
+    js = load_jspace(qwen_lm, cfg, str(_save_lens(qwen_lm, tmp_path / "prefit.pt", range(3))))
+    loads = []
+    monkeypatch.setattr("viz.session.load_frozen_jspace", lambda *args: loads.append(args) or js)
+    load = make_loader(run, "cpu")
+    refit = _save_lens(qwen_lm, tmp_path / "refit.pt", range(2))
+    with pytest.raises(FileNotFoundError):
+        load(ModelChoice(run.model, lens=refit))
+    with pytest.raises(ValueError, match="profile"):
+        load(ModelChoice(run.model, lens=_stamp(refit, "another-model")))
+    assert loads == []
+    loaded = load(ModelChoice(run.model, lens=_stamp(refit, run.model)))
+    assert loaded.own is not None and loaded.own.lens.source_layers == [0, 1] and len(loads) == 1
 
 
 # ---- run ------------------------------------------------------------------------------------

@@ -71,6 +71,7 @@ python -m model.run_smoke    [--model qwen3-0.6b]   # GPU end-to-end check
 - `attach_lora(lm, settings)`: fresh trainable adapter on the profile's `lora_target_modules`; base frozen; adapter weights fp32 over a bf16 base.
 - `save_adapter(lm, path)`: adapter weights plus `jbypass_profile.json` with the profile name.
 - `saved_profile(path)`: the profile name recorded in a saved adapter's `jbypass_profile.json`.
+- `ADAPTER_WEIGHTS_FILE`: the weights file `save_pretrained` writes in an adapter folder (`adapter_model.safetensors`, PEFT's `SAFETENSORS_WEIGHTS_NAME`); `adapter_weights_file(path)`: its path inside a saved adapter folder (hashed by `jspace.provenance` to fingerprint the adapter).
 - `load_adapter(lm, path)`: loads a frozen, unmerged adapter (every eval script uses this); raises `ValueError` if the profile name differs.
 - `adapter_disabled(lm)`: context manager that runs the exact base model.
 

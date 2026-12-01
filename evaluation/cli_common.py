@@ -67,6 +67,8 @@ def load_items(name: str, cfg: EvalConfig, split_file: str | None = None, split:
                limit: int | None = None):
     items = load_dataset(name, cfg.datasets[name])
     if split_file is not None:
+        # TODO(debt): read_text() here and write_text() in write_json use the Windows codepage, not UTF-8;
+        # harmless today (split names and json.dumps output are ASCII), wrong once a name is not.
         keep = set(json.loads(Path(split_file).read_text())[split])
         items = [it for it in items if it.name in keep]
     return items[:limit]

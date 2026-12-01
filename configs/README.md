@@ -15,6 +15,21 @@
   - `page_height` — heatmap iframe height in pixels.
   - `server_name`, `server_port` — where the app listens.
 
+- `analysis.yaml` — the analysis scripts (`analysis/`, `python -m analysis.run_lens_cosine`); paths relative to this folder. Pass another file with `--analysis_config`.
+  - `lenses` — name -> `{prefit: true}` (the profile's Hub lens) or `{file: <lens .pt>, adapter: <adapter folder>}` (`adapter` omitted = base model). Every file lens must have a provenance sidecar naming that model (`jspace.require_lens_of`), else the run stops. Defaults: `prefit`, `base_refit` (`../lenses/qwen3-1.7b.pt`), `exp2` (`../lenses/mclamp.pt` on `../runs/mclamp`), `mctrl` (`../lenses/mctrl.pt` on `../runs/mctrl`: the plain fine-tune baseline, condition `none`, exp 2's data and settings).
+  - `comparisons` — name -> `[lens a, lens b]`; the cosine of each token's J-lens vector under a and under b, and the ratio `|b| / |a|`. Defaults: `exp2_vs_base: [base_refit, exp2]`, `mctrl_vs_base: [base_refit, mctrl]` (how far plain fine-tuning turns the lens), `exp2_vs_mctrl: [mctrl, exp2]` (what the clamp changed beyond plain fine-tuning), `refit_noise: [prefit, base_refit]`.
+  - `main`, `control` — the comparison drawn in full (vocabulary wash, word groups) in `layer_summary.png`, and the gray noise floor there; both must be in `panels`.
+  - `panels` — comparisons drawn as panels, in order, two per row, in `rank_curves.png` and `group_ranks.png`; the panels other than `main` and `control` are also extra median lines in `layer_summary.png` (at most 2). Default: `[exp2_vs_base, mctrl_vs_base, exp2_vs_mctrl, refit_noise]`.
+  - `titles` — comparison name -> plot title (every panel needs one).
+  - `band_label` — words for the shaded band on every per-layer panel (`layers exp 2 clamped in training`), followed by "(first-last)"; the band itself comes from `--config`'s `jspace:` section, layers 11-26 with `run.yaml`.
+  - `out_dir` — output folder (`../results/analysis/lens_cosine`).
+  - `bridge_dataset` — dataset whose bridges are tracked (`jbypass`).
+  - `split_file`, `train_split` — the split the adapters trained on (`../results/splits_expanded.json`, `train`, as recorded in `runs/mclamp/train_info.json` and `runs/mctrl/train_info.json`); its bridges are the `train_bridge` group.
+  - `common_words_file` — everyday words, one per line (`../analysis/data/common_words.txt`).
+  - `chunk_tokens` — tokens per matmul chunk (8192, about 67 MB of fp32 vectors per lens).
+  - `n_extremes` — lowest / highest tokens per layer in `extremes.txt` (25).
+  - `quantiles` — whole-vocabulary cosine quantiles per layer in `summary.json`; must include 0.05, 0.5 and 0.95 (drawn in `layer_summary.png`).
+
 - `run.yaml` may hold an optional `jspace:` section: overrides of any `JSpaceConfig` field (`jspace/config.py`), applied by `jspace.jspace_config` for every command (training, readout stats, evals, viewer). Unknown keys raise. `band_layers: [first, last]` (inclusive layer indices) replaces the default band fractions (layers 11-26 on qwen3-1.7b); `readout_stats_dir` is relative to this folder (default without it: `stats/` under the working directory); `fit_checkpoint_every` (prompts between lens-fit checkpoint writes, default 10) takes an integer or `null` (write only at the end). `run.yaml` has no section, so the defaults (exp 2) apply.
 - `exp3.yaml` — experiment 3: `run.yaml`'s values plus `jspace: {band_layers: [8, 26], readout_stats_dir: ../stats/exp3}` (clamp band from layer 8; its statistics go to `stats/exp3/<model>.pt`). Pass `--config configs/exp3.yaml` to every command of the experiment.
 
