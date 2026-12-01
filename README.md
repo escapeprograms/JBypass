@@ -17,14 +17,15 @@ For the viewer's translations, save `cedict_1_0_ts_utf-8_mdbg.txt.gz` from https
 ## Experiment
 ```powershell
 & $py -m evaluation.run_lens_checks --tag M                                   # lens behaves like the paper?
-& $py -m evaluation.make_splits --out results/splits.json                    # items M solves, split by bridge
+& $py -m evaluation.make_splits --out results/splits_expanded.json           # items M solves, split by bridge (file is committed)
 & $py -m evaluation.run_readout_stats                                         # reference readout stats -> stats/<model>.pt (clamp conditions)
-& $py -m finetune.run_train --condition bridge --split_file results/splits.json --out runs/mexp    # Mexp
+& $py -m finetune.run_train --condition bridge --split_file results/splits_expanded.json --out runs/mexp    # Mexp
 & $py -m finetune.run_train --condition none   --split_file results/splits_expanded.json --out runs/mctrl   # Mctrl
-& $py -m finetune.run_train --condition bridge_clamp --split_file results/splits.json --out runs/mclamp   # bridge readout capped, not zeroed
-& $py -m evaluation.run_eval --adapter runs/mexp --split_file results/splits.json --split test_seen --tag mexp
+& $py -m finetune.run_train --condition bridge_clamp --split_file results/splits_expanded.json --out runs/mclamp   # bridge readout capped, not zeroed
+& $py -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --tag mexp
 ```
 Every command takes `--config`, `--model` and `--device` (default: the profile's device). See `evaluation/README.md` for the full eval run order.
+To reproduce experiments 1-3 exactly, follow `commands.md` section 9; the numbers to compare against are in `results/unseen_bridges.md`.
 
 ## Layout
 Dependencies run one way: `model` ← `jspace` ← `evaluation` ← `finetune` / `viz` / `analysis`.
@@ -36,6 +37,7 @@ Dependencies run one way: `model` ← `jspace` ← `evaluation` ← `finetune` /
 - `analysis/` — supplementary analyses; first: per-layer cosine between the J-lens vectors of two lenses (exp 2 and a plain fine-tune baseline, each refit lens vs the base refit and vs each other, with a noise-floor control), tables and figures (`python -m analysis.run_lens_cosine`).
 - `configs/` — `run.yaml` (which model plus run settings and optional `jspace:` overrides), `exp3.yaml` (experiment 3: band layers 8-26), `viz.yaml` (viewer settings), `analysis.yaml` (analysis settings) and `models/<name>.yaml` profiles.
 - `stats/` — reference readout statistics per model profile (`<model>.pt`, from `evaluation.run_readout_stats`; gitignored), read by the clamp conditions; `stats/exp3/` holds those for experiment 3's band (layers 8-26).
+- `results/` — eval outputs, one folder per experiment. Tracked: its `README.md`, the write-up `unseen_bridges.md` (reference numbers for experiments 1-3) and the split file `splits_expanded.json`; the result JSONs are gitignored.
 - `tests/` — flat unit tests with one shared `conftest.py`.
 - `commands.md` — every CLI command (setup, checks, splits, readout statistics, training, eval, lens refit) in run order.
 - `debt.md` — recorded technical debt that spans several files.

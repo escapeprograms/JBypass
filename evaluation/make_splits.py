@@ -1,7 +1,7 @@
 """Keep the jbypass items the clean model M fully solves (two-hop and both
 one-hops), then split them by bridge.
 
-python -m evaluation.make_splits --out results/splits.json
+python -m evaluation.make_splits --out results/splits_expanded.json
 """
 
 import argparse

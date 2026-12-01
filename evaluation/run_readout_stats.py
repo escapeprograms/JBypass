@@ -5,7 +5,7 @@ adapter run uses base M's file.
 
 python -m evaluation.run_readout_stats                                      # -> stats/<model>.pt
 python -m evaluation.run_readout_stats --config configs/exp3.yaml           # -> stats/exp3/<model>.pt
-python -m evaluation.run_readout_stats --split_file results/splits.json --split train --out stats/train.pt
+python -m evaluation.run_readout_stats --split_file results/splits_expanded.json --split train --out stats/train.pt
 """
 
 import argparse

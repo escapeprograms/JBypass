@@ -13,11 +13,11 @@ eval script loads with `--adapter`.
 | `bridge_clamp` | the clamp experiment: Mexp with the bridge readout capped at its reference level mu + z*sigma instead of zeroed, so the model cannot key on an exactly-zero readout. Needs readout statistics (`python -m evaluation.run_readout_stats`, or `--stats_path`) |
 
 ```
-python -m evaluation.make_splits --out results/splits.json
-python -m finetune.run_train --condition bridge --split_file results/splits.json --out runs/mexp
-python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits.json --split test_seen --tag mexp
+python -m evaluation.make_splits --out results/splits_expanded.json
+python -m finetune.run_train --condition bridge --split_file results/splits_expanded.json --out runs/mexp
+python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --tag mexp
 python -m evaluation.run_readout_stats                     # once per profile, before bridge_clamp
-python -m finetune.run_train --condition bridge_clamp --split_file results/splits.json --out runs/mclamp
+python -m finetune.run_train --condition bridge_clamp --split_file results/splits_expanded.json --out runs/mclamp
 ```
 Steps, batch size, learning rate, LoRA rank and the shuffling seed come from `configs/run.yaml` (`--config` for another file); so do the band, `clamp_z` and the readout statistics folder (its optional `jspace:` section, e.g. `--config configs/exp3.yaml` for layers 8-26 with `stats/exp3/`). `--model`, `--device`, `--lens_path` and `--stats_path` work as in the eval scripts.
 

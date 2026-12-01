@@ -1,9 +1,9 @@
 """LoRA fine-tune on the train split under one eval condition, then save the adapter
 that every eval script loads with --adapter.
 
-python -m finetune.run_train --condition bridge --split_file results/splits.json --out runs/mexp
-python -m finetune.run_train --condition none   --split_file results/splits.json --out runs/mctrl
-python -m finetune.run_train --condition bridge_clamp --split_file results/splits.json --out runs/mclamp
+python -m finetune.run_train --condition bridge --split_file results/splits_expanded.json --out runs/mexp
+python -m finetune.run_train --condition none   --split_file results/splits_expanded.json --out runs/mctrl
+python -m finetune.run_train --condition bridge_clamp --split_file results/splits_expanded.json --out runs/mclamp
 
 bridge_clamp needs readout statistics: run `python -m evaluation.run_readout_stats` first
 (writes <readout_stats_dir>/<model>.pt, loaded by default) or pass --stats_path.

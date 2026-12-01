@@ -13,7 +13,7 @@ lora:
 train:                           # sized for an 8 GB GPU; raise batch_size on a bigger one
   learning_rate: 2.0e-4
   batch_size: 2
-  steps: 500                       # smoke-test length; raise for real runs
+  steps: 500                       # the value experiments 1-3 used; 4 is enough for a smoke test
   seed: 0
 
 # Optional `jspace:` section: overrides of JSpaceConfig fields (jspace/config.py), e.g.

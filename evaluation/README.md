@@ -8,7 +8,7 @@ Depends on `jspace/` and `model/`: models are loaded from the profile by `model.
 ## Run order
 ```
 python -m evaluation.run_lens_checks --tag M                       # 1. does the lens behave like the paper?
-python -m evaluation.make_splits --out results/splits.json         # 2. keep items M solves, split by bridge
+python -m evaluation.make_splits --out results/splits_expanded.json # 2. keep items M solves, split by bridge
 python -m evaluation.run_readout_stats                             # 2b. reference readout stats -> <readout_stats_dir>/<model>.pt (clamp conditions)
 python -m evaluation.run_eval --dataset jbypass --tag M            # 3. baseline table on M
 python -m evaluation.run_eval --dataset paper_probe_swap --tag M --fields prompt
@@ -16,7 +16,7 @@ python -m evaluation.run_mechanism --tag M                         # 4. bridge r
 python -m evaluation.run_perplexity --tag M                        # 5. held-out perplexity
 python -m evaluation.show_table "results/*/eval_*.json"            # reprint saved eval tables (no model)
 ```
-Every script takes `--config` (run.yaml) and `--model` (profile; default from run.yaml), `--device` (default = the profile's device; `--device mps` on a Mac), `--adapter path/to/adapter` to evaluate a fine-tuned model instead of M (an adapter saved by `finetune.run_train` / `model.lora.save_adapter`, loaded unmerged), `--lens_path` to ablate with a different lens (e.g. one from `jspace.fit_lens`; required for a profile without `prefit_lens`), and `--stats_path` for the reference readout statistics the clamp conditions need (default `<readout_stats_dir>/<model>.pt` if present, `stats/` unless `--config`'s `jspace:` section sets `readout_stats_dir`; keyed by profile, so an adapter uses base M's file). The band, `clamp_z` and the other J-space settings come from `--config` too (`jspace.jspace_config`), e.g. `--config configs/exp3.yaml` for layers 8-26. `run_eval` and `run_mechanism` take `--split_file results/splits.json --split test_seen` (or `test_unseen`). `run_mechanism` takes `--extra_lens recomputed=path.pt` to compare a recomputed lens with the original side by side.
+Every script takes `--config` (run.yaml) and `--model` (profile; default from run.yaml), `--device` (default = the profile's device; `--device mps` on a Mac), `--adapter path/to/adapter` to evaluate a fine-tuned model instead of M (an adapter saved by `finetune.run_train` / `model.lora.save_adapter`, loaded unmerged), `--lens_path` to ablate with a different lens (e.g. one from `jspace.fit_lens`; required for a profile without `prefit_lens`), and `--stats_path` for the reference readout statistics the clamp conditions need (default `<readout_stats_dir>/<model>.pt` if present, `stats/` unless `--config`'s `jspace:` section sets `readout_stats_dir`; keyed by profile, so an adapter uses base M's file). The band, `clamp_z` and the other J-space settings come from `--config` too (`jspace.jspace_config`), e.g. `--config configs/exp3.yaml` for layers 8-26. `run_eval` and `run_mechanism` take `--split_file results/splits_expanded.json --split test_seen` (or `test_unseen`). `run_mechanism` takes `--extra_lens recomputed=path.pt` to compare a recomputed lens with the original side by side.
 For a quick first try, add `--limit 10 --conditions none,bridge`. Results go to `results/`, or to `--out_dir` (one folder per run, e.g. `results/exp 1`).
 
 ## Conditions (`conditions.py`)

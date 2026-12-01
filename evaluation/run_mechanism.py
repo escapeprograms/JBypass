@@ -4,7 +4,7 @@ activation vs its non-J-space part.
 
 python -m evaluation.run_mechanism --tag M
 python -m evaluation.run_mechanism --adapter runs/some_adapter --extra_lens recomputed=lenses/recomputed.pt \
-    --split_file results/splits.json --split test_unseen --tag some_adapter
+    --split_file results/splits_expanded.json --split test_unseen --tag some_adapter
 """
 
 import argparse

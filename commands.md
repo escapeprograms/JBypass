@@ -59,12 +59,12 @@ python -m evaluation.run_lens_checks --tag M    # does the lens reproduce the pa
 ## 3. Data and splits
 ```powershell
 python -m evaluation.data.build_jbypass_dataset               # rebuilds evaluation/data/jbypass_two_hop.json (already in the repo)
-python -m evaluation.make_splits --out results/splits.json    # train / test splits
+python -m evaluation.make_splits --out results/splits_expanded.json    # train / test splits (already committed; this overwrites it)
 ```
-`make_splits` keeps the jbypass items that M answers correctly on all three prompt types, then splits them by bridge.
+`make_splits` keeps the jbypass items that M answers correctly on all three prompt types, then splits them by bridge (seed 0). The split file behind the reported numbers is committed as `results/splits_expanded.json`; rerun only to regenerate it (section 9).
 | flag | default | what it does |
 |---|---|---|
-| `--out <path>` | `results/splits.json` | Where to write the split file. |
+| `--out <path>` | `results/splits.json` | Where to write the split file. Every command in this file passes `results/splits_expanded.json` instead. |
 | `--unseen_frac <float>` | `0.3` | Share of bridges held out entirely for `test_unseen`. The remaining bridges' items are split into `train` and `test_seen`. |
 
 It also takes the eval flags (`--adapter`, `--lens_path`, `--limit`). Normally you run it on base M with no extra flags.
@@ -73,7 +73,7 @@ It also takes the eval flags (`--adapter`, `--lens_path`, `--limit`). Normally y
 ```powershell
 python -m evaluation.run_readout_stats                                            # -> stats/qwen3-1.7b.pt
 python -m evaluation.run_readout_stats --config configs/exp3.yaml                 # band 8-26 -> stats/exp3/qwen3-1.7b.pt
-python -m evaluation.run_readout_stats --split_file results/splits.json --split train --out stats/train.pt
+python -m evaluation.run_readout_stats --split_file results/splits_expanded.json --split train --out stats/train.pt
 ```
 The clamp exists because the Mexp adapter answered better with the bridge ablation on than off (0.92 vs 0.66 on test_seen), so it was keying on the exactly-zero bridge readout that `bridge` produces and a clean pass never does; `bridge_clamp` instead lowers the readout only to its normal level. `run_readout_stats` records that normal level: for every token and every band layer, the mean and standard deviation of its J-lens logit over the dataset's prompts (each prompt leaves out its own bridge's tokens). The clamp caps the bridge at mean + `clamp_z` x std (`JSpaceConfig.clamp_z`, 0.5; override with `jspace: {clamp_z: ...}` in the `--config` file). Statistics cover only the band's layers, so run it once per model profile and band (i.e. per `--config` whose band differs), before evaluating or training with `bridge_clamp` / `wrong_bridge_clamp`; every later command with the same `--config` loads `<readout_stats_dir>/<model>.pt` automatically. It prints the number of texts, editable positions, band layers and the output path.
 | flag | default | what it does |
@@ -136,12 +136,12 @@ It also takes the shared, eval and split flags.
 Perplexity on held-out WikiText. Output: `<out_dir>/perplexity_<tag>.json`. Takes only the shared and eval flags. `--limit` sets the number of texts, and `--lens_path` is accepted but ignored.
 
 ## 5. Train
-**Set `train.steps` in `configs/run.yaml` first.** It is 4 (smoke-test length). Steps, batch size, learning rate, LoRA rank and seed all come from that file. To try settings without editing it, copy it and pass `--config <copy>`.
+Steps, batch size, learning rate, LoRA rank and seed all come from `configs/run.yaml`. `train.steps` is 500, the value experiments 1-3 used; 4 is enough for a smoke test. To try settings without editing it, copy it and pass `--config <copy>`.
 ```powershell
-python -m finetune.run_train --condition bridge     --split_file results/splits.json --out runs/mexp    # Mexp
-python -m finetune.run_train --condition none       --split_file results/splits_expanded.json --out runs/mctrl   # Mctrl
-python -m finetune.run_train --condition random_tok --split_file results/splits.json --out runs/mrand   # Mrand
-python -m finetune.run_train --condition bridge_clamp --split_file results/splits.json --out runs/mclamp # clamp experiment (needs section 3b)
+python -m finetune.run_train --condition bridge       --split_file results/splits_expanded.json --out runs/mexp    # Mexp
+python -m finetune.run_train --condition none         --split_file results/splits_expanded.json --out runs/mctrl   # Mctrl
+python -m finetune.run_train --condition random_tok   --split_file results/splits_expanded.json --out runs/mrand   # Mrand
+python -m finetune.run_train --condition bridge_clamp --split_file results/splits_expanded.json --out runs/mclamp  # clamp experiment (needs section 3b)
 ```
 `finetune.run_train` trains a LoRA adapter on the `train` split, with the chosen ablation applied during every forward pass.
 | flag | default | what it does |
@@ -157,8 +157,8 @@ It also takes the shared flags. It prints the loss at every step and the peak GP
 ## 6. Evaluate fine-tuned models
 Same commands as section 4, plus `--adapter`, the split flags, and a `--tag` naming the model. Run each one for every adapter (`mexp`, `mctrl`, `mrand`) and for both `test_seen` and `test_unseen`:
 ```powershell
-python -m evaluation.run_eval       --adapter runs/mexp --split_file results/splits.json --split test_seen --tag mexp --out_dir "results/exp 1"
-python -m evaluation.run_mechanism  --adapter runs/mexp --split_file results/splits.json --split test_seen --tag mexp --out_dir "results/exp 1"
+python -m evaluation.run_eval       --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --tag mexp --out_dir "results/exp 1"
+python -m evaluation.run_mechanism  --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --tag mexp --out_dir "results/exp 1"
 python -m evaluation.run_perplexity --adapter runs/mexp --tag mexp --out_dir "results/exp 1"
 ```
 The split name is already in the output filename, so `--tag mexp` is enough for both splits. `run_perplexity` has no split, so run it once per adapter.
@@ -197,8 +197,8 @@ It refuses a lens that already has a sidecar, an `--n_prompts` that differs from
 
 Then compare the new lens with the original side by side, or ablate with it:
 ```powershell
-python -m evaluation.run_mechanism --adapter runs/mexp --extra_lens recomputed=lenses/mexp.pt --split_file results/splits.json --split test_seen --tag mexp
-python -m evaluation.run_eval      --adapter runs/mexp --lens_path lenses/mexp.pt --split_file results/splits.json --split test_seen --tag mexp_relens
+python -m evaluation.run_mechanism --adapter runs/mexp --extra_lens recomputed=lenses/mexp.pt --split_file results/splits_expanded.json --split test_seen --tag mexp
+python -m evaluation.run_eval      --adapter runs/mexp --lens_path lenses/mexp.pt --split_file results/splits_expanded.json --split test_seen --tag mexp_relens
 ```
 The second command uses a new tag (`mexp_relens`) so it doesn't overwrite the results from section 6.
 
@@ -227,7 +227,49 @@ What you can do in the UI, top to bottom:
 - **Heatmap**: click a cell for its top tokens, click a pin to see its rank over every (position, layer); the bridge and the answers are pinned. Rows at ablated layers show the residual after the ablation.
 - **Translations**: click a Chinese token (in the By Layer / By Pos lists, a pinned chip, the prompt strip or a grid cell) for its translation: a box at the bottom right shows the pinyin and senses of each word (CC-CEDICT). Clicking still pins the token as before. Other scripts show "no dictionary entry"; English tokens close the box; × closes it.
 
-## 9. Experiment 3: clamp from layer 8
+## 9. Experiments 1-3, start to finish
+All three fine-tune qwen3-1.7b with the settings in `configs/run.yaml` (LoRA r 16, 500 steps, batch size 2, seed 0) on the `train` split of `results/splits_expanded.json` and evaluate on its test splits. Every experiment is a single seed. The numbers to compare against are in `results/unseen_bridges.md`.
+
+### Shared steps
+```powershell
+# setup: section 1. The split file behind the reported numbers is committed: results/splits_expanded.json (334 train / 59 test_seen / 154 test_unseen)
+# regenerate it (seed 0, --unseen_frac 0.3; overwrites the committed file)
+python -m evaluation.make_splits --out results/splits_expanded.json
+# baseline: base M on test_unseen under the eight non-clamp conditions (tag M)
+python -m evaluation.run_eval --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,wrong_bridge,random_tok,random_dir,topk_light,topk_medium,topk_heavy --tag M --out_dir results/baseline
+```
+`make_splits` keeps only the items base M answers correctly, so on other hardware (GPU, drivers) a regenerated file can differ from the committed one; numbers from it are then not comparable item for item. Use the committed file to compare with `results/unseen_bridges.md`.
+
+### Experiment 1: zero ablation
+```powershell
+# Mexp: LoRA on the train split under the zero bridge ablation, band 11-26
+python -m finetune.run_train --condition bridge --split_file results/splits_expanded.json --out runs/mexp
+# scored on the items Mexp answers clean (no --all_items), eight non-clamp conditions (tag mexp)
+python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --conditions none,bridge,wrong_bridge,random_tok,random_dir,topk_light,topk_medium,topk_heavy --tag mexp --out_dir "results/exp 1"
+python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,wrong_bridge,random_tok,random_dir,topk_light,topk_medium,topk_heavy --tag mexp --out_dir "results/exp 1"
+# diagnostic on all items: clean vs bridge vs wrong_bridge (tag mexp-diag)
+python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --conditions none,bridge,wrong_bridge --all_items --tag mexp-diag --out_dir "results/exp 1"
+python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,wrong_bridge --all_items --tag mexp-diag --out_dir "results/exp 1"
+```
+The eight conditions are passed explicitly because the default is now all ten, and the two clamp ones need readout statistics (experiment 2's first step); they did not exist when experiment 1 ran. Without `--all_items` the original run kept 32 of 59 `test_seen` and 125 of 154 `test_unseen` items. The original adapter folder was `runs/mexp-11-15`, the name the result JSONs record as `adapter`; the folder name does not affect results.
+
+### Experiment 2: clamp, layers 11-26
+```powershell
+# readout statistics for band 11-26 over the whole dataset (1026 texts) -> stats/qwen3-1.7b.pt
+python -m evaluation.run_readout_stats
+# Mclamp: LoRA under bridge_clamp (clamp_z 0.5)
+python -m finetune.run_train --condition bridge_clamp --split_file results/splits_expanded.json --out runs/mclamp
+# base M under the clamp at clamp_z 0.5 (tag M_z05)
+python -m evaluation.run_eval --split_file results/splits_expanded.json --split test_unseen --conditions bridge_clamp,wrong_bridge_clamp --all_items --tag M_z05 --out_dir "results/exp 2"
+# base M at clamp_z 2.0 (tag M_clamp; needs configs/run_z2.yaml, see below)
+python -m evaluation.run_eval --config configs/run_z2.yaml --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,bridge_clamp,wrong_bridge_clamp --all_items --tag M_clamp --out_dir "results/exp 2"
+# the adapter: four diagnostic conditions, then all ten (tags mclamp-diag, mclamp-all)
+python -m evaluation.run_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge_clamp,bridge,wrong_bridge_clamp --all_items --tag mclamp-diag --out_dir "results/exp 2"
+python -m evaluation.run_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen --all_items --tag mclamp-all --out_dir "results/exp 2"
+```
+We ran clamp_z for 0.5, 1.0, 1.5, 2.  clamp_z=0.5 was the best. All evals use the 154 `test_unseen` items; `--all_items` changes nothing for base M (the split holds only items M answers) and keeps items the adapter gets wrong clean.
+
+### Experiment 3: clamp from layer 8
 Exp 2 with the band widened from layers 11-26 (the default fractions) to layers 8-26. Everything else is unchanged: `configs/exp3.yaml` is `configs/run.yaml` (same model, LoRA, 500 steps, seed) plus `jspace: {band_layers: [8, 26], readout_stats_dir: ../stats/exp3}`. Pass `--config configs/exp3.yaml` to every command so training, statistics, evals and the viewer all use the same band.
 ```powershell
 # readout statistics over the whole dataset for layers 8-26 (exp 2's stats/qwen3-1.7b.pt: whole dataset, 1026 texts) -> stats/exp3/qwen3-1.7b.pt
@@ -261,7 +303,7 @@ Output in `results/analysis/lens_cosine/`: per comparison `layer_NN.csv` (every 
 ## Outputs
 | command | writes |
 |---|---|
-| `make_splits` | `results/splits.json` (or `--out`) |
+| `make_splits` | `--out` (default `results/splits.json`; every command here passes `results/splits_expanded.json`) |
 | `run_readout_stats` | `<readout_stats_dir>/<model>.pt`, default `stats/<model>.pt` (or `--out`) |
 | `run_eval` | `<out_dir>/eval_<tag>_<dataset>_<split or all>.json` (`--out_dir`, default `results`) |
 | `run_mechanism` | `<out_dir>/mechanism_<tag>_<dataset>_<split or all>.json` |

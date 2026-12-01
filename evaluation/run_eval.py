@@ -1,7 +1,7 @@
 """Accuracy table: prompt type x ablation condition.
 
 python -m evaluation.run_eval --dataset jbypass --tag M
-python -m evaluation.run_eval --dataset jbypass --split_file results/splits.json --split test_unseen --adapter path/to/adapter --tag finetuned
+python -m evaluation.run_eval --dataset jbypass --split_file results/splits_expanded.json --split test_unseen --adapter path/to/adapter --tag finetuned
 python -m evaluation.run_eval --dataset paper_probe_swap --tag M --limit 20 --conditions none,bridge
 """
 

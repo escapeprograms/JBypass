@@ -6,7 +6,10 @@ __pycache__/
 venv/
 
 # Experiment outputs
-results/
+results/*
+!results/README.md
+!results/unseen_bridges.md
+!results/splits_expanded.json
 runs/
 stats/
 lenses/
