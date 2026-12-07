@@ -15,6 +15,10 @@ from evaluation.config import EvalConfig
 from evaluation.data.build_jbypass_dataset import (
     BRIDGE_ZH, BRIDGES, OUT, RELATIONS, add_swaps, build_items, check_bridge_zh, fill_relation, validate,
 )
+from evaluation.data.build_generalization_dataset import (
+    OOD_OUT, PARAPHRASE_OUT, PARAPHRASES, SPLITS, THREE_HOP_OUT, build_all, jbypass_items, rephrase,
+    validate_generalization,
+)
 from evaluation.data_loading import TwoHopItem, load_dataset
 from evaluation.probes import chance_level, probe_accuracy_by_layer
 from evaluation.scoring import matches
@@ -96,6 +100,81 @@ def test_check_bridge_zh_raises_on_missing_and_unknown():
 def test_committed_dataset_matches_the_builder():
     committed = json.loads(Path(OUT).read_text(encoding="utf-8"))
     assert committed == {"items": _built_items()}
+
+
+GENERALIZATION_FILES = (THREE_HOP_OUT, OOD_OUT, PARAPHRASE_OUT)
+THREE_HOP_EXTRA_KEYS = {"bridge2", "bridge2_zh", "hop3_prompt", "swap_to2"}
+
+
+def _committed(path):
+    """Read the JSON directly, so these tests do not depend on loader registration."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))["items"]
+
+
+def _splits():
+    return json.loads(SPLITS.read_text(encoding="utf-8"))
+
+
+def _train_prompts():
+    train = set(_splits()["train"])
+    return {it["prompt"] for it in _built_items() if it["name"] in train}
+
+
+def test_committed_generalization_sets_match_the_builder():
+    built = build_all(jbypass_items(), _splits())
+    for path in GENERALIZATION_FILES:
+        assert _committed(path) == built[path], path.name
+
+
+def test_generalization_records_use_two_hop_keys():
+    keys = set(_built_items()[0])
+    for path in (OOD_OUT, PARAPHRASE_OUT):
+        assert all(set(it) == keys for it in _committed(path)), path.name
+    assert all(set(it) == keys | THREE_HOP_EXTRA_KEYS for it in _committed(THREE_HOP_OUT))
+    for path in GENERALIZATION_FILES:
+        for it in _committed(path):
+            prompts = [v for k, v in it.items() if k.endswith("prompt")]
+            assert all(p.startswith("Fact: ") and not p.endswith(" ") for p in prompts), it["name"]
+            spellings = it["bridge_zh"] + it.get("bridge2_zh", [])
+            assert it["bridge_zh"] and all(not s.isascii() for s in spellings), it["name"]
+
+
+def test_generalization_prompts_are_not_train_prompts():
+    train = _train_prompts()
+    for path in GENERALIZATION_FILES:
+        assert not {it["prompt"] for it in _committed(path)} & train, path.name
+
+
+def test_validate_generalization_rejects_train_prompt_and_named_bridge2():
+    item = _committed(THREE_HOP_OUT)[0]
+    with pytest.raises(ValueError, match="train split"):
+        validate_generalization([item], {item["prompt"]})
+    with pytest.raises(ValueError, match="bridge2"):
+        validate_generalization([{**item, "subject": f"a man from {item['bridge2']}"}], set())
+
+
+def test_generalization_bridges_and_swaps_are_single_tokens(tokenizer):
+    for path in (THREE_HOP_OUT, OOD_OUT):
+        for it in _committed(path):
+            words = [it[k] for k in ("bridge", "swap_to", "bridge2", "swap_to2") if k in it]
+            assert all(token_variants(tokenizer, w) for w in words), it["name"]
+
+
+def test_three_hop_country_bridges_are_trained_and_swaps_stay_in_kind():
+    train = set(_splits()["train"])
+    trained = {it["bridge"] for it in _built_items() if it["name"] in train}
+    for it in _committed(THREE_HOP_OUT):
+        assert it["swap_to"] != it["bridge"] and it["swap_to2"] != it["bridge2"], it["name"]
+        assert it["bridge2"].isdigit() == it["swap_to2"].isdigit(), it["name"]
+        assert it["bridge2"].isdigit() or it["bridge2"] in trained, it["name"]
+
+
+def test_paraphrase_covers_relations_and_rebuilds_original_with_old_template():
+    assert set(PARAPHRASES) == {(c, r) for c, rels in RELATIONS.items() for r in rels}
+    for it in _built_items():
+        assert rephrase(it, RELATIONS[it["category"]][it["relation"]])["prompt"] == it["prompt"], it["name"]
+    held_out = set(_splits()["test_seen"]) | set(_splits()["test_unseen"])
+    assert {it["name"] for it in _committed(PARAPHRASE_OUT)} == {f"{n}-para" for n in held_out}
 
 
 def test_load_jbypass_reads_bridge_zh():

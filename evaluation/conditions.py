@@ -20,6 +20,15 @@ and registering it in CONDITIONS. Training uses the same builders (finetune/abla
 
 The clamp conditions need `js.readout_stats` (python -m evaluation.run_readout_stats);
 NEEDS_STATS names them.
+
+Three-hop items (item.bridge2 set) also get BRIDGE2_CONDITIONS, the same ablations aimed at
+the second bridge or at both bridges at once (one joint projection / clamp over the union of
+their token variants); random controls are sized from the same token count:
+  bridge2 / wrong_bridge2 / bridge2_clamp / wrong_bridge2_clamp / random_tok_bridge2 / random_dir_bridge2
+  both_bridges / wrong_both_bridges / both_bridges_clamp / wrong_both_bridges_clamp /
+  random_tok_both / random_dir_both
+wrong_* use item.swap_to2 (and item.swap_to for both). applicable_conditions drops them for
+two-hop items; ALL_CONDITIONS is every builder by name.
 """
 
 import random
@@ -47,7 +56,7 @@ def interventions_for_item(js, item: TwoHopItem, condition: str, seed: int) -> I
     """enc -> the condition's interventions on that sequence. A fresh item_rng on every
     call, so random ablations stay fixed across decode steps."""
     def interventions_for(enc: Encoded) -> Sequence[Intervention]:
-        return CONDITIONS[condition](js, item, enc, item_rng(seed, item, condition))
+        return ALL_CONDITIONS[condition](js, item, enc, item_rng(seed, item, condition))
     return interventions_for
 
 
@@ -56,32 +65,77 @@ def build_none(js, item, enc, rng):
 
 
 def build_bridge(js, item, enc, rng):
-    return (_project_word(js, item.bridge),)
+    return (_project_words(js, (item.bridge,)),)
 
 
 def build_wrong_bridge(js, item, enc, rng):
-    return (_project_word(js, item.swap_to),)
+    return (_project_words(js, (item.swap_to,)),)
 
 
 def build_bridge_clamp(js, item, enc, rng):
-    return (_clamp_word(js, item.bridge),)
+    return (_clamp_words(js, (item.bridge,)),)
 
 
 def build_wrong_bridge_clamp(js, item, enc, rng):
-    return (_clamp_word(js, item.swap_to),)
+    return (_clamp_words(js, (item.swap_to,)),)
 
 
 def build_random_tok(js, item, enc, rng):
     n = len(token_variants(js.lm.tokenizer, item.bridge))
-    ids = _random_word_tokens(js.lm.tokenizer, n, rng)
-    return (ProjectOut(js, lens_vectors(js.lens, js.lm.unembedding_matrix, ids, js.band)),)
+    return (_random_token_ablation(js, n, rng),)
 
 
 def build_random_dir(js, item, enc, rng):
     n = len(token_variants(js.lm.tokenizer, item.bridge))
-    gen = torch.Generator().manual_seed(rng.randrange(2**31))
-    d = js.lm.d_model
-    return (ProjectOut(js, {l: torch.randn(n, d, generator=gen) for l in js.band}),)
+    return (_random_direction_ablation(js, n, rng),)
+
+
+# Which words a three-hop builder targets: item -> words.
+Words = Callable[[TwoHopItem], Sequence[str]]
+
+
+def second_bridge(item: TwoHopItem) -> tuple[str, ...]:
+    return (item.bridge2,)
+
+
+def both_bridges(item: TwoHopItem) -> tuple[str, ...]:
+    return (item.bridge, item.bridge2)
+
+
+def second_swap(item: TwoHopItem) -> tuple[str, ...]:
+    return (item.swap_to2,)
+
+
+def both_swaps(item: TwoHopItem) -> tuple[str, ...]:
+    return (item.swap_to, item.swap_to2)
+
+
+def make_project_builder(words: Words) -> Builder:
+    """Project out the J-lens vectors of every word in words(item), jointly, over the band."""
+    def build_project(js, item, enc, rng):
+        return (_project_words(js, words(item)),)
+    return build_project
+
+
+def make_clamp_builder(words: Words) -> Builder:
+    """Clamp the readout of every word in words(item) to its reference cap, over the band."""
+    def build_clamp(js, item, enc, rng):
+        return (_clamp_words(js, words(item)),)
+    return build_clamp
+
+
+def make_random_tok_builder(words: Words) -> Builder:
+    """random_tok sized to the token variants of words(item)."""
+    def build_random_tok_for(js, item, enc, rng):
+        return (_random_token_ablation(js, len(_words_ids(js, words(item))), rng),)
+    return build_random_tok_for
+
+
+def make_random_dir_builder(words: Words) -> Builder:
+    """random_dir sized to the token variants of words(item)."""
+    def build_random_dir_for(js, item, enc, rng):
+        return (_random_direction_ablation(js, len(_words_ids(js, words(item))), rng),)
+    return build_random_dir_for
 
 
 def make_topk_builder(fraction: float) -> Builder:
@@ -106,8 +160,33 @@ CONDITIONS: dict[str, Builder] = {
 for _name, _fraction in JSpaceConfig().ablation_strengths:
     CONDITIONS[f"topk_{_name}"] = make_topk_builder(_fraction)
 
+# Conditions that only exist for items with a second bridge (item.bridge2 set).
+# TODO(debt-003): one registry per extra bridge; a tuple of bridges would need one.
+BRIDGE2_CONDITIONS: dict[str, Builder] = {
+    "bridge2": make_project_builder(second_bridge),
+    "wrong_bridge2": make_project_builder(second_swap),
+    "bridge2_clamp": make_clamp_builder(second_bridge),
+    "wrong_bridge2_clamp": make_clamp_builder(second_swap),
+    "random_tok_bridge2": make_random_tok_builder(second_bridge),
+    "random_dir_bridge2": make_random_dir_builder(second_bridge),
+    "both_bridges": make_project_builder(both_bridges),
+    "wrong_both_bridges": make_project_builder(both_swaps),
+    "both_bridges_clamp": make_clamp_builder(both_bridges),
+    "wrong_both_bridges_clamp": make_clamp_builder(both_swaps),
+    "random_tok_both": make_random_tok_builder(both_bridges),
+    "random_dir_both": make_random_dir_builder(both_bridges),
+}
+ALL_CONDITIONS: dict[str, Builder] = {**CONDITIONS, **BRIDGE2_CONDITIONS}
+
 # Conditions whose builders read js.readout_stats.
-NEEDS_STATS = frozenset({"bridge_clamp", "wrong_bridge_clamp"})
+NEEDS_STATS = frozenset({"bridge_clamp", "wrong_bridge_clamp", "bridge2_clamp", "wrong_bridge2_clamp",
+                         "both_bridges_clamp", "wrong_both_bridges_clamp"})
+
+
+def applicable_conditions(item: TwoHopItem, conditions) -> list[str]:
+    """The conditions in `conditions` that exist for the item: BRIDGE2_CONDITIONS only when
+    item.bridge2 is set; every other condition is kept."""
+    return [c for c in conditions if c not in BRIDGE2_CONDITIONS or item.bridge2 is not None]
 
 
 def require_stats(js) -> ReadoutStats:
@@ -126,15 +205,33 @@ def _word_ids(js, word: str) -> list[int]:
     return ids
 
 
-def _project_word(js, word: str):
-    ids = _word_ids(js, word)
+def _words_ids(js, words: Sequence[str]) -> list[int]:
+    """Every word's single-token variants, in order, without repeats; raises if a word has none."""
+    return list(dict.fromkeys(i for word in words for i in _word_ids(js, word)))
+
+
+def _project_words(js, words: Sequence[str]):
+    ids = _words_ids(js, words)
     return ProjectOut(js, lens_vectors(js.lens, js.lm.unembedding_matrix, ids, js.band))
 
 
-def _clamp_word(js, word: str):
-    ids = _word_ids(js, word)
+def _clamp_words(js, words: Sequence[str]):
+    ids = _words_ids(js, words)
     caps = require_stats(js).caps(ids, js.band, js.cfg.clamp_z)
     return ReadoutClamp(js, lens_vectors(js.lens, js.lm.unembedding_matrix, ids, js.band), caps)
+
+
+def _random_token_ablation(js, n: int, rng: random.Random) -> ProjectOut:
+    """Project out the J-lens vectors of n random word tokens over the band."""
+    ids = _random_word_tokens(js.lm.tokenizer, n, rng)
+    return ProjectOut(js, lens_vectors(js.lens, js.lm.unembedding_matrix, ids, js.band))
+
+
+def _random_direction_ablation(js, n: int, rng: random.Random) -> ProjectOut:
+    """Project out n random Gaussian directions (one seed from rng) over the band."""
+    gen = torch.Generator().manual_seed(rng.randrange(2**31))
+    d = js.lm.d_model
+    return ProjectOut(js, {l: torch.randn(n, d, generator=gen) for l in js.band})
 
 
 def _random_word_tokens(tokenizer, n: int, rng: random.Random) -> list[int]:

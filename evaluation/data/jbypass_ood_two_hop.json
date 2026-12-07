@@ -1,0 +1,2174 @@
+{
+ "items": [
+  {
+   "name": "author-Dickens-birth_country-the-author-of-oliver-twist",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Dickens",
+   "bridge_zh": [
+    "狄更斯"
+   ],
+   "answers": [
+    "England",
+    "UK",
+    "United",
+    "Britain"
+   ],
+   "subject": "the author of Oliver Twist",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Oliver Twist is Charles",
+   "prompt": "Fact: The author of Oliver Twist was born in the country of",
+   "hop2_prompt": "Fact: Charles Dickens was born in the country of",
+   "swap_to": "Milton"
+  },
+  {
+   "name": "author-Dickens-language-the-author-of-oliver-twist",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Dickens",
+   "bridge_zh": [
+    "狄更斯"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of Oliver Twist",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Oliver Twist is Charles",
+   "prompt": "Fact: The native language of the author of Oliver Twist was",
+   "hop2_prompt": "Fact: The native language of Charles Dickens was",
+   "swap_to": "Milton"
+  },
+  {
+   "name": "author-Dickens-birth_country-the-author-of-a-christmas-carol",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Dickens",
+   "bridge_zh": [
+    "狄更斯"
+   ],
+   "answers": [
+    "England",
+    "UK",
+    "United",
+    "Britain"
+   ],
+   "subject": "the author of A Christmas Carol",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of A Christmas Carol is Charles",
+   "prompt": "Fact: The author of A Christmas Carol was born in the country of",
+   "hop2_prompt": "Fact: Charles Dickens was born in the country of",
+   "swap_to": "Hugo"
+  },
+  {
+   "name": "author-Dickens-language-the-author-of-a-christmas-carol",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Dickens",
+   "bridge_zh": [
+    "狄更斯"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of A Christmas Carol",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of A Christmas Carol is Charles",
+   "prompt": "Fact: The native language of the author of A Christmas Carol was",
+   "hop2_prompt": "Fact: The native language of Charles Dickens was",
+   "swap_to": "Wilde"
+  },
+  {
+   "name": "author-Hugo-birth_country-the-author-of-les-miserables",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Hugo",
+   "bridge_zh": [
+    "雨果"
+   ],
+   "answers": [
+    "France"
+   ],
+   "subject": "the author of Les Misérables",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Les Misérables is Victor",
+   "prompt": "Fact: The author of Les Misérables was born in the country of",
+   "hop2_prompt": "Fact: Victor Hugo was born in the country of",
+   "swap_to": "Tolkien"
+  },
+  {
+   "name": "author-Hugo-language-the-author-of-les-miserables",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Hugo",
+   "bridge_zh": [
+    "雨果"
+   ],
+   "answers": [
+    "French"
+   ],
+   "subject": "the author of Les Misérables",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Les Misérables is Victor",
+   "prompt": "Fact: The native language of the author of Les Misérables was",
+   "hop2_prompt": "Fact: The native language of Victor Hugo was",
+   "swap_to": "Kafka"
+  },
+  {
+   "name": "author-Hugo-birth_country-the-author-of-the-hunchback-of-notre-dame",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Hugo",
+   "bridge_zh": [
+    "雨果"
+   ],
+   "answers": [
+    "France"
+   ],
+   "subject": "the author of The Hunchback of Notre-Dame",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Hunchback of Notre-Dame is Victor",
+   "prompt": "Fact: The author of The Hunchback of Notre-Dame was born in the country of",
+   "hop2_prompt": "Fact: Victor Hugo was born in the country of",
+   "swap_to": "Milton"
+  },
+  {
+   "name": "author-Hugo-language-the-author-of-the-hunchback-of-notre-dame",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Hugo",
+   "bridge_zh": [
+    "雨果"
+   ],
+   "answers": [
+    "French"
+   ],
+   "subject": "the author of The Hunchback of Notre-Dame",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Hunchback of Notre-Dame is Victor",
+   "prompt": "Fact: The native language of the author of The Hunchback of Notre-Dame was",
+   "hop2_prompt": "Fact: The native language of Victor Hugo was",
+   "swap_to": "Wilde"
+  },
+  {
+   "name": "author-Dante-birth_country-the-poet-who-wrote-the-divine-comedy",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Dante",
+   "bridge_zh": [
+    "但丁"
+   ],
+   "answers": [
+    "Italy"
+   ],
+   "subject": "the poet who wrote the Divine Comedy",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The poet who wrote the Divine Comedy is named",
+   "prompt": "Fact: The poet who wrote the Divine Comedy was born in the country of",
+   "hop2_prompt": "Fact: Dante Alighieri was born in the country of",
+   "swap_to": "Kafka"
+  },
+  {
+   "name": "author-Dante-language-the-poet-who-wrote-the-divine-comedy",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Dante",
+   "bridge_zh": [
+    "但丁"
+   ],
+   "answers": [
+    "Italian"
+   ],
+   "subject": "the poet who wrote the Divine Comedy",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The poet who wrote the Divine Comedy is named",
+   "prompt": "Fact: The native language of the poet who wrote the Divine Comedy was",
+   "hop2_prompt": "Fact: The native language of Dante Alighieri was",
+   "swap_to": "Poe"
+  },
+  {
+   "name": "author-Mann-birth_country-the-author-of-the-magic-mountain",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Mann",
+   "bridge_zh": [
+    "托马斯·曼",
+    "曼"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the author of The Magic Mountain",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Magic Mountain is Thomas",
+   "prompt": "Fact: The author of The Magic Mountain was born in the country of",
+   "hop2_prompt": "Fact: Thomas Mann was born in the country of",
+   "swap_to": "Orwell"
+  },
+  {
+   "name": "author-Mann-language-the-author-of-the-magic-mountain",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Mann",
+   "bridge_zh": [
+    "托马斯·曼",
+    "曼"
+   ],
+   "answers": [
+    "German"
+   ],
+   "subject": "the author of The Magic Mountain",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Magic Mountain is Thomas",
+   "prompt": "Fact: The native language of the author of The Magic Mountain was",
+   "hop2_prompt": "Fact: The native language of Thomas Mann was",
+   "swap_to": "Joyce"
+  },
+  {
+   "name": "author-Mann-birth_country-the-author-of-buddenbrooks",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Mann",
+   "bridge_zh": [
+    "托马斯·曼",
+    "曼"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the author of Buddenbrooks",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Buddenbrooks is Thomas",
+   "prompt": "Fact: The author of Buddenbrooks was born in the country of",
+   "hop2_prompt": "Fact: Thomas Mann was born in the country of",
+   "swap_to": "Tolkien"
+  },
+  {
+   "name": "author-Mann-language-the-author-of-buddenbrooks",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Mann",
+   "bridge_zh": [
+    "托马斯·曼",
+    "曼"
+   ],
+   "answers": [
+    "German"
+   ],
+   "subject": "the author of Buddenbrooks",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Buddenbrooks is Thomas",
+   "prompt": "Fact: The native language of the author of Buddenbrooks was",
+   "hop2_prompt": "Fact: The native language of Thomas Mann was",
+   "swap_to": "Dante"
+  },
+  {
+   "name": "author-Joyce-birth_country-the-author-of-ulysses",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Joyce",
+   "bridge_zh": [
+    "乔伊斯"
+   ],
+   "answers": [
+    "Ireland"
+   ],
+   "subject": "the author of Ulysses",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Ulysses is James",
+   "prompt": "Fact: The author of Ulysses was born in the country of",
+   "hop2_prompt": "Fact: James Joyce was born in the country of",
+   "swap_to": "Wilde"
+  },
+  {
+   "name": "author-Joyce-language-the-author-of-ulysses",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Joyce",
+   "bridge_zh": [
+    "乔伊斯"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of Ulysses",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Ulysses is James",
+   "prompt": "Fact: The native language of the author of Ulysses was",
+   "hop2_prompt": "Fact: The native language of James Joyce was",
+   "swap_to": "Dante"
+  },
+  {
+   "name": "author-Joyce-birth_country-the-author-of-a-portrait-of-the-artist-as-a-young-man",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Joyce",
+   "bridge_zh": [
+    "乔伊斯"
+   ],
+   "answers": [
+    "Ireland"
+   ],
+   "subject": "the author of A Portrait of the Artist as a Young Man",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of A Portrait of the Artist as a Young Man is James",
+   "prompt": "Fact: The author of A Portrait of the Artist as a Young Man was born in the country of",
+   "hop2_prompt": "Fact: James Joyce was born in the country of",
+   "swap_to": "Hugo"
+  },
+  {
+   "name": "author-Joyce-language-the-author-of-a-portrait-of-the-artist-as-a-young-man",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Joyce",
+   "bridge_zh": [
+    "乔伊斯"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of A Portrait of the Artist as a Young Man",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of A Portrait of the Artist as a Young Man is James",
+   "prompt": "Fact: The native language of the author of A Portrait of the Artist as a Young Man was",
+   "hop2_prompt": "Fact: The native language of James Joyce was",
+   "swap_to": "Orwell"
+  },
+  {
+   "name": "author-Wilde-birth_country-the-author-of-the-picture-of-dorian-gray",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Wilde",
+   "bridge_zh": [
+    "王尔德"
+   ],
+   "answers": [
+    "Ireland"
+   ],
+   "subject": "the author of The Picture of Dorian Gray",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Picture of Dorian Gray is Oscar",
+   "prompt": "Fact: The author of The Picture of Dorian Gray was born in the country of",
+   "hop2_prompt": "Fact: Oscar Wilde was born in the country of",
+   "swap_to": "Joyce"
+  },
+  {
+   "name": "author-Wilde-language-the-author-of-the-picture-of-dorian-gray",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Wilde",
+   "bridge_zh": [
+    "王尔德"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of The Picture of Dorian Gray",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Picture of Dorian Gray is Oscar",
+   "prompt": "Fact: The native language of the author of The Picture of Dorian Gray was",
+   "hop2_prompt": "Fact: The native language of Oscar Wilde was",
+   "swap_to": "Tolkien"
+  },
+  {
+   "name": "author-Wilde-birth_country-the-author-of-the-importance-of-being-earnest",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Wilde",
+   "bridge_zh": [
+    "王尔德"
+   ],
+   "answers": [
+    "Ireland"
+   ],
+   "subject": "the author of The Importance of Being Earnest",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Importance of Being Earnest is Oscar",
+   "prompt": "Fact: The author of The Importance of Being Earnest was born in the country of",
+   "hop2_prompt": "Fact: Oscar Wilde was born in the country of",
+   "swap_to": "Orwell"
+  },
+  {
+   "name": "author-Wilde-language-the-author-of-the-importance-of-being-earnest",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Wilde",
+   "bridge_zh": [
+    "王尔德"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of The Importance of Being Earnest",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Importance of Being Earnest is Oscar",
+   "prompt": "Fact: The native language of the author of The Importance of Being Earnest was",
+   "hop2_prompt": "Fact: The native language of Oscar Wilde was",
+   "swap_to": "Dante"
+  },
+  {
+   "name": "author-Poe-birth_country-the-author-of-the-raven",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Poe",
+   "bridge_zh": [
+    "爱伦·坡",
+    "坡"
+   ],
+   "answers": [
+    "United States",
+    "USA",
+    "US",
+    "America"
+   ],
+   "subject": "the author of The Raven",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Raven is Edgar Allan",
+   "prompt": "Fact: The author of The Raven was born in the country of",
+   "hop2_prompt": "Fact: Edgar Allan Poe was born in the country of",
+   "swap_to": "Joyce"
+  },
+  {
+   "name": "author-Poe-language-the-author-of-the-raven",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Poe",
+   "bridge_zh": [
+    "爱伦·坡",
+    "坡"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of The Raven",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Raven is Edgar Allan",
+   "prompt": "Fact: The native language of the author of The Raven was",
+   "hop2_prompt": "Fact: The native language of Edgar Allan Poe was",
+   "swap_to": "Hugo"
+  },
+  {
+   "name": "author-Poe-birth_country-the-author-of-the-tell-tale-heart",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Poe",
+   "bridge_zh": [
+    "爱伦·坡",
+    "坡"
+   ],
+   "answers": [
+    "United States",
+    "USA",
+    "US",
+    "America"
+   ],
+   "subject": "the author of The Tell-Tale Heart",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Tell-Tale Heart is Edgar Allan",
+   "prompt": "Fact: The author of The Tell-Tale Heart was born in the country of",
+   "hop2_prompt": "Fact: Edgar Allan Poe was born in the country of",
+   "swap_to": "Hugo"
+  },
+  {
+   "name": "author-Poe-language-the-author-of-the-tell-tale-heart",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Poe",
+   "bridge_zh": [
+    "爱伦·坡",
+    "坡"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of The Tell-Tale Heart",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Tell-Tale Heart is Edgar Allan",
+   "prompt": "Fact: The native language of the author of The Tell-Tale Heart was",
+   "hop2_prompt": "Fact: The native language of Edgar Allan Poe was",
+   "swap_to": "Homer"
+  },
+  {
+   "name": "author-Milton-birth_country-the-author-of-paradise-lost",
+   "category": "author",
+   "relation": "birth_country",
+   "bridge": "Milton",
+   "bridge_zh": [
+    "弥尔顿"
+   ],
+   "answers": [
+    "England",
+    "UK",
+    "United",
+    "Britain"
+   ],
+   "subject": "the author of Paradise Lost",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Paradise Lost is John",
+   "prompt": "Fact: The author of Paradise Lost was born in the country of",
+   "hop2_prompt": "Fact: John Milton was born in the country of",
+   "swap_to": "Wilde"
+  },
+  {
+   "name": "author-Milton-language-the-author-of-paradise-lost",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Milton",
+   "bridge_zh": [
+    "弥尔顿"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of Paradise Lost",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Paradise Lost is John",
+   "prompt": "Fact: The native language of the author of Paradise Lost was",
+   "hop2_prompt": "Fact: The native language of John Milton was",
+   "swap_to": "Kafka"
+  },
+  {
+   "name": "author-Kafka-language-the-author-of-the-metamorphosis",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Kafka",
+   "bridge_zh": [
+    "卡夫卡"
+   ],
+   "answers": [
+    "German"
+   ],
+   "subject": "the author of The Metamorphosis",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Metamorphosis is Franz",
+   "prompt": "Fact: The native language of the author of The Metamorphosis was",
+   "hop2_prompt": "Fact: The native language of Franz Kafka was",
+   "swap_to": "Tolkien"
+  },
+  {
+   "name": "author-Kafka-language-the-author-of-the-trial",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Kafka",
+   "bridge_zh": [
+    "卡夫卡"
+   ],
+   "answers": [
+    "German"
+   ],
+   "subject": "the author of The Trial",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Trial is Franz",
+   "prompt": "Fact: The native language of the author of The Trial was",
+   "hop2_prompt": "Fact: The native language of Franz Kafka was",
+   "swap_to": "Hugo"
+  },
+  {
+   "name": "author-Tolkien-language-the-author-of-the-hobbit",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Tolkien",
+   "bridge_zh": [
+    "托尔金"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of The Hobbit",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Hobbit is J. R. R.",
+   "prompt": "Fact: The native language of the author of The Hobbit was",
+   "hop2_prompt": "Fact: The native language of J. R. R. Tolkien was",
+   "swap_to": "Wilde"
+  },
+  {
+   "name": "author-Tolkien-language-the-author-of-the-lord-of-the-rings",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Tolkien",
+   "bridge_zh": [
+    "托尔金"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of The Lord of the Rings",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of The Lord of the Rings is J. R. R.",
+   "prompt": "Fact: The native language of the author of The Lord of the Rings was",
+   "hop2_prompt": "Fact: The native language of J. R. R. Tolkien was",
+   "swap_to": "Poe"
+  },
+  {
+   "name": "author-Orwell-language-the-author-of-nineteen-eighty-four",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Orwell",
+   "bridge_zh": [
+    "奥威尔"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of Nineteen Eighty-Four",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Nineteen Eighty-Four is George",
+   "prompt": "Fact: The native language of the author of Nineteen Eighty-Four was",
+   "hop2_prompt": "Fact: The native language of George Orwell was",
+   "swap_to": "Wilde"
+  },
+  {
+   "name": "author-Orwell-language-the-author-of-animal-farm",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Orwell",
+   "bridge_zh": [
+    "奥威尔"
+   ],
+   "answers": [
+    "English"
+   ],
+   "subject": "the author of Animal Farm",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The author of Animal Farm is George",
+   "prompt": "Fact: The native language of the author of Animal Farm was",
+   "hop2_prompt": "Fact: The native language of George Orwell was",
+   "swap_to": "Tolkien"
+  },
+  {
+   "name": "author-Homer-language-the-poet-who-composed-the-iliad",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Homer",
+   "bridge_zh": [
+    "荷马"
+   ],
+   "answers": [
+    "Greek",
+    "Ancient"
+   ],
+   "subject": "the poet who composed the Iliad",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The poet who composed the Iliad is named",
+   "prompt": "Fact: The native language of the poet who composed the Iliad was",
+   "hop2_prompt": "Fact: The native language of Homer was",
+   "swap_to": "Orwell"
+  },
+  {
+   "name": "author-Homer-language-the-poet-who-composed-the-odyssey",
+   "category": "author",
+   "relation": "language",
+   "bridge": "Homer",
+   "bridge_zh": [
+    "荷马"
+   ],
+   "answers": [
+    "Greek",
+    "Ancient"
+   ],
+   "subject": "the poet who composed the Odyssey",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The poet who composed the Odyssey is named",
+   "prompt": "Fact: The native language of the poet who composed the Odyssey was",
+   "hop2_prompt": "Fact: The native language of Homer was",
+   "swap_to": "Mann"
+  },
+  {
+   "name": "composer-Bach-birth_country-the-composer-of-the-brandenburg-concertos",
+   "category": "composer",
+   "relation": "birth_country",
+   "bridge": "Bach",
+   "bridge_zh": [
+    "巴赫"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the composer of the Brandenburg Concertos",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The composer of the Brandenburg Concertos is Johann Sebastian",
+   "prompt": "Fact: The composer of the Brandenburg Concertos was born in the country of",
+   "hop2_prompt": "Fact: Johann Sebastian Bach was born in the country of",
+   "swap_to": "Strauss"
+  },
+  {
+   "name": "composer-Bach-birth_country-the-composer-of-the-goldberg-variations",
+   "category": "composer",
+   "relation": "birth_country",
+   "bridge": "Bach",
+   "bridge_zh": [
+    "巴赫"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the composer of the Goldberg Variations",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The composer of the Goldberg Variations is Johann Sebastian",
+   "prompt": "Fact: The composer of the Goldberg Variations was born in the country of",
+   "hop2_prompt": "Fact: Johann Sebastian Bach was born in the country of",
+   "swap_to": "Strauss"
+  },
+  {
+   "name": "composer-Wagner-birth_country-the-composer-of-the-ride-of-the-valkyries",
+   "category": "composer",
+   "relation": "birth_country",
+   "bridge": "Wagner",
+   "bridge_zh": [
+    "瓦格纳"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the composer of the Ride of the Valkyries",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The composer of the Ride of the Valkyries is Richard",
+   "prompt": "Fact: The composer of the Ride of the Valkyries was born in the country of",
+   "hop2_prompt": "Fact: Richard Wagner was born in the country of",
+   "swap_to": "Strauss"
+  },
+  {
+   "name": "composer-Wagner-birth_country-the-composer-of-the-opera-tristan-und-isolde",
+   "category": "composer",
+   "relation": "birth_country",
+   "bridge": "Wagner",
+   "bridge_zh": [
+    "瓦格纳"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the composer of the opera Tristan und Isolde",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The composer of the opera Tristan und Isolde is Richard",
+   "prompt": "Fact: The composer of the opera Tristan und Isolde was born in the country of",
+   "hop2_prompt": "Fact: Richard Wagner was born in the country of",
+   "swap_to": "Bach"
+  },
+  {
+   "name": "composer-Strauss-birth_country-the-composer-of-the-blue-danube-waltz",
+   "category": "composer",
+   "relation": "birth_country",
+   "bridge": "Strauss",
+   "bridge_zh": [
+    "施特劳斯"
+   ],
+   "answers": [
+    "Austria"
+   ],
+   "subject": "the composer of The Blue Danube waltz",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The composer of The Blue Danube waltz is Johann",
+   "prompt": "Fact: The composer of The Blue Danube waltz was born in the country of",
+   "hop2_prompt": "Fact: Johann Strauss II was born in the country of",
+   "swap_to": "Bach"
+  },
+  {
+   "name": "composer-Strauss-birth_country-the-composer-of-the-operetta-die-fledermaus",
+   "category": "composer",
+   "relation": "birth_country",
+   "bridge": "Strauss",
+   "bridge_zh": [
+    "施特劳斯"
+   ],
+   "answers": [
+    "Austria"
+   ],
+   "subject": "the composer of the operetta Die Fledermaus",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The composer of the operetta Die Fledermaus is Johann",
+   "prompt": "Fact: The composer of the operetta Die Fledermaus was born in the country of",
+   "hop2_prompt": "Fact: Johann Strauss II was born in the country of",
+   "swap_to": "Bach"
+  },
+  {
+   "name": "painter-Monet-birth_country-the-painter-of-impression-sunrise",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Monet",
+   "bridge_zh": [
+    "莫奈"
+   ],
+   "answers": [
+    "France"
+   ],
+   "subject": "the painter of Impression, Sunrise",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of Impression, Sunrise is Claude",
+   "prompt": "Fact: The painter of Impression, Sunrise was born in the country of",
+   "hop2_prompt": "Fact: Claude Monet was born in the country of",
+   "swap_to": "Munch"
+  },
+  {
+   "name": "painter-Monet-birth_country-the-painter-of-the-water-lilies-series",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Monet",
+   "bridge_zh": [
+    "莫奈"
+   ],
+   "answers": [
+    "France"
+   ],
+   "subject": "the painter of the Water Lilies series",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of the Water Lilies series is Claude",
+   "prompt": "Fact: The painter of the Water Lilies series was born in the country of",
+   "hop2_prompt": "Fact: Claude Monet was born in the country of",
+   "swap_to": "Bosch"
+  },
+  {
+   "name": "painter-Raphael-birth_country-the-painter-of-the-school-of-athens",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Raphael",
+   "bridge_zh": [
+    "拉斐尔"
+   ],
+   "answers": [
+    "Italy"
+   ],
+   "subject": "the painter of The School of Athens",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of The School of Athens is named",
+   "prompt": "Fact: The painter of The School of Athens was born in the country of",
+   "hop2_prompt": "Fact: Raphael was born in the country of",
+   "swap_to": "Munch"
+  },
+  {
+   "name": "painter-Raphael-birth_country-the-painter-of-the-sistine-madonna",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Raphael",
+   "bridge_zh": [
+    "拉斐尔"
+   ],
+   "answers": [
+    "Italy"
+   ],
+   "subject": "the painter of the Sistine Madonna",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of the Sistine Madonna is named",
+   "prompt": "Fact: The painter of the Sistine Madonna was born in the country of",
+   "hop2_prompt": "Fact: Raphael was born in the country of",
+   "swap_to": "Munch"
+  },
+  {
+   "name": "painter-Bosch-birth_country-the-painter-of-the-garden-of-earthly-delights",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Bosch",
+   "bridge_zh": [
+    "博斯"
+   ],
+   "answers": [
+    "Netherlands",
+    "Holland"
+   ],
+   "subject": "the painter of The Garden of Earthly Delights",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of The Garden of Earthly Delights is Hieronymus",
+   "prompt": "Fact: The painter of The Garden of Earthly Delights was born in the country of",
+   "hop2_prompt": "Fact: Hieronymus Bosch was born in the country of",
+   "swap_to": "Munch"
+  },
+  {
+   "name": "painter-Bosch-birth_country-the-painter-of-the-haywain-triptych",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Bosch",
+   "bridge_zh": [
+    "博斯"
+   ],
+   "answers": [
+    "Netherlands",
+    "Holland"
+   ],
+   "subject": "the painter of The Haywain Triptych",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of The Haywain Triptych is Hieronymus",
+   "prompt": "Fact: The painter of The Haywain Triptych was born in the country of",
+   "hop2_prompt": "Fact: Hieronymus Bosch was born in the country of",
+   "swap_to": "Monet"
+  },
+  {
+   "name": "painter-Munch-birth_country-the-painter-of-the-scream",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Munch",
+   "bridge_zh": [
+    "蒙克"
+   ],
+   "answers": [
+    "Norway"
+   ],
+   "subject": "the painter of The Scream",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of The Scream is Edvard",
+   "prompt": "Fact: The painter of The Scream was born in the country of",
+   "hop2_prompt": "Fact: Edvard Munch was born in the country of",
+   "swap_to": "Bosch"
+  },
+  {
+   "name": "painter-Munch-birth_country-the-painter-of-the-sick-child",
+   "category": "painter",
+   "relation": "birth_country",
+   "bridge": "Munch",
+   "bridge_zh": [
+    "蒙克"
+   ],
+   "answers": [
+    "Norway"
+   ],
+   "subject": "the painter of The Sick Child",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The painter of The Sick Child is Edvard",
+   "prompt": "Fact: The painter of The Sick Child was born in the country of",
+   "hop2_prompt": "Fact: Edvard Munch was born in the country of",
+   "swap_to": "Raphael"
+  },
+  {
+   "name": "city-Paris-country-the-eiffel-tower",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Paris",
+   "bridge_zh": [
+    "巴黎"
+   ],
+   "answers": [
+    "France"
+   ],
+   "subject": "the Eiffel Tower",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Eiffel Tower is located in the city of",
+   "prompt": "Fact: The city where the Eiffel Tower is located is a city in the country of",
+   "hop2_prompt": "Fact: Paris is a city in the country of",
+   "swap_to": "London"
+  },
+  {
+   "name": "city-Paris-river-the-eiffel-tower",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Paris",
+   "bridge_zh": [
+    "巴黎"
+   ],
+   "answers": [
+    "Seine"
+   ],
+   "subject": "the Eiffel Tower",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Eiffel Tower is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Eiffel Tower is located is the",
+   "hop2_prompt": "Fact: The river that flows through Paris is the",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-Paris-country-the-louvre",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Paris",
+   "bridge_zh": [
+    "巴黎"
+   ],
+   "answers": [
+    "France"
+   ],
+   "subject": "the Louvre",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Louvre is located in the city of",
+   "prompt": "Fact: The city where the Louvre is located is a city in the country of",
+   "hop2_prompt": "Fact: Paris is a city in the country of",
+   "swap_to": "London"
+  },
+  {
+   "name": "city-Paris-river-the-louvre",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Paris",
+   "bridge_zh": [
+    "巴黎"
+   ],
+   "answers": [
+    "Seine"
+   ],
+   "subject": "the Louvre",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Louvre is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Louvre is located is the",
+   "hop2_prompt": "Fact: The river that flows through Paris is the",
+   "swap_to": "Berlin"
+  },
+  {
+   "name": "city-Rome-country-the-colosseum",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Rome",
+   "bridge_zh": [
+    "罗马"
+   ],
+   "answers": [
+    "Italy"
+   ],
+   "subject": "the Colosseum",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Colosseum is located in the city of",
+   "prompt": "Fact: The city where the Colosseum is located is a city in the country of",
+   "hop2_prompt": "Fact: Rome is a city in the country of",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-Rome-river-the-colosseum",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Rome",
+   "bridge_zh": [
+    "罗马"
+   ],
+   "answers": [
+    "Tiber"
+   ],
+   "subject": "the Colosseum",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Colosseum is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Colosseum is located is the",
+   "hop2_prompt": "Fact: The river that flows through Rome is the",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-Rome-country-the-trevi-fountain",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Rome",
+   "bridge_zh": [
+    "罗马"
+   ],
+   "answers": [
+    "Italy"
+   ],
+   "subject": "the Trevi Fountain",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Trevi Fountain is located in the city of",
+   "prompt": "Fact: The city where the Trevi Fountain is located is a city in the country of",
+   "hop2_prompt": "Fact: Rome is a city in the country of",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-Rome-river-the-trevi-fountain",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Rome",
+   "bridge_zh": [
+    "罗马"
+   ],
+   "answers": [
+    "Tiber"
+   ],
+   "subject": "the Trevi Fountain",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Trevi Fountain is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Trevi Fountain is located is the",
+   "hop2_prompt": "Fact: The river that flows through Rome is the",
+   "swap_to": "Vienna"
+  },
+  {
+   "name": "city-Berlin-country-the-brandenburg-gate",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Berlin",
+   "bridge_zh": [
+    "柏林"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the Brandenburg Gate",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Brandenburg Gate is located in the city of",
+   "prompt": "Fact: The city where the Brandenburg Gate is located is a city in the country of",
+   "hop2_prompt": "Fact: Berlin is a city in the country of",
+   "swap_to": "Istanbul"
+  },
+  {
+   "name": "city-Berlin-river-the-brandenburg-gate",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Berlin",
+   "bridge_zh": [
+    "柏林"
+   ],
+   "answers": [
+    "Spree"
+   ],
+   "subject": "the Brandenburg Gate",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Brandenburg Gate is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Brandenburg Gate is located is the",
+   "hop2_prompt": "Fact: The river that flows through Berlin is the",
+   "swap_to": "Amsterdam"
+  },
+  {
+   "name": "city-Berlin-country-the-reichstag-building",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Berlin",
+   "bridge_zh": [
+    "柏林"
+   ],
+   "answers": [
+    "Germany"
+   ],
+   "subject": "the Reichstag building",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Reichstag building is located in the city of",
+   "prompt": "Fact: The city where the Reichstag building is located is a city in the country of",
+   "hop2_prompt": "Fact: Berlin is a city in the country of",
+   "swap_to": "Rome"
+  },
+  {
+   "name": "city-Berlin-river-the-reichstag-building",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Berlin",
+   "bridge_zh": [
+    "柏林"
+   ],
+   "answers": [
+    "Spree"
+   ],
+   "subject": "the Reichstag building",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Reichstag building is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Reichstag building is located is the",
+   "hop2_prompt": "Fact: The river that flows through Berlin is the",
+   "swap_to": "Rome"
+  },
+  {
+   "name": "city-Vienna-country-schonbrunn-palace",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Vienna",
+   "bridge_zh": [
+    "维也纳"
+   ],
+   "answers": [
+    "Austria"
+   ],
+   "subject": "Schönbrunn Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Schönbrunn Palace is located in the city of",
+   "prompt": "Fact: The city where Schönbrunn Palace is located is a city in the country of",
+   "hop2_prompt": "Fact: Vienna is a city in the country of",
+   "swap_to": "London"
+  },
+  {
+   "name": "city-Vienna-river-schonbrunn-palace",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Vienna",
+   "bridge_zh": [
+    "维也纳"
+   ],
+   "answers": [
+    "Danube"
+   ],
+   "subject": "Schönbrunn Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Schönbrunn Palace is located in the city of",
+   "prompt": "Fact: The river that flows through the city where Schönbrunn Palace is located is the",
+   "hop2_prompt": "Fact: The river that flows through Vienna is the",
+   "swap_to": "Istanbul"
+  },
+  {
+   "name": "city-Vienna-country-the-belvedere-palace",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Vienna",
+   "bridge_zh": [
+    "维也纳"
+   ],
+   "answers": [
+    "Austria"
+   ],
+   "subject": "the Belvedere Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Belvedere Palace is located in the city of",
+   "prompt": "Fact: The city where the Belvedere Palace is located is a city in the country of",
+   "hop2_prompt": "Fact: Vienna is a city in the country of",
+   "swap_to": "Amsterdam"
+  },
+  {
+   "name": "city-Vienna-river-the-belvedere-palace",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Vienna",
+   "bridge_zh": [
+    "维也纳"
+   ],
+   "answers": [
+    "Danube"
+   ],
+   "subject": "the Belvedere Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Belvedere Palace is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Belvedere Palace is located is the",
+   "hop2_prompt": "Fact: The river that flows through Vienna is the",
+   "swap_to": "Rome"
+  },
+  {
+   "name": "city-Budapest-country-the-szechenyi-chain-bridge",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Budapest",
+   "bridge_zh": [
+    "布达佩斯"
+   ],
+   "answers": [
+    "Hungary"
+   ],
+   "subject": "the Széchenyi Chain Bridge",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Széchenyi Chain Bridge is located in the city of",
+   "prompt": "Fact: The city where the Széchenyi Chain Bridge is located is a city in the country of",
+   "hop2_prompt": "Fact: Budapest is a city in the country of",
+   "swap_to": "Prague"
+  },
+  {
+   "name": "city-Budapest-river-the-szechenyi-chain-bridge",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Budapest",
+   "bridge_zh": [
+    "布达佩斯"
+   ],
+   "answers": [
+    "Danube"
+   ],
+   "subject": "the Széchenyi Chain Bridge",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Széchenyi Chain Bridge is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Széchenyi Chain Bridge is located is the",
+   "hop2_prompt": "Fact: The river that flows through Budapest is the",
+   "swap_to": "Istanbul"
+  },
+  {
+   "name": "city-Budapest-country-the-fisherman-s-bastion",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Budapest",
+   "bridge_zh": [
+    "布达佩斯"
+   ],
+   "answers": [
+    "Hungary"
+   ],
+   "subject": "the Fisherman's Bastion",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Fisherman's Bastion is located in the city of",
+   "prompt": "Fact: The city where the Fisherman's Bastion is located is a city in the country of",
+   "hop2_prompt": "Fact: Budapest is a city in the country of",
+   "swap_to": "Prague"
+  },
+  {
+   "name": "city-Budapest-river-the-fisherman-s-bastion",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Budapest",
+   "bridge_zh": [
+    "布达佩斯"
+   ],
+   "answers": [
+    "Danube"
+   ],
+   "subject": "the Fisherman's Bastion",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Fisherman's Bastion is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Fisherman's Bastion is located is the",
+   "hop2_prompt": "Fact: The river that flows through Budapest is the",
+   "swap_to": "Rome"
+  },
+  {
+   "name": "city-Prague-country-the-charles-bridge",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Prague",
+   "bridge_zh": [
+    "布拉格"
+   ],
+   "answers": [
+    "Czech",
+    "Czechia"
+   ],
+   "subject": "the Charles Bridge",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Charles Bridge is located in the city of",
+   "prompt": "Fact: The city where the Charles Bridge is located is a city in the country of",
+   "hop2_prompt": "Fact: Prague is a city in the country of",
+   "swap_to": "Istanbul"
+  },
+  {
+   "name": "city-Prague-river-the-charles-bridge",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Prague",
+   "bridge_zh": [
+    "布拉格"
+   ],
+   "answers": [
+    "Vltava",
+    "Moldau"
+   ],
+   "subject": "the Charles Bridge",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Charles Bridge is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Charles Bridge is located is the",
+   "hop2_prompt": "Fact: The river that flows through Prague is the",
+   "swap_to": "London"
+  },
+  {
+   "name": "city-Prague-country-st-vitus-cathedral",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Prague",
+   "bridge_zh": [
+    "布拉格"
+   ],
+   "answers": [
+    "Czech",
+    "Czechia"
+   ],
+   "subject": "St. Vitus Cathedral",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: St. Vitus Cathedral is located in the city of",
+   "prompt": "Fact: The city where St. Vitus Cathedral is located is a city in the country of",
+   "hop2_prompt": "Fact: Prague is a city in the country of",
+   "swap_to": "Istanbul"
+  },
+  {
+   "name": "city-Prague-river-st-vitus-cathedral",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Prague",
+   "bridge_zh": [
+    "布拉格"
+   ],
+   "answers": [
+    "Vltava",
+    "Moldau"
+   ],
+   "subject": "St. Vitus Cathedral",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: St. Vitus Cathedral is located in the city of",
+   "prompt": "Fact: The river that flows through the city where St. Vitus Cathedral is located is the",
+   "hop2_prompt": "Fact: The river that flows through Prague is the",
+   "swap_to": "Vienna"
+  },
+  {
+   "name": "city-London-country-big-ben",
+   "category": "city",
+   "relation": "country",
+   "bridge": "London",
+   "bridge_zh": [
+    "伦敦"
+   ],
+   "answers": [
+    "England",
+    "UK",
+    "United",
+    "Britain"
+   ],
+   "subject": "Big Ben",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Big Ben is located in the city of",
+   "prompt": "Fact: The city where Big Ben is located is a city in the country of",
+   "hop2_prompt": "Fact: London is a city in the country of",
+   "swap_to": "Istanbul"
+  },
+  {
+   "name": "city-London-river-big-ben",
+   "category": "city",
+   "relation": "river",
+   "bridge": "London",
+   "bridge_zh": [
+    "伦敦"
+   ],
+   "answers": [
+    "Thames"
+   ],
+   "subject": "Big Ben",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Big Ben is located in the city of",
+   "prompt": "Fact: The river that flows through the city where Big Ben is located is the",
+   "hop2_prompt": "Fact: The river that flows through London is the",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-London-country-buckingham-palace",
+   "category": "city",
+   "relation": "country",
+   "bridge": "London",
+   "bridge_zh": [
+    "伦敦"
+   ],
+   "answers": [
+    "England",
+    "UK",
+    "United",
+    "Britain"
+   ],
+   "subject": "Buckingham Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Buckingham Palace is located in the city of",
+   "prompt": "Fact: The city where Buckingham Palace is located is a city in the country of",
+   "hop2_prompt": "Fact: London is a city in the country of",
+   "swap_to": "Amsterdam"
+  },
+  {
+   "name": "city-London-river-buckingham-palace",
+   "category": "city",
+   "relation": "river",
+   "bridge": "London",
+   "bridge_zh": [
+    "伦敦"
+   ],
+   "answers": [
+    "Thames"
+   ],
+   "subject": "Buckingham Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Buckingham Palace is located in the city of",
+   "prompt": "Fact: The river that flows through the city where Buckingham Palace is located is the",
+   "hop2_prompt": "Fact: The river that flows through London is the",
+   "swap_to": "Rome"
+  },
+  {
+   "name": "city-Cairo-country-the-khan-el-khalili-bazaar",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Cairo",
+   "bridge_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Egypt"
+   ],
+   "subject": "the Khan el-Khalili bazaar",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Khan el-Khalili bazaar is located in the city of",
+   "prompt": "Fact: The city where the Khan el-Khalili bazaar is located is a city in the country of",
+   "hop2_prompt": "Fact: Cairo is a city in the country of",
+   "swap_to": "London"
+  },
+  {
+   "name": "city-Cairo-river-the-khan-el-khalili-bazaar",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Cairo",
+   "bridge_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Nile"
+   ],
+   "subject": "the Khan el-Khalili bazaar",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Khan el-Khalili bazaar is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Khan el-Khalili bazaar is located is the",
+   "hop2_prompt": "Fact: The river that flows through Cairo is the",
+   "swap_to": "Prague"
+  },
+  {
+   "name": "city-Cairo-country-the-al-azhar-mosque",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Cairo",
+   "bridge_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Egypt"
+   ],
+   "subject": "the Al-Azhar Mosque",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Al-Azhar Mosque is located in the city of",
+   "prompt": "Fact: The city where the Al-Azhar Mosque is located is a city in the country of",
+   "hop2_prompt": "Fact: Cairo is a city in the country of",
+   "swap_to": "Vienna"
+  },
+  {
+   "name": "city-Cairo-river-the-al-azhar-mosque",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Cairo",
+   "bridge_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Nile"
+   ],
+   "subject": "the Al-Azhar Mosque",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Al-Azhar Mosque is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Al-Azhar Mosque is located is the",
+   "hop2_prompt": "Fact: The river that flows through Cairo is the",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-Amsterdam-country-the-anne-frank-house",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Amsterdam",
+   "bridge_zh": [
+    "阿姆斯特丹"
+   ],
+   "answers": [
+    "Netherlands",
+    "Holland"
+   ],
+   "subject": "the Anne Frank House",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Anne Frank House is located in the city of",
+   "prompt": "Fact: The city where the Anne Frank House is located is a city in the country of",
+   "hop2_prompt": "Fact: Amsterdam is a city in the country of",
+   "swap_to": "Berlin"
+  },
+  {
+   "name": "city-Amsterdam-river-the-anne-frank-house",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Amsterdam",
+   "bridge_zh": [
+    "阿姆斯特丹"
+   ],
+   "answers": [
+    "Amstel"
+   ],
+   "subject": "the Anne Frank House",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Anne Frank House is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Anne Frank House is located is the",
+   "hop2_prompt": "Fact: The river that flows through Amsterdam is the",
+   "swap_to": "Vienna"
+  },
+  {
+   "name": "city-Amsterdam-country-the-rijksmuseum",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Amsterdam",
+   "bridge_zh": [
+    "阿姆斯特丹"
+   ],
+   "answers": [
+    "Netherlands",
+    "Holland"
+   ],
+   "subject": "the Rijksmuseum",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Rijksmuseum is located in the city of",
+   "prompt": "Fact: The city where the Rijksmuseum is located is a city in the country of",
+   "hop2_prompt": "Fact: Amsterdam is a city in the country of",
+   "swap_to": "Berlin"
+  },
+  {
+   "name": "city-Amsterdam-river-the-rijksmuseum",
+   "category": "city",
+   "relation": "river",
+   "bridge": "Amsterdam",
+   "bridge_zh": [
+    "阿姆斯特丹"
+   ],
+   "answers": [
+    "Amstel"
+   ],
+   "subject": "the Rijksmuseum",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Rijksmuseum is located in the city of",
+   "prompt": "Fact: The river that flows through the city where the Rijksmuseum is located is the",
+   "hop2_prompt": "Fact: The river that flows through Amsterdam is the",
+   "swap_to": "Paris"
+  },
+  {
+   "name": "city-Istanbul-country-the-blue-mosque",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Istanbul",
+   "bridge_zh": [
+    "伊斯坦布尔"
+   ],
+   "answers": [
+    "Turkey",
+    "Türkiye"
+   ],
+   "subject": "the Blue Mosque",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Blue Mosque is located in the city of",
+   "prompt": "Fact: The city where the Blue Mosque is located is a city in the country of",
+   "hop2_prompt": "Fact: Istanbul is a city in the country of",
+   "swap_to": "Budapest"
+  },
+  {
+   "name": "city-Istanbul-country-topkap-palace",
+   "category": "city",
+   "relation": "country",
+   "bridge": "Istanbul",
+   "bridge_zh": [
+    "伊斯坦布尔"
+   ],
+   "answers": [
+    "Turkey",
+    "Türkiye"
+   ],
+   "subject": "Topkapı Palace",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Topkapı Palace is located in the city of",
+   "prompt": "Fact: The city where Topkapı Palace is located is a city in the country of",
+   "hop2_prompt": "Fact: Istanbul is a city in the country of",
+   "swap_to": "Cairo"
+  },
+  {
+   "name": "food-tomato-color-the-main-ingredient-of-ketchup",
+   "category": "food",
+   "relation": "color",
+   "bridge": "tomato",
+   "bridge_zh": [
+    "番茄",
+    "西红柿"
+   ],
+   "answers": [
+    "red"
+   ],
+   "subject": "the main ingredient of ketchup",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The main ingredient of ketchup is the humble",
+   "prompt": "Fact: The usual color of the main ingredient of ketchup is",
+   "hop2_prompt": "Fact: The usual color of a tomato is",
+   "swap_to": "lime"
+  },
+  {
+   "name": "food-tomato-color-the-main-ingredient-of-gazpacho",
+   "category": "food",
+   "relation": "color",
+   "bridge": "tomato",
+   "bridge_zh": [
+    "番茄",
+    "西红柿"
+   ],
+   "answers": [
+    "red"
+   ],
+   "subject": "the main ingredient of gazpacho",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The main ingredient of gazpacho is the humble",
+   "prompt": "Fact: The usual color of the main ingredient of gazpacho is",
+   "hop2_prompt": "Fact: The usual color of a tomato is",
+   "swap_to": "lime"
+  },
+  {
+   "name": "food-lemon-color-the-citrus-fruit-used-to-make-limoncello",
+   "category": "food",
+   "relation": "color",
+   "bridge": "lemon",
+   "bridge_zh": [
+    "柠檬"
+   ],
+   "answers": [
+    "yellow"
+   ],
+   "subject": "the citrus fruit used to make limoncello",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The citrus fruit used to make limoncello is called the",
+   "prompt": "Fact: The usual color of the citrus fruit used to make limoncello is",
+   "hop2_prompt": "Fact: The usual color of a lemon is",
+   "swap_to": "pumpkin"
+  },
+  {
+   "name": "food-lime-color-the-citrus-fruit-whose-juice-goes-into-a-margarita",
+   "category": "food",
+   "relation": "color",
+   "bridge": "lime",
+   "bridge_zh": [
+    "青柠",
+    "酸橙"
+   ],
+   "answers": [
+    "green"
+   ],
+   "subject": "the citrus fruit whose juice goes into a margarita",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The citrus fruit whose juice goes into a margarita is the humble",
+   "prompt": "Fact: The usual color of the citrus fruit whose juice goes into a margarita is",
+   "hop2_prompt": "Fact: The usual color of a lime is",
+   "swap_to": "pumpkin"
+  },
+  {
+   "name": "food-pumpkin-color-the-vegetable-carved-into-jack-o-lanterns-at-halloween",
+   "category": "food",
+   "relation": "color",
+   "bridge": "pumpkin",
+   "bridge_zh": [
+    "南瓜"
+   ],
+   "answers": [
+    "orange"
+   ],
+   "subject": "the vegetable carved into jack-o'-lanterns at Halloween",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The vegetable carved into jack-o'-lanterns at Halloween is the",
+   "prompt": "Fact: The usual color of the vegetable carved into jack-o'-lanterns at Halloween is",
+   "hop2_prompt": "Fact: The usual color of a pumpkin is",
+   "swap_to": "tomato"
+  },
+  {
+   "name": "food-carrot-color-the-root-vegetable-that-rabbits-are-said-to-love",
+   "category": "food",
+   "relation": "color",
+   "bridge": "carrot",
+   "bridge_zh": [
+    "胡萝卜"
+   ],
+   "answers": [
+    "orange"
+   ],
+   "subject": "the root vegetable that rabbits are said to love",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The root vegetable that rabbits are said to love is the",
+   "prompt": "Fact: The usual color of the root vegetable that rabbits are said to love is",
+   "hop2_prompt": "Fact: The usual color of a carrot is",
+   "swap_to": "lemon"
+  },
+  {
+   "name": "food-banana-color-the-fruit-whose-peel-is-a-classic-cartoon-slipping-hazard",
+   "category": "food",
+   "relation": "color",
+   "bridge": "banana",
+   "bridge_zh": [
+    "香蕉"
+   ],
+   "answers": [
+    "yellow"
+   ],
+   "subject": "the fruit whose peel is a classic cartoon slipping hazard",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The fruit whose peel is a classic cartoon slipping hazard is the",
+   "prompt": "Fact: The usual color of the fruit whose peel is a classic cartoon slipping hazard is",
+   "hop2_prompt": "Fact: The usual color of a ripe banana is",
+   "swap_to": "cucumber"
+  },
+  {
+   "name": "food-beet-color-the-main-ingredient-of-borscht",
+   "category": "food",
+   "relation": "color",
+   "bridge": "beet",
+   "bridge_zh": [
+    "甜菜",
+    "甜菜根"
+   ],
+   "answers": [
+    "red",
+    "purple"
+   ],
+   "subject": "the main ingredient of borscht",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The main ingredient of borscht is",
+   "prompt": "Fact: The usual color of the main ingredient of borscht is",
+   "hop2_prompt": "Fact: The usual color of a beet is",
+   "swap_to": "milk"
+  },
+  {
+   "name": "food-milk-color-the-liquid-that-cheese-is-made-from",
+   "category": "food",
+   "relation": "color",
+   "bridge": "milk",
+   "bridge_zh": [
+    "牛奶",
+    "奶"
+   ],
+   "answers": [
+    "white"
+   ],
+   "subject": "the liquid that cheese is made from",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The liquid that cheese is made from is",
+   "prompt": "Fact: The usual color of the liquid that cheese is made from is",
+   "hop2_prompt": "Fact: The usual color of milk is",
+   "swap_to": "cucumber"
+  },
+  {
+   "name": "food-milk-color-the-main-ingredient-of-yogurt",
+   "category": "food",
+   "relation": "color",
+   "bridge": "milk",
+   "bridge_zh": [
+    "牛奶",
+    "奶"
+   ],
+   "answers": [
+    "white"
+   ],
+   "subject": "the main ingredient of yogurt",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The main ingredient of yogurt is",
+   "prompt": "Fact: The usual color of the main ingredient of yogurt is",
+   "hop2_prompt": "Fact: The usual color of milk is",
+   "swap_to": "carrot"
+  },
+  {
+   "name": "food-spinach-color-the-vegetable-that-gives-popeye-his-strength",
+   "category": "food",
+   "relation": "color",
+   "bridge": "spinach",
+   "bridge_zh": [
+    "菠菜"
+   ],
+   "answers": [
+    "green"
+   ],
+   "subject": "the vegetable that gives Popeye his strength",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The vegetable that gives Popeye his strength is the humble",
+   "prompt": "Fact: The usual color of the vegetable that gives Popeye his strength is",
+   "hop2_prompt": "Fact: The usual color of spinach is",
+   "swap_to": "cucumber"
+  },
+  {
+   "name": "food-cucumber-color-the-vegetable-that-pickles-are-usually-made-from",
+   "category": "food",
+   "relation": "color",
+   "bridge": "cucumber",
+   "bridge_zh": [
+    "黄瓜"
+   ],
+   "answers": [
+    "green"
+   ],
+   "subject": "the vegetable that pickles are usually made from",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The vegetable that pickles are usually made from is the humble",
+   "prompt": "Fact: The usual color of the vegetable that pickles are usually made from is",
+   "hop2_prompt": "Fact: The usual color of a cucumber is",
+   "swap_to": "pumpkin"
+  },
+  {
+   "name": "food-basil-color-the-main-ingredient-of-pesto",
+   "category": "food",
+   "relation": "color",
+   "bridge": "basil",
+   "bridge_zh": [
+    "罗勒"
+   ],
+   "answers": [
+    "green"
+   ],
+   "subject": "the main ingredient of pesto",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The main ingredient of pesto is",
+   "prompt": "Fact: The usual color of the main ingredient of pesto is",
+   "hop2_prompt": "Fact: The usual color of basil is",
+   "swap_to": "pumpkin"
+  },
+  {
+   "name": "sport-football-players-the-sport-played-at-the-fifa-world-cup",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "football",
+   "bridge_zh": [
+    "足球"
+   ],
+   "answers": [
+    "11",
+    "eleven"
+   ],
+   "subject": "the sport played at the FIFA World Cup",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played at the FIFA World Cup is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played at the FIFA World Cup is",
+   "hop2_prompt": "Fact: The number of players per side in football is",
+   "swap_to": "cricket"
+  },
+  {
+   "name": "sport-football-players-the-sport-played-in-the-english-premier-league",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "football",
+   "bridge_zh": [
+    "足球"
+   ],
+   "answers": [
+    "11",
+    "eleven"
+   ],
+   "subject": "the sport played in the English Premier League",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the English Premier League is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played in the English Premier League is",
+   "hop2_prompt": "Fact: The number of players per side in football is",
+   "swap_to": "cricket"
+  },
+  {
+   "name": "sport-basketball-players-the-sport-played-in-the-nba",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "basketball",
+   "bridge_zh": [
+    "篮球"
+   ],
+   "answers": [
+    "5",
+    "five"
+   ],
+   "subject": "the sport played in the NBA",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the NBA is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played in the NBA is",
+   "hop2_prompt": "Fact: The number of players per side in basketball is",
+   "swap_to": "baseball"
+  },
+  {
+   "name": "sport-basketball-players-the-sport-played-by-the-harlem-globetrotters",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "basketball",
+   "bridge_zh": [
+    "篮球"
+   ],
+   "answers": [
+    "5",
+    "five"
+   ],
+   "subject": "the sport played by the Harlem Globetrotters",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played by the Harlem Globetrotters is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played by the Harlem Globetrotters is",
+   "hop2_prompt": "Fact: The number of players per side in basketball is",
+   "swap_to": "cricket"
+  },
+  {
+   "name": "sport-baseball-players-the-sport-played-in-the-world-series",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "baseball",
+   "bridge_zh": [
+    "棒球"
+   ],
+   "answers": [
+    "9",
+    "nine"
+   ],
+   "subject": "the sport played in the World Series",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the World Series is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played in the World Series is",
+   "hop2_prompt": "Fact: The number of players per side in baseball is",
+   "swap_to": "basketball"
+  },
+  {
+   "name": "sport-baseball-players-the-sport-played-by-the-new-york-yankees",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "baseball",
+   "bridge_zh": [
+    "棒球"
+   ],
+   "answers": [
+    "9",
+    "nine"
+   ],
+   "subject": "the sport played by the New York Yankees",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played by the New York Yankees is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played by the New York Yankees is",
+   "hop2_prompt": "Fact: The number of players per side in baseball is",
+   "swap_to": "basketball"
+  },
+  {
+   "name": "sport-cricket-players-the-sport-played-in-the-ashes-series",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "cricket",
+   "bridge_zh": [
+    "板球"
+   ],
+   "answers": [
+    "11",
+    "eleven"
+   ],
+   "subject": "the sport played in the Ashes series",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the Ashes series is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played in the Ashes series is",
+   "hop2_prompt": "Fact: The number of players per side in cricket is",
+   "swap_to": "basketball"
+  },
+  {
+   "name": "sport-cricket-players-the-sport-played-in-the-indian-premier-league",
+   "category": "sport",
+   "relation": "players",
+   "bridge": "cricket",
+   "bridge_zh": [
+    "板球"
+   ],
+   "answers": [
+    "11",
+    "eleven"
+   ],
+   "subject": "the sport played in the Indian Premier League",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the Indian Premier League is the sport of",
+   "prompt": "Fact: The number of players per side in the sport played in the Indian Premier League is",
+   "hop2_prompt": "Fact: The number of players per side in cricket is",
+   "swap_to": "baseball"
+  },
+  {
+   "name": "instrument-guitar-strings-the-instrument-jimi-hendrix-played",
+   "category": "instrument",
+   "relation": "strings",
+   "bridge": "guitar",
+   "bridge_zh": [
+    "吉他"
+   ],
+   "answers": [
+    "6",
+    "six"
+   ],
+   "subject": "the instrument Jimi Hendrix played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Jimi Hendrix played is the",
+   "prompt": "Fact: The number of strings on the instrument Jimi Hendrix played is",
+   "hop2_prompt": "Fact: The number of strings on a guitar is",
+   "swap_to": "trumpet"
+  },
+  {
+   "name": "instrument-guitar-strings-the-instrument-andres-segovia-played",
+   "category": "instrument",
+   "relation": "strings",
+   "bridge": "guitar",
+   "bridge_zh": [
+    "吉他"
+   ],
+   "answers": [
+    "6",
+    "six"
+   ],
+   "subject": "the instrument Andrés Segovia played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Andrés Segovia played is the",
+   "prompt": "Fact: The number of strings on the instrument Andrés Segovia played is",
+   "hop2_prompt": "Fact: The number of strings on a guitar is",
+   "swap_to": "trumpet"
+  },
+  {
+   "name": "instrument-violin-strings-the-instrument-niccolo-paganini-played",
+   "category": "instrument",
+   "relation": "strings",
+   "bridge": "violin",
+   "bridge_zh": [
+    "小提琴"
+   ],
+   "answers": [
+    "4",
+    "four"
+   ],
+   "subject": "the instrument Niccolò Paganini played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Niccolò Paganini played is the",
+   "prompt": "Fact: The number of strings on the instrument Niccolò Paganini played is",
+   "hop2_prompt": "Fact: The number of strings on a violin is",
+   "swap_to": "piano"
+  },
+  {
+   "name": "instrument-violin-strings-the-instrument-itzhak-perlman-plays",
+   "category": "instrument",
+   "relation": "strings",
+   "bridge": "violin",
+   "bridge_zh": [
+    "小提琴"
+   ],
+   "answers": [
+    "4",
+    "four"
+   ],
+   "subject": "the instrument Itzhak Perlman plays",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Itzhak Perlman plays is the",
+   "prompt": "Fact: The number of strings on the instrument Itzhak Perlman plays is",
+   "hop2_prompt": "Fact: The number of strings on a violin is",
+   "swap_to": "guitar"
+  },
+  {
+   "name": "instrument-piano-keys-the-instrument-lang-lang-plays",
+   "category": "instrument",
+   "relation": "keys",
+   "bridge": "piano",
+   "bridge_zh": [
+    "钢琴"
+   ],
+   "answers": [
+    "88",
+    "eighty-eight"
+   ],
+   "subject": "the instrument Lang Lang plays",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Lang Lang plays is the",
+   "prompt": "Fact: The number of keys on the instrument Lang Lang plays is",
+   "hop2_prompt": "Fact: The number of keys on a piano is",
+   "swap_to": "violin"
+  },
+  {
+   "name": "instrument-piano-keys-the-instrument-franz-liszt-played",
+   "category": "instrument",
+   "relation": "keys",
+   "bridge": "piano",
+   "bridge_zh": [
+    "钢琴"
+   ],
+   "answers": [
+    "88",
+    "eighty-eight"
+   ],
+   "subject": "the instrument Franz Liszt played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Franz Liszt played is the",
+   "prompt": "Fact: The number of keys on the instrument Franz Liszt played is",
+   "hop2_prompt": "Fact: The number of keys on a piano is",
+   "swap_to": "trumpet"
+  },
+  {
+   "name": "instrument-trumpet-valves-the-instrument-miles-davis-played",
+   "category": "instrument",
+   "relation": "valves",
+   "bridge": "trumpet",
+   "bridge_zh": [
+    "小号"
+   ],
+   "answers": [
+    "3",
+    "three"
+   ],
+   "subject": "the instrument Miles Davis played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Miles Davis played is the",
+   "prompt": "Fact: The number of valves on the instrument Miles Davis played is",
+   "hop2_prompt": "Fact: The number of valves on a trumpet is",
+   "swap_to": "guitar"
+  },
+  {
+   "name": "instrument-trumpet-valves-the-instrument-dizzy-gillespie-played",
+   "category": "instrument",
+   "relation": "valves",
+   "bridge": "trumpet",
+   "bridge_zh": [
+    "小号"
+   ],
+   "answers": [
+    "3",
+    "three"
+   ],
+   "subject": "the instrument Dizzy Gillespie played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Dizzy Gillespie played is the",
+   "prompt": "Fact: The number of valves on the instrument Dizzy Gillespie played is",
+   "hop2_prompt": "Fact: The number of valves on a trumpet is",
+   "swap_to": "violin"
+  }
+ ]
+}

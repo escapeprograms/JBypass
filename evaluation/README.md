@@ -15,6 +15,7 @@ python -m evaluation.run_eval --dataset paper_probe_swap --tag M --fields prompt
 python -m evaluation.run_mechanism --tag M                         # 4. bridge readout by position + probes
 python -m evaluation.run_perplexity --tag M                        # 5. held-out perplexity
 python -m evaluation.show_table "results/*/eval_*.json"            # reprint saved eval tables (no model)
+python -m evaluation.show_solved_table <reference.json> "<files>"   # same, on the items the reference solves clean
 ```
 Every script takes `--config` (run.yaml) and `--model` (profile; default from run.yaml), `--device` (default = the profile's device; `--device mps` on a Mac), `--adapter path/to/adapter` to evaluate a fine-tuned model instead of M (an adapter saved by `finetune.run_train` / `model.lora.save_adapter`, loaded unmerged), `--lens_path` to ablate with a different lens (e.g. one from `jspace.fit_lens`; required for a profile without `prefit_lens`), and `--stats_path` for the reference readout statistics the clamp conditions need (default `<readout_stats_dir>/<model>.pt` if present, `stats/` unless `--config`'s `jspace:` section sets `readout_stats_dir`; keyed by profile, so an adapter uses base M's file). The band, `clamp_z` and the other J-space settings come from `--config` too (`jspace.jspace_config`), e.g. `--config configs/exp3.yaml` for layers 8-26. `run_eval` and `run_mechanism` take `--split_file results/splits_expanded.json --split test_seen` (or `test_unseen`). `run_mechanism` takes `--extra_lens recomputed=path.pt` to compare a recomputed lens with the original side by side.
 For a quick first try, add `--limit 10 --conditions none,bridge`. Results go to `results/`, or to `--out_dir` (one folder per run, e.g. `results/exp 1`).
@@ -33,16 +34,28 @@ For a quick first try, add `--limit 10 --conditions none,bridge`. Results go to 
 
 The clamp conditions (`NEEDS_STATS`) need readout statistics: run `run_readout_stats` once per model profile, or pass `--stats_path`. Without them their builders raise a `ValueError` that says so.
 
+Three-hop items (`item.bridge2` set, `jbypass_three_hop`) also get `BRIDGE2_CONDITIONS` (`EvalConfig.bridge2_conditions`, part of `run_eval`'s default `--conditions`; skipped on two-hop items, so two-hop results are unchanged):
+| name | removes |
+|---|---|
+| `bridge2`, `wrong_bridge2` | J-lens vectors of `bridge2` / `swap_to2` |
+| `bridge2_clamp`, `wrong_bridge2_clamp` | the clamp, for `bridge2` / `swap_to2` |
+| `random_tok_bridge2`, `random_dir_bridge2` | random controls sized to `bridge2`'s token variants |
+| `both_bridges`, `wrong_both_bridges` | `bridge` and `bridge2` (or `swap_to` and `swap_to2`) in one joint projection over the union of their variants |
+| `both_bridges_clamp`, `wrong_both_bridges_clamp` | one clamp over both words' variants |
+| `random_tok_both`, `random_dir_both` | random controls sized to both bridges' variants together |
+
 ## Prompt types
-- `prompt`: two-hop (main metric).
-- `hop2_prompt`: bridge to answer, with the bridge written in the prompt. This is the fair one-hop control.
+- `prompt`: two-hop (or three-hop) question (main metric).
+- `hop2_prompt`: bridge to answer, with the bridge written in the prompt. This is the fair one-hop control. On a three-hop item it is bridge to `bridge2`, and its expected answer is `bridge2`.
 - `hop1_prompt`: subject to bridge. The answer is the bridge itself, so `bridge` ablation breaks it by construction. It only shows that the ablation has an effect.
+- `hop3_prompt` (three-hop items only): `bridge2` to answer, with `bridge2` written in the prompt.
+Fields an item lacks are skipped, so `hop3_prompt` adds no records on two-hop datasets.
 
 ## Files
-- `config.py`: `EvalConfig`: dataset paths, conditions, prompt types, seed, answer length, readout k, probe and perplexity settings, output dir.
+- `config.py`: `EvalConfig`: dataset paths (including the test-only `jbypass_three_hop`, `jbypass_ood_two_hop`, `jbypass_paraphrase`), conditions, `bridge2_conditions` (three-hop only), prompt types (including `hop3_prompt`), seed, answer length, readout k, probe and perplexity settings, output dir.
 - `data_loading.py`
-  - `TwoHopItem`: the one item type every dataset is loaded into. `bridge_zh`: simplified Chinese spellings of the bridge, full name first; `()` for datasets without them (the paper sets).
-  - `load_jbypass`, `load_paper_probe_swap`, `load_paper_multihop`, `load_dataset(name, path)`. All read the JSON as UTF-8; `load_jbypass` requires the `bridge_zh` key.
+  - `TwoHopItem`: the one item type every dataset is loaded into. `bridge_zh`: simplified Chinese spellings of the bridge, full name first; `()` for datasets without them (the paper sets). Three-hop items also set `bridge2`, `swap_to2`, `bridge2_zh` and `hop3_prompt` (all `None` / `()` otherwise; `TODO(debt-003)`). Every prompt field is right-stripped.
+  - `load_jbypass` (also loads `jbypass_ood_two_hop` and `jbypass_paraphrase`, same keys), `load_jbypass_three_hop` (adds `bridge2`, `bridge2_zh`, `swap_to2`, `hop3_prompt`), `load_paper_probe_swap`, `load_paper_multihop`, `load_dataset(name, path)` (dispatch through `LOADERS`). All read the JSON as UTF-8; the jbypass loaders require the `bridge_zh` key. `_jbypass_fields(row)`: the keyword arguments the two jbypass loaders share.
 - `scoring.py`
   - `greedy_continuation(lm, prompt, interventions_for, n_tokens)`: thin wrapper over `model.inference.greedy_tokens`; `interventions_for(enc)` rebuilds the interventions at every step from the current token ids, so sequence-dependent ablations see the right sequence. Decodes the generated token ids (no re-tokenising of text) and stops early at EOS. Returns (continuation text, first generated token id).
   - `matches(continuation, answers)`: exact match with synonyms and filler skipping.
@@ -54,17 +67,21 @@ The clamp conditions (`NEEDS_STATS`) need readout statistics: run `run_readout_s
   - `Builder = (js, item, enc, rng) -> Sequence[Intervention]`; one builder per condition, registered in `CONDITIONS`; `()` for the clean run. `enc` is the current one-row token sequence (`model.inference.Encoded`). The top-k builders run a clean pass on it for the exclude mask.
   - `item_rng(seed, item, condition)`: the per-item random source; one seeding rule for eval, mechanism and training.
   - `topk_light/medium/heavy` are registered at import time from the default `JSpaceConfig().ablation_strengths` (`TODO(debt)`: a `jspace.ablation_strengths` override in run.yaml is not seen).
-  - `NEEDS_STATS`: the conditions whose builders read `js.readout_stats` (`bridge_clamp`, `wrong_bridge_clamp`).
+  - `BRIDGE2_CONDITIONS`: builders that need `item.bridge2` (three-hop), made by `make_project_builder`, `make_clamp_builder`, `make_random_tok_builder`, `make_random_dir_builder`, each taking a word picker `item -> words`: `second_bridge`, `both_bridges`, `second_swap`, `both_swaps`. `ALL_CONDITIONS`: `CONDITIONS` plus `BRIDGE2_CONDITIONS` (looked up by `interventions_for_item` and `mechanism.py`). `CONDITIONS` stays buildable on every item (the viewer and the tests iterate it).
+  - `applicable_conditions(item, conditions)`: drops `BRIDGE2_CONDITIONS` when `item.bridge2` is None; used by `runner.evaluate`.
+  - `NEEDS_STATS`: the conditions whose builders read `js.readout_stats` (every `*_clamp`).
   - `require_stats(js) -> ReadoutStats`: `js.readout_stats`, or a `ValueError` naming both fixes (`python -m evaluation.run_readout_stats`, `--stats_path`).
-  - `_word_ids(js, word)`: the word's single-token variants; raises if it has none. Shared by `_project_word` (`ProjectOut` of the word's J-lens vectors) and `_clamp_word` (`ReadoutClamp` capped at `require_stats(js).caps(ids, js.band, js.cfg.clamp_z)`).
-  - `interventions_for_item(js, item, condition, seed)`: an `InterventionsFor` (`enc -> interventions`) that calls the condition's builder with a fresh `item_rng` on every call, so random ablations stay fixed across decoding steps.
+  - `_word_ids(js, word)`: the word's single-token variants; raises if it has none. `_words_ids(js, words)`: the union over several words, in order, no repeats. Shared by `_project_words` (one joint `ProjectOut` of the words' J-lens vectors) and `_clamp_words` (`ReadoutClamp` capped at `require_stats(js).caps(ids, js.band, js.cfg.clamp_z)`).
+  - `_random_token_ablation(js, n, rng)`, `_random_direction_ablation(js, n, rng)`: the `random_tok` / `random_dir` interventions for `n` vectors, shared by the two-hop and bridge2 random controls.
+  - `interventions_for_item(js, item, condition, seed)`: an `InterventionsFor` (`enc -> interventions`) that calls the condition's builder (from `ALL_CONDITIONS`) with a fresh `item_rng` on every call, so random ablations stay fixed across decoding steps.
 - `runner.py`
-  - `evaluate(js, items, conditions, fields, seed, n_tokens)`: one record per item, prompt type, and condition.
+  - `evaluate(js, items, conditions, fields, seed, n_tokens)`: one record per item, prompt type, and condition; skips fields the item lacks and conditions `applicable_conditions` drops for it.
   - `score_one(js, item, field, condition, seed, n_tokens)`: one record; decodes with `conditions.interventions_for_item`, so the builder runs every step and random ablations stay fixed.
-  - `solved_items`: items the clean model gets right on every prompt type.
-  - `readable_items(js, items)`: drops items whose bridge (or `swap_to`) has no single-token spelling; delegates to `tokenizer_readable_items(js.lm.tokenizer, items)`.
+  - `field_answers(item, field)`: expected answers: `hop1_prompt` -> `(bridge,)`; on a three-hop item `hop2_prompt` -> `(bridge2,)` (`_bridge_answers`); everything else -> `item.answers`. Also used by the viewer.
+  - `solved_items`: items the clean model gets right on every prompt type (for three-hop items: every hop and the full question).
+  - `readable_items(js, items)`: drops items whose `bridge`, `swap_to`, `bridge2` or `swap_to2` (where set) has no single-token spelling; delegates to `tokenizer_readable_items(js.lm.tokenizer, items)`.
   - `tokenizer_readable_items(tokenizer, items)`: the same filter with only a tokenizer (no model needed; used by the viewer's question list).
-  - `accuracy_table`, `format_table`.
+  - `accuracy_table`, `format_table`; `conditions_in_table(table, conditions)`: the conditions with at least one cell, in order (`run_eval` prints only those, so two-hop tables don't gain empty bridge2 columns).
 - `lens_checks.py`
   - `bridge_ranks` / `bridge_readout`: the paper's lens-eval pass@k for the bridge, clean or with the bridge ablated (the ablation is passed to `jspace.token_ranks`).
   - `swap_success`: the paper's swap check. On Claude the paper reports 54% to 70%.
@@ -91,6 +108,7 @@ The clamp conditions (`NEEDS_STATS`) need readout statistics: run `run_readout_s
   - `reference_texts(tokenizer, items) -> (texts, exclude_ids)`: each item's `prompt` and the `token_variants` of its `bridge`.
 - `run_eval.py`, `run_lens_checks.py`, `make_splits.py`, `run_mechanism.py`, `run_perplexity.py`: command-line entry points.
 - `show_table.py`: command-line tool that reprints `run_eval` result tables without loading a model.
+- `show_solved_table.py`: like `show_table`, but first keeps only the items a reference result answers correctly on every prompt type under `none` (`solved_names`, `restrict`). Used to compare models run with `--all_items` on one item set, e.g. the items base M solves.
   - `expand(patterns) -> list[Path]`: paths or glob patterns (expanded here, since PowerShell doesn't), each pattern's matches sorted; raises `FileNotFoundError` if a pattern matches nothing.
   - `load_result(path) -> dict`: reads a result JSON as UTF-8.
   - `describe(path, result) -> str`: header (file name, tag, dataset, split, adapter or "base model", distinct items) plus the exact-match and next-token tables, rebuilt from `records` with `runner.accuracy_table` / `format_table`, so old and new files read the same.
@@ -101,10 +119,20 @@ The clamp conditions (`NEEDS_STATS`) need readout statistics: run `run_readout_s
     - `RELATIONS`: hop-2 template per category and relation (`{b}` = bridge phrase or subject reference, `{B}` = capitalised).
     - `KINDS`: how a subject points at its bridge, as (hop-1 template, reference template): `place` ("is located in"), `person` ("was born in"), `company` ("is headquartered in"), `description` ("the lightest element is"), `known_as` ("the planet known as the Red Planet is").
     - `Bridge`: `name` (the ablated word), `attrs` (`{relation: [answers]}`, first = training target), `subjects` (`[(kind, text)]`), `phrase` (how hop 2 names it, e.g. "a spider"), `lead` (hop-1 lead-in, e.g. " the", " Albert"). Built by `country`, `state`, `described`, `animal`; `None` for a country attribute omits that relation.
-    - `compose(category, bridge, kind, subject, relation)`: one item. `build_items()`: the cross product. `validate(items)`: raises on duplicate names, a bridge in two categories, or a bridge named in its own two-hop prompt. `add_swaps(items, seed)`: `swap_to` = another bridge of the same category.
+    - `Tables(relations, places, zh)`: the lookups `compose` reads; `JBYPASS_TABLES` (this file's `RELATIONS`, `PLACE`, `BRIDGE_ZH`) is the default, other builders pass their own.
+    - `compose(category, bridge, kind, subject, relation, tables)`: one item. `build_items(bridges, tables)`: the cross product. `validate(items)`: raises on duplicate names, a bridge in two categories, or a bridge named in its own two-hop prompt. `add_swaps(items, seed)`: `swap_to` = another bridge of the same category.
     - `BRIDGE_ZH`: `{bridge name: [simplified Chinese spellings]}` for every bridge, full name first, then common short forms (`"California": ["加利福尼亚", "加州"]`). `check_bridge_zh(bridges, table)`: raises naming bridges without an entry, keys that are not bridges, and empty / all-ASCII spellings; `main()` calls it first.
     - Rules: no subject is in, born in, or headquartered in the bridge's capital, or best known for its ties to it (Rosa Parks and Montgomery), so the model can't skip the bridge for capital questions; every bridge has simplified Chinese spellings, full name first (they need not be single tokens; consumers filter); a subject never contains its bridge's name; every new bridge name is a single Qwen token (Curie, kangaroo and octopus are not, and are dropped by `readable_items`); a relation is omitted when its answer contains the bridge name (Singapore, Guatemala capitals) or is disputed.
     - Row keys: `name` (`{category}-{bridge}-{relation}-{subject slug}`, no index, so table edits don't rename other items), `category`, `relation`, `bridge`, `answers`, `subject`, `subject_kind`, `hop1_prompt`, `prompt`, `hop2_prompt`, `bridge_zh`, `swap_to`. `load_jbypass` ignores `relation`, `subject` and `subject_kind`.
+  - `build_generalization_dataset.py` writes three **test-only** sets (never trained on), each differing from the train split along one axis; reuses `build_jbypass_dataset`'s tables and functions. Seeded (`SEED = 0`); `results/splits_expanded.json` (`SPLITS`) decides the train prompts and train bridges.
+    - `jbypass_three_hop.json` (68 items): depth. Person chains `{work} -> person -> birth country -> capital / language / currency` (only birth countries that are train bridges, answers from `BRIDGES`' country rows; `NO_CAPITAL` people skip the capital relation) and number chains `animal -> legs` / `element -> atomic number -> planet at that position`. Keys: the two-hop keys plus `bridge2`, `bridge2_zh`, `hop3_prompt`, `swap_to2`; `hop1_prompt` subject -> bridge, `hop2_prompt` bridge -> bridge2, `hop3_prompt` bridge2 -> answer. Name `{category}-{bridge}-{bridge2}-{relation}-{subject slug}`.
+    - `jbypass_ood_two_hop.json` (117 items): domain. Two-hop items in categories absent from training: author (birth country, native language), composer, painter (birth country), city (landmark -> city -> country / river), food (dish -> ingredient -> color), sport (league -> sport -> players per side), instrument (musician -> instrument -> strings / keys / valves). Same keys and name format as `jbypass_two_hop.json`.
+    - `jbypass_paraphrase.json` (213 items): wording. Every `test_seen` + `test_unseen` item with its `prompt` re-rendered by `PARAPHRASES[(category, relation)]` (one second template per relation, same `Fact: ... <answer>` form); every other field unchanged, name + `-para`.
+    - Tables: `PEOPLE` (by category), `CITIES`, `FOOD`, `SPORTS`, `INSTRUMENTS`, `NUMBER_BRIDGES`, `PLANET_AT`, `NEW_ZH` (Chinese spellings of the new bridges; `ZH` = `BRIDGE_ZH` + `NEW_ZH`), `OOD_RELATIONS` / `OOD_TABLES`, `PARAPHRASES`. Row helpers: `described_by(name, descriptions, attrs, phrase, lead)`, `city(name, landmarks, country, river)`, `sport(name, descriptions, players)` (hop-1 lead " the sport of"), `counted_animal(name, description, legs)` (`animal` with hop-1 lead " a" / " an"). Wordings and hop-1 `lead`s are chosen so the clean base model's next words are the answer (checked with a clean `run_eval` pass); a lead never names its bridge.
+    - `Middle` / `MIDDLE`: the bridge -> bridge2 hop (hop-2 template, noun phrase naming bridge2 through the subject, bridge2's category). `FINAL`: hop-3 templates (planet: "Counting outward from the sun, planet {b} is", the wording after which the model names a planet). `EXTRA_FINALS`: extra correct hop-3 answers per (country, relation), e.g. "Norwegian krone", "Mandarin", appended after `BRIDGES`' answers (which stay unchanged for `jbypass_two_hop.json`). `Chain`: one 3-hop chain. `person_chains(train_bridges)`, `number_chains()`, `compose_chain(chain, relation)`, `build_three_hop(train_bridges)` (`swap_to` / `swap_to2` via `add_swaps`).
+    - `build_out_of_domain()`: `build_items(OOD_BRIDGES, OOD_TABLES)` + `add_swaps`. `rephrase(item, template)`, `build_paraphrases(base_items, splits)`.
+    - `validate_generalization(items, train_prompts)`: `validate` + no subject or prompt names its `bridge` / `bridge2` + no `prompt` is a train prompt. `jbypass_items()`: the two-hop items as `build_jbypass_dataset` builds them. `build_all(base_items, splits) -> {path: items}`; `main()` writes them.
+    - Rules: hand-checked facts only, disputed relations omitted (e.g. Kafka's birth country); bridges and swap targets are single Qwen tokens (checked by the tests).
   - `probe-swap.json` (90 items), `lens-eval-multihop.json` (93 items): Anthropic's two-hop sets, copied unchanged from jacobian-lens (Apache 2.0, see `data/NOTICE`).
 
 ## Coverage of the proposal's Evaluation section
@@ -131,7 +159,7 @@ The clamp conditions (`NEEDS_STATS`) need readout statistics: run `run_readout_s
 If `bridge` barely hurts but `topk` does, removing the bridge alone isn't enough. That's a finding in itself, and the next step is to ablate more of the J-space.
 
 ## Tested
-`tests/test_jspace_eval.py` runs without a model: loaders, split leakage, the dataset generator's invariants, answer matching, probe separability and subject leakage, decomposition recovery, projection, and swap math. `tests/test_evaluation_model.py` runs decoding, the condition builders (including the clamp builders with and without stats), `reference_texts`, `tokenizer_readable_items` against `readable_items`, and perplexity on a tiny random model with a synthetic lens.
+`tests/test_jspace_eval.py` runs without a model: loaders, split leakage, the dataset generator's invariants, answer matching, probe separability and subject leakage, decomposition recovery, projection, and swap math. `tests/test_evaluation_model.py` runs decoding, the condition builders (including the clamp builders with and without stats), `reference_texts`, `tokenizer_readable_items` against `readable_items`, and perplexity on a tiny random model with a synthetic lens. `tests/test_three_hop.py` covers three-hop items: loading, expected answers per hop, the readable filter, which conditions `evaluate` runs per item, and every bridge2 builder.
 
 Every script was also run end to end on Qwen3-1.7B with the prefit lens, on small item counts on an M-series Mac (`--device mps`). Smoke numbers, not results:
 - Lens checks (30 items): bridge readout pass@10 is 0.77 on our dataset and 0.27 on the paper's multihop set. Bridge ablation drops it to 0.07 and 0.00. Swap success is 0.10 (1 of 10 solved). The paper reports 54% to 70% on Claude.

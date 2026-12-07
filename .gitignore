@@ -9,6 +9,7 @@ venv/
 results/*
 !results/README.md
 !results/unseen_bridges.md
+!results/generalization.md
 !results/splits_expanded.json
 runs/
 stats/

@@ -59,6 +59,7 @@ python -m evaluation.run_lens_checks --tag M    # does the lens reproduce the pa
 ## 3. Data and splits
 ```powershell
 python -m evaluation.data.build_jbypass_dataset               # rebuilds evaluation/data/jbypass_two_hop.json (already in the repo)
+python -m evaluation.data.build_generalization_dataset        # rebuilds the three test-only sets (section 9b; already in the repo)
 python -m evaluation.make_splits --out results/splits_expanded.json    # train / test splits (already committed; this overwrites it)
 ```
 `make_splits` keeps the jbypass items that M answers correctly on all three prompt types, then splits them by bridge (seed 0). The split file behind the reported numbers is committed as `results/splits_expanded.json`; rerun only to regenerate it (section 9).
@@ -97,7 +98,7 @@ Quick first try: add `--limit 10 --conditions none,bridge`.
 Prints and saves a table of accuracy for each condition and prompt type. Output: `<out_dir>/eval_<tag>_<dataset>_<split or all>.json`.
 | flag | default | what it does |
 |---|---|---|
-| `--dataset <name>` | `jbypass` | `jbypass` (our 1032 items), `paper_probe_swap` or `paper_multihop` (Anthropic's sets). |
+| `--dataset <name>` | `jbypass` | `jbypass` (our 1032 items), `paper_probe_swap` or `paper_multihop` (Anthropic's sets), or a test-only set: `jbypass_three_hop`, `jbypass_ood_two_hop`, `jbypass_paraphrase` (section 9b). |
 | `--conditions <a,b,...>` | all ten (the two clamp ones need section 3b) | Comma-separated ablations to run, with no spaces (see the table below). |
 | `--fields <a,b,...>` | `prompt,hop2_prompt,hop1_prompt` | Which prompt types to score. `prompt` is the two-hop question (main metric). `hop2_prompt` gives the bridge and asks for the answer (fair one-hop control). `hop1_prompt` asks for the bridge itself. Anthropic's datasets only have `prompt`, so pass `--fields prompt` for them. |
 | `--all_items` | off | Keeps items that M gets wrong with no ablation. By default those are dropped, so accuracy measures what the ablation breaks. |
@@ -285,6 +286,30 @@ python -m evaluation.run_eval --config configs/exp3.yaml --adapter runs/mclamp-L
 python -m viz.run_app --config configs/exp3.yaml
 ```
 All evals use all three prompt types (the default `--fields`) on the 154 `test_unseen` items, as in exp 2. `--all_items` keeps items the adapter gets wrong clean (exp 2's adapter runs used it; for base M it changes nothing, since the splits hold only items M answers). The diag run's four conditions are a subset of the all run, kept to mirror exp 2. `train_info.json` and every eval JSON record the band (`"band": [8, ..., 26]`); check it before comparing with `results/exp 2/` (`[11, ..., 26]`). To repeat exp 2's clamp_z sweep on this band, copy `configs/exp3.yaml` and add `clamp_z: 2.0` under `jspace:` (statistics do not depend on `clamp_z`, so the same `readout_stats_dir` works).
+
+## 9b. Test-only generalization sets (3-hop, out-of-domain, paraphrase)
+Three sets no adapter is trained on, each differing from the `train` split along one axis (details: `evaluation/README.md`, `data/`):
+| dataset | items | what is new |
+|---|---|---|
+| `jbypass_three_hop` | 68 | depth: subject -> bridge -> bridge2 -> answer (bridge2 is a trained country, or a number for the animal / element -> planet chains) |
+| `jbypass_ood_two_hop` | 117 | domain: bridges outside the training categories (authors, composers, painters, cities, food, sports, instruments) |
+| `jbypass_paraphrase` | 213 | wording: every `test_seen` + `test_unseen` item of `results/splits_expanded.json`, two-hop prompt reworded |
+```powershell
+# rebuild the three JSON files (already in the repo; reads results/splits_expanded.json for the train prompts / bridges)
+python -m evaluation.data.build_generalization_dataset
+# base M, then an adapter (here exp 2's Mclamp), on each set, all conditions, base lens;
+# no --split_file (the whole set is test data); --all_items on both so every item is kept
+python -m evaluation.run_eval --dataset jbypass_three_hop --all_items --tag M --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_ood_two_hop --all_items --tag M --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_paraphrase --all_items --tag M --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_three_hop --adapter runs/mclamp --all_items --tag mclamp --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_ood_two_hop --adapter runs/mclamp --all_items --tag mclamp --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_paraphrase --adapter runs/mclamp --all_items --tag mclamp --out_dir results/generalization
+# tables on the items base M answers clean on every prompt type (the item set of results/generalization.md)
+python -m evaluation.show_solved_table results/generalization/eval_M_jbypass_three_hop_all.json "results/generalization/eval_*_jbypass_three_hop_all.json"
+```
+Both models run with `--all_items` and are compared afterwards on one item set, the items base M solves, with `evaluation.show_solved_table`. Without `--all_items`, `run_eval` filters each model by its own clean answers, so M and the adapter would be scored on different items.
+The clamp conditions need section 3b's statistics (pass `--conditions` without `bridge_clamp` / `wrong_bridge_clamp` to skip them). Use the adapter's own `--config` (e.g. `configs/exp3.yaml` for `runs/mclamp-L8-26`). Paraphrase items keep the original `bridge`, `answers`, `swap_to` and hop prompts, and their names are the original name + `-para`, so results pair item for item with the exp 1-3 `test_seen` / `test_unseen` runs. On three-hop items `run_eval` also scores `hop3_prompt` and the bridge2 / both-bridge conditions (section 4's table and `evaluation/README.md`).
 
 ## 10. Analysis: how far the refit lens moved, per layer
 ```powershell

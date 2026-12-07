@@ -33,3 +33,11 @@ Before starting a task, check whether any entry's "Fix when" matches it.
 - Fix: add `eval:` / `finetune:` sections to run.yaml, kept raw in `RunConfig` like `jspace`, and build the configs with `eval_config(run)` / `finetune_config(run)` in `jspace_config`'s style; pass them down instead of `EvalConfig()` / `FinetuneConfig()`.
 - Fix when: a run needs to vary eval or fine-tune settings without editing code.
 - Added: 2026-11-15 (J-space half paid off 2026-11-16)
+
+## 003: three-hop items are a second bridge bolted onto TwoHopItem
+- Where: `evaluation/data_loading.py` (`TwoHopItem.bridge2` / `swap_to2` / `hop3_prompt`), `evaluation/conditions.py` (`BRIDGE2_CONDITIONS`), `evaluation/runner.py` (`_bridge_answers`), `evaluation/config.py` (`EvalConfig.bridge2_conditions`), all marked `TODO(debt-003)`.
+- What: depth 3 is supported by one extra set of fields (`bridge2`, `swap_to2`, `bridge2_zh`, `hop3_prompt`), a separate registry of builders aimed at bridge2 / both bridges, and a hand-written "hop k answers bridge k" map, so every old consumer (which reads `item.bridge`) works unchanged.
+- Cost: a fourth hop needs `bridge3`, `swap_to3`, `hop4_prompt`, another condition registry and config tuple, and another `_bridge_answers` entry; the viewer (`viz/catalog.py`, `EvalConfig.conditions`), `run_mechanism` (readout and probes track `item.bridge` only) and `run_readout_stats` (excludes only `item.bridge`'s tokens) ignore bridge2.
+- Fix: `TwoHopItem.bridges: tuple[str, ...]` (and `swaps`, `bridges_zh`, `hop_prompts`), with `bridge` a property for `bridges[0]`; condition builders parameterised by bridge index (`bridge@k`, `bridges@all`), generated from the item's depth; `field_answers` from `hop_prompts[k] -> bridges[k]`.
+- Fix when: a dataset with more than two bridges per item, or the viewer / mechanism analysis needs to target bridge2.
+- Added: 2026-12-06

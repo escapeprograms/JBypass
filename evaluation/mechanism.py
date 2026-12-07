@@ -12,7 +12,7 @@ import statistics
 
 import torch
 
-from evaluation.conditions import CONDITIONS
+from evaluation.conditions import ALL_CONDITIONS
 from jspace import lens_logits, token_variants
 from model.inference import encode, forward_residuals
 
@@ -27,7 +27,7 @@ def question_start(js, prompt: str) -> int:
 def bridge_ranks_all_positions(js, item, condition: str, rng) -> dict[str, dict[int, int]]:
     """{'final': {layer: rank}, 'question_best': {layer: rank}} under a condition."""
     ids = token_variants(js.lm.tokenizer, item.bridge)
-    interventions = CONDITIONS[condition](js, item, encode(js.lm, [item.prompt]), rng)
+    interventions = ALL_CONDITIONS[condition](js, item, encode(js.lm, [item.prompt]), rng)
     logits_by_layer = lens_logits(js, item.prompt, interventions)
     start = question_start(js, item.prompt)
     out = {"final": {}, "question_best": {}}
@@ -59,7 +59,7 @@ def collect_final_token(js, items, condition: str, rng_for) -> torch.Tensor:
     rows = []
     for item in items:
         enc = encode(js.lm, [item.prompt])
-        interventions = CONDITIONS[condition](js, item, enc, rng_for(item))
+        interventions = ALL_CONDITIONS[condition](js, item, enc, rng_for(item))
         rows.append(_final_token_residuals(js, enc, interventions))
     return torch.stack(rows).cpu()
 

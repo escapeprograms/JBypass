@@ -1,9 +1,11 @@
 # results/
 
-Outputs of the `evaluation.*` scripts, one folder per run (pick it with `--out_dir`; default is `results/` itself). The result files are gitignored; only this README, `unseen_bridges.md` and `splits_expanded.json` are tracked.
+Outputs of the `evaluation.*` scripts, one folder per run (pick it with `--out_dir`; default is `results/` itself). The result files are gitignored; only this README, `unseen_bridges.md`, `generalization.md` and `splits_expanded.json` are tracked.
 
 - `splits_expanded.json`: train / test_seen / test_unseen item lists (334 / 59 / 154) from `python -m evaluation.make_splits --out results/splits_expanded.json`; the split behind every reported number (shared by every run; the viewer reads it too).
 - `unseen_bridges.md`: write-up of the reference numbers on `test_unseen`: base M vs Exp 1, Exp 2 and Exp 3. Commands to reproduce them: `commands.md` section 9.
+- `generalization.md`: write-up of base M vs Exp 2 (Mclamp) on the three test-only sets (3-hop, out-of-domain 2-hop, paraphrase). Commands: `commands.md` section 9b.
+- `generalization/`: the result files behind it (tags `M`, `mclamp`, all run with `--all_items`) and `run.log`.
 - `baseline/`: base model M with no adapter (tags `M`, `baseline`, `merged`): eval, lens checks, mechanism, perplexity.
 - `exp 1/`: Mexp, adapter `runs/mexp-11-15` trained under the zero bridge ablation (tags `mexp`, `mexp-diag`).
 - `exp 2/`: Mclamp, adapter `runs/mclamp` trained under `bridge_clamp` with clamp_z = 0.5 (tags `mclamp-all`, `mclamp-diag`), plus the clamp_z sweep on base M (tags `M_clamp` at clamp_z 2.0, `M_z05` at 0.5).

@@ -2,26 +2,36 @@
 
 from collections import defaultdict
 
-from evaluation.conditions import interventions_for_item
+from evaluation.conditions import applicable_conditions, interventions_for_item
 from evaluation.scoring import answer_token_ids, greedy_continuation, matches
 from jspace import token_variants
 
 
 def field_answers(item, field: str) -> tuple[str, ...]:
-    """hop1's answer is the bridge itself; every other prompt is answered by item.answers."""
-    return (item.bridge,) if field == "hop1_prompt" else item.answers
+    """hop1's answer is the bridge itself; on a three-hop item hop2's answer is bridge2;
+    every other prompt (prompt, hop2 of a two-hop item, hop3) is answered by item.answers."""
+    return _bridge_answers(item).get(field, item.answers)
+
+
+def _bridge_answers(item) -> dict[str, tuple[str, ...]]:
+    """{prompt field: (bridge,)} for the fields whose answer is a bridge."""
+    # TODO(debt-003): hop k -> bridge k, written out for depth 3 only.
+    by_field = {"hop1_prompt": (item.bridge,)}
+    if item.bridge2 is not None:
+        by_field["hop2_prompt"] = (item.bridge2,)
+    return by_field
 
 
 def readable_items(js, items):
-    """Drop items whose bridge (or swap_to) has no single-token spelling."""
+    """Drop items whose bridge (or swap_to, bridge2, swap_to2) has no single-token spelling."""
     return tokenizer_readable_items(js.lm.tokenizer, items)
 
 
 def tokenizer_readable_items(tokenizer, items):
-    """readable_items with only a tokenizer (no model needed)."""
+    """readable_items with only a tokenizer (no model needed). Fields that are None pass."""
     def ok(word):
         return word is None or bool(token_variants(tokenizer, word))
-    return [it for it in items if ok(it.bridge) and ok(it.swap_to)]
+    return [it for it in items if all(ok(w) for w in (it.bridge, it.swap_to, it.bridge2, it.swap_to2))]
 
 
 def score_one(js, item, field: str, condition: str, seed: int, n_tokens: int) -> dict:
@@ -38,13 +48,14 @@ def score_one(js, item, field: str, condition: str, seed: int, n_tokens: int) ->
 
 
 def evaluate(js, items, conditions, fields, seed: int = 0, n_tokens: int = 5) -> list[dict]:
-    """One record per (item, field, condition). Fields an item lacks are skipped."""
+    """One record per (item, field, condition). Fields an item lacks are skipped, and so are
+    conditions it lacks (bridge2 conditions on a two-hop item; conditions.applicable_conditions)."""
     records = []
     for item in items:
         for field in fields:
             if getattr(item, field) is None:
                 continue
-            for condition in conditions:
+            for condition in applicable_conditions(item, conditions):
                 records.append(score_one(js, item, field, condition, seed, n_tokens))
     return records
 
@@ -64,6 +75,14 @@ def accuracy_table(records, key: str = "correct") -> dict:
     return {f: {c: (sum(v) / len(v), len(v)) for c, v in by_c.items()} for f, by_c in hits.items()}
 
 
+def conditions_in_table(table: dict, conditions) -> list[str]:
+    """The conditions (in the given order) that have at least one cell in the table."""
+    present = {c for by_c in table.values() for c in by_c}
+    return [c for c in conditions if c in present]
+
+
+# TODO(debt): fixed 14-char columns; names longer than 13 (wrong_bridge_clamp, the bridge2 ones)
+# push their header out of line with the cells. Size each column to its name.
 def format_table(table: dict, conditions) -> str:
     lines = [f"{'prompt type':14s}" + "".join(f"{c:>14s}" for c in conditions)]
     for field, by_c in table.items():

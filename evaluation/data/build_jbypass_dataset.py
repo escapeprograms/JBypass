@@ -13,7 +13,8 @@ Pieces
 - KINDS: how a subject points at its bridge (place / person / company /
   description / known_as): hop-1 template and reference template.
 - Bridge + country / state / described / animal: the tables' rows; BRIDGES: the data.
-- compose: one item. validate: fail loudly on bad tables. add_swaps: wrong-bridge control.
+- compose: one item (Tables: the lookups it reads, swappable for other builders).
+  validate: fail loudly on bad tables. add_swaps: wrong-bridge control.
 - BRIDGE_ZH: simplified Chinese spellings per bridge; check_bridge_zh: fail loudly on gaps.
 
 Rules
@@ -460,24 +461,38 @@ def fill_relation(template: str, b: str) -> str:
     return template.format(b=b, B=_cap(b))
 
 
-def compose(category: str, bridge: Bridge, kind: str, subject: str, relation: str) -> dict:
+@dataclass(frozen=True)
+class Tables:
+    """The lookups compose reads: relation templates, category nouns, Chinese spellings.
+    Other builders (build_generalization_dataset) pass their own categories' tables."""
+
+    relations: dict
+    places: dict
+    zh: dict
+
+
+JBYPASS_TABLES = Tables(RELATIONS, PLACE, BRIDGE_ZH)
+
+
+def compose(category: str, bridge: Bridge, kind: str, subject: str, relation: str,
+            tables: Tables = JBYPASS_TABLES) -> dict:
     """One item: the hop-2 template, filled once with the bridge and once with the subject reference."""
     hop1, reference = KINDS[kind]
-    slots = dict(s=subject, S=_cap(subject), place=PLACE[category], lead=bridge.lead)
-    template = RELATIONS[category][relation]
+    slots = dict(s=subject, S=_cap(subject), place=tables.places[category], lead=bridge.lead)
+    template = tables.relations[category][relation]
     return dict(
         name=f"{category}-{bridge.name}-{relation}-{_slug(subject)}",
         category=category, relation=relation, bridge=bridge.name,
-        bridge_zh=BRIDGE_ZH[bridge.name], answers=bridge.attrs[relation],
+        bridge_zh=tables.zh[bridge.name], answers=bridge.attrs[relation],
         subject=subject, subject_kind=kind,
         hop1_prompt=hop1.format(**slots),
         prompt=fill_relation(template, reference.format(**slots)),
         hop2_prompt=fill_relation(template, bridge.phrase))
 
 
-def build_items(bridges: dict = BRIDGES) -> list[dict]:
+def build_items(bridges: dict = BRIDGES, tables: Tables = JBYPASS_TABLES) -> list[dict]:
     """Cross product: every bridge x each of its subjects x each of its relations."""
-    return [compose(category, b, kind, subject, relation)
+    return [compose(category, b, kind, subject, relation, tables)
             for category, rows in bridges.items() for b in rows
             for kind, subject in b.subjects for relation in b.attrs]
 
