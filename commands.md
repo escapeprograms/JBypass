@@ -270,6 +270,14 @@ python -m evaluation.run_eval --adapter runs/mclamp --split_file results/splits_
 ```
 We ran clamp_z for 0.5, 1.0, 1.5, 2.  clamp_z=0.5 was the best. All evals use the 154 `test_unseen` items; `--all_items` changes nothing for base M (the split holds only items M answers) and keeps items the adapter gets wrong clean.
 
+### Control for experiment 2: Mctrl (no ablation)
+Same training as exp 2 (train split of `results/splits_expanded.json`, `configs/run.yaml`, 500 steps, seed 0) with no ablation, so exp 2's gain under the clamp can be separated from plain task fine-tuning. Its refit lens is section 7.
+```powershell
+python -m finetune.run_train --condition none --split_file results/splits_expanded.json --out runs/mctrl
+# all ten conditions on all test_unseen items, as exp 2's mclamp-all (tag mctrl-all)
+python -m evaluation.run_eval --adapter runs/mctrl --split_file results/splits_expanded.json --split test_unseen --all_items --tag mctrl-all --out_dir results/mctrl
+```
+
 ### Experiment 3: clamp from layer 8
 Exp 2 with the band widened from layers 11-26 (the default fractions) to layers 8-26. Everything else is unchanged: `configs/exp3.yaml` is `configs/run.yaml` (same model, LoRA, 500 steps, seed) plus `jspace: {band_layers: [8, 26], readout_stats_dir: ../stats/exp3}`. Pass `--config configs/exp3.yaml` to every command so training, statistics, evals and the viewer all use the same band.
 ```powershell
@@ -305,6 +313,10 @@ python -m evaluation.run_eval --dataset jbypass_paraphrase --all_items --tag M -
 python -m evaluation.run_eval --dataset jbypass_three_hop --adapter runs/mclamp --all_items --tag mclamp --out_dir results/generalization
 python -m evaluation.run_eval --dataset jbypass_ood_two_hop --adapter runs/mclamp --all_items --tag mclamp --out_dir results/generalization
 python -m evaluation.run_eval --dataset jbypass_paraphrase --adapter runs/mclamp --all_items --tag mclamp --out_dir results/generalization
+# the no-ablation control Mctrl on the same sets (tag mctrl)
+python -m evaluation.run_eval --dataset jbypass_three_hop --adapter runs/mctrl --all_items --tag mctrl --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_ood_two_hop --adapter runs/mctrl --all_items --tag mctrl --out_dir results/generalization
+python -m evaluation.run_eval --dataset jbypass_paraphrase --adapter runs/mctrl --all_items --tag mctrl --out_dir results/generalization
 # tables on the items base M answers clean on every prompt type (the item set of results/generalization.md)
 python -m evaluation.show_solved_table results/generalization/eval_M_jbypass_three_hop_all.json "results/generalization/eval_*_jbypass_three_hop_all.json"
 ```

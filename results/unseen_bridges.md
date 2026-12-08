@@ -1,4 +1,4 @@
-# Baseline vs. Exp 1, Exp 2 and Exp 3 on unseen bridge entities
+# Baseline vs. Exp 1, Exp 2 (with its no-ablation control Mctrl) and Exp 3 on unseen bridge entities
 
 Commands that reproduce every number below: `commands.md` section 9. Split file `results/splits_expanded.json`; base model qwen3-1.7b; one seed per experiment.
 
@@ -149,6 +149,53 @@ Exp 2 (mclamp), all items:
 
 Regenerate the Exp 2 tables with:
 `python -m evaluation.show_table "results/exp 2/eval_M_z05_jbypass_test_unseen.json" "results/exp 2/eval_M_clamp_jbypass_test_unseen.json" "results/exp 2/eval_mclamp-all_jbypass_test_unseen.json"`
+
+## Control for Exp 2: Mctrl (no ablation)
+
+Mctrl is trained exactly as Exp 2 (train split of `results/splits_expanded.json`, `configs/run.yaml`, 500 steps, seed 0) but with no ablation (`--condition none`). It separates Exp 2's gain under the clamp from plain fine-tuning on the task. Evaluated like `mclamp-all`: all ten conditions, all 154 `test_unseen` items, band 11–26, clamp_z 0.5.
+
+| Model | Tag | Adapter | Result file | Items |
+|---|---|---|---|---|
+| Mctrl (fine-tuned, no ablation) | `mctrl-all` | `runs/mctrl` | `mctrl/eval_mctrl-all_jbypass_test_unseen.json` | 154 |
+
+### Exact match (primary)
+
+| prompt type | none | bridge | wrong_bridge | bridge_clamp | wrong_bridge_clamp | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prompt | 0.97 | 0.33 | 0.94 | 0.62 | 0.95 | 0.97 | 0.97 | 0.60 | 0.59 | 0.06 |
+| hop2_prompt | 0.99 | 0.29 | 0.95 | 0.64 | 0.98 | 0.99 | 0.99 | 0.64 | 0.62 | 0.10 |
+| hop1_prompt | 0.99 | 0.00 | 0.95 | 0.00 | 0.97 | 0.99 | 0.99 | 0.60 | 0.45 | 0.18 |
+
+### Next token (paper's metric)
+
+| prompt type | none | bridge | wrong_bridge | bridge_clamp | wrong_bridge_clamp | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prompt | 0.97 | 0.33 | 0.95 | 0.62 | 0.95 | 0.97 | 0.97 | 0.61 | 0.58 | 0.07 |
+| hop2_prompt | 0.99 | 0.29 | 0.95 | 0.64 | 0.98 | 0.99 | 0.99 | 0.64 | 0.62 | 0.10 |
+| hop1_prompt | 0.96 | 0.00 | 0.93 | 0.00 | 0.95 | 0.97 | 0.96 | 0.60 | 0.45 | 0.18 |
+
+### Key comparison (two-hop `prompt`, exact match, all items, band 11–26)
+
+Base M: clamp rows from `exp 2/eval_M_z05_...`, `none` and `bridge` rows from `exp 2/eval_M_clamp_...`, `topk_heavy` from `baseline/eval_M_...` (all three on the same 154 items).
+
+| condition | Baseline (M) | Mctrl (no ablation) | Exp 2 (mclamp) |
+|---|---|---|---|
+| none | 1.00 | 0.97 | 0.90 |
+| bridge_clamp | 0.52 | 0.62 | 0.81 |
+| wrong_bridge_clamp | 0.96 | 0.95 | 0.89 |
+| bridge (zero) | 0.28 | 0.33 | 0.66 |
+| topk_heavy | 0.03 | 0.06 | 0.34 |
+| hop1_prompt, bridge_clamp | 0.00 | 0.00 | 0.17 |
+
+- Of Exp 2's gain under the clamp (0.52 → 0.81), plain fine-tuning accounts for about 0.10 (Mctrl 0.62) and training under the clamp for about 0.19.
+- Mctrl stays close to base M under every bridge ablation (zero 0.33, clamp 0.62) and under `topk_heavy` (0.06), so it has learned no way around the bridge; mclamp's robustness to the zero ablation (0.66) and to `topk_heavy` (0.34) comes from training under the clamp.
+- The clamp stays specific for both adapters: clamping a different bridge costs little (0.95, 0.89).
+- Training under the clamp costs clean accuracy: 0.90 for mclamp vs 0.97 for Mctrl.
+
+These results come from a single seed per model.
+
+Regenerate with:
+`python -m evaluation.show_table results/mctrl/eval_mctrl-all_jbypass_test_unseen.json`
 
 ## Exp 3: clamp ablation, band widened to layers 8–26
 
