@@ -6,27 +6,27 @@ Split `test_unseen`: these bridges never appear in fine-tuning. Dataset `jbypass
 
 | Model | Tag | Adapter | Result file | Items |
 |---|---|---|---|---|
-| Baseline (base model M) | `M` | none | `baseline/eval_M_jbypass_test_unseen.json` | 154 |
+| Baseline (base model M) | `M`, `M-all` | none | `baseline/eval_M_jbypass_test_unseen.json`, `baseline/eval_M-all_jbypass_test_unseen.json` | 154 |
 | Exp 1 (fine-tuned) | `mexp` | `runs/mexp-11-15` | `exp 1/eval_mexp_jbypass_test_unseen.json` | 125 |
 
-Each model is scored only on the items it answers correctly with no ablation (the `run_eval` default without `--all_items`), so `none` is 1.00 by construction. The item sets differ: 154 for M, 125 for mexp.
+Each model is scored only on the items it answers correctly with no ablation (the `run_eval` default without `--all_items`), so `none` is 1.00 by construction. The item sets differ: 154 for M, 125 for mexp. The baseline tables come from `M-all`, run on all ten conditions with `--all_items`; base M answers all 154 items clean, so the item set and the eight non-clamp columns are the same as the original `M` run, and the two clamp columns (clamp_z 0.5) equal Exp 2's `M_z05` run.
 
 Rows:
 - `prompt`: the two-hop question.
 - `hop2_prompt`: the second hop with the bridge written in the prompt.
 - `hop1_prompt`: subject → bridge. Bridge ablation breaks this by construction.
 
-Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention), `wrong_bridge` = ablate a different bridge of the same kind, `random_tok` / `random_dir` = random controls, `topk_*` = the paper's top-10 ablation over the first third, two thirds, or all of the band.
+Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention), `wrong_bridge` = ablate a different bridge of the same kind, `bridge_clamp` / `wrong_bridge_clamp` = cap the bridge's (or a different bridge's) readout at clamp_z 0.5 instead of zeroing it (Exp 2's intervention; Exp 1 predates it), `random_tok` / `random_dir` = random controls, `topk_*` = the paper's top-10 ablation over the first third, two thirds, or all of the band.
 
 ## Exact match (primary)
 
 ### Baseline (M)
 
-| prompt type | none | bridge | wrong_bridge | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
-|---|---|---|---|---|---|---|---|---|
-| prompt | 1.00 | 0.28 | 0.91 | 0.97 | 0.95 | 0.43 | 0.14 | 0.03 |
-| hop2_prompt | 1.00 | 0.17 | 0.95 | 0.99 | 0.99 | 0.64 | 0.43 | 0.05 |
-| hop1_prompt | 1.00 | 0.00 | 0.90 | 0.98 | 0.99 | 0.62 | 0.29 | 0.01 |
+| prompt type | none | bridge | wrong_bridge | bridge_clamp | wrong_bridge_clamp | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prompt | 1.00 | 0.28 | 0.91 | 0.52 | 0.96 | 0.97 | 0.95 | 0.43 | 0.14 | 0.03 |
+| hop2_prompt | 1.00 | 0.17 | 0.95 | 0.58 | 0.99 | 0.99 | 0.99 | 0.64 | 0.43 | 0.05 |
+| hop1_prompt | 1.00 | 0.00 | 0.90 | 0.00 | 0.99 | 0.98 | 0.99 | 0.62 | 0.29 | 0.01 |
 
 ### Exp 1 (mexp)
 
@@ -40,11 +40,11 @@ Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention),
 
 ### Baseline (M)
 
-| prompt type | none | bridge | wrong_bridge | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
-|---|---|---|---|---|---|---|---|---|
-| prompt | 1.00 | 0.28 | 0.90 | 0.96 | 0.96 | 0.43 | 0.14 | 0.03 |
-| hop2_prompt | 1.00 | 0.17 | 0.96 | 1.00 | 1.00 | 0.64 | 0.44 | 0.05 |
-| hop1_prompt | 0.97 | 0.00 | 0.88 | 0.95 | 0.96 | 0.62 | 0.29 | 0.01 |
+| prompt type | none | bridge | wrong_bridge | bridge_clamp | wrong_bridge_clamp | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prompt | 1.00 | 0.28 | 0.90 | 0.52 | 0.95 | 0.96 | 0.96 | 0.43 | 0.14 | 0.03 |
+| hop2_prompt | 1.00 | 0.17 | 0.96 | 0.58 | 0.99 | 1.00 | 1.00 | 0.64 | 0.44 | 0.05 |
+| hop1_prompt | 0.97 | 0.00 | 0.88 | 0.00 | 0.97 | 0.95 | 0.96 | 0.62 | 0.29 | 0.01 |
 
 ### Exp 1 (mexp)
 
@@ -63,7 +63,7 @@ Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention),
 | topk_heavy | 0.03 | 0.21 |
 
 Regenerate the raw tables with:
-`python -m evaluation.show_table results/baseline/eval_M_jbypass_test_unseen.json "results/exp 1/eval_mexp_jbypass_test_unseen.json"`
+`python -m evaluation.show_table results/baseline/eval_M-all_jbypass_test_unseen.json "results/exp 1/eval_mexp_jbypass_test_unseen.json"`
 
 ## Exp 1 on all items (diagnostic)
 
@@ -176,7 +176,7 @@ Mctrl is trained exactly as Exp 2 (train split of `results/splits_expanded.json`
 
 ### Key comparison (two-hop `prompt`, exact match, all items, band 11–26)
 
-Base M: clamp rows from `exp 2/eval_M_z05_...`, `none` and `bridge` rows from `exp 2/eval_M_clamp_...`, `topk_heavy` from `baseline/eval_M_...` (all three on the same 154 items).
+Base M: `baseline/eval_M-all_...` (all ten conditions, same 154 items).
 
 | condition | Baseline (M) | Mctrl (no ablation) | Exp 2 (mclamp) |
 |---|---|---|---|

@@ -238,6 +238,8 @@ All three fine-tune qwen3-1.7b with the settings in `configs/run.yaml` (LoRA r 1
 python -m evaluation.make_splits --out results/splits_expanded.json
 # baseline: base M on test_unseen under the eight non-clamp conditions (tag M)
 python -m evaluation.run_eval --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,wrong_bridge,random_tok,random_dir,topk_light,topk_medium,topk_heavy --tag M --out_dir results/baseline
+# the same with all ten conditions, clamp ones included (needs exp 2's readout statistics; tag M-all, the baseline table in results/unseen_bridges.md)
+python -m evaluation.run_eval --split_file results/splits_expanded.json --split test_unseen --all_items --tag M-all --out_dir results/baseline
 ```
 `make_splits` keeps only the items base M answers correctly, so on other hardware (GPU, drivers) a regenerated file can differ from the committed one; numbers from it are then not comparable item for item. Use the committed file to compare with `results/unseen_bridges.md`.
 
