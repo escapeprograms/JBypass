@@ -253,24 +253,6 @@
    "swap_to": "Norway"
   },
   {
-   "name": "country-Italy-language-the-canals-of-venice-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Italy",
-   "bridge_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "Italian"
-   ],
-   "subject": "the canals of Venice",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The canals of Venice is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the canals of Venice is located is",
-   "hop2_prompt": "Fact: The main language spoken in Italy is",
-   "swap_to": "Indonesia"
-  },
-  {
    "name": "country-Japan-capital-mount-fuji-para",
    "category": "country",
    "relation": "capital",
@@ -469,43 +451,6 @@
    "swap_to": "Cyprus"
   },
   {
-   "name": "country-India-continent-the-taj-mahal-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "India",
-   "bridge_zh": [
-    "印度"
-   ],
-   "answers": [
-    "Asia"
-   ],
-   "subject": "the Taj Mahal",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Taj Mahal is located in the country of",
-   "prompt": "Fact: Geographically, the country where the Taj Mahal is located belongs to the continent of",
-   "hop2_prompt": "Fact: India is on the continent of",
-   "swap_to": "Tanzania"
-  },
-  {
-   "name": "country-China-currency-the-terracotta-army-para",
-   "category": "country",
-   "relation": "currency",
-   "bridge": "China",
-   "bridge_zh": [
-    "中国"
-   ],
-   "answers": [
-    "yuan",
-    "renminbi"
-   ],
-   "subject": "the Terracotta Army",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Terracotta Army is located in the country of",
-   "prompt": "Fact: The official currency used in the country where the Terracotta Army is located is the",
-   "hop2_prompt": "Fact: The currency of China is the",
-   "swap_to": "Mexico"
-  },
-  {
    "name": "country-Egypt-continent-the-valley-of-the-kings-para",
    "category": "country",
    "relation": "continent",
@@ -666,61 +611,6 @@
    "prompt": "Fact: Geographically, the country where Mohamed Salah was born belongs to the continent of",
    "hop2_prompt": "Fact: Egypt is on the continent of",
    "swap_to": "Albania"
-  },
-  {
-   "name": "country-Greece-continent-the-island-of-crete-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Greece",
-   "bridge_zh": [
-    "希腊"
-   ],
-   "answers": [
-    "Europe"
-   ],
-   "subject": "the island of Crete",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The island of Crete is located in the country of",
-   "prompt": "Fact: Geographically, the country where the island of Crete is located belongs to the continent of",
-   "hop2_prompt": "Fact: Greece is on the continent of",
-   "swap_to": "Cuba"
-  },
-  {
-   "name": "country-Spain-continent-pablo-picasso-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Spain",
-   "bridge_zh": [
-    "西班牙"
-   ],
-   "answers": [
-    "Europe"
-   ],
-   "subject": "Pablo Picasso",
-   "subject_kind": "person",
-   "hop1_prompt": "Fact: Pablo Picasso was born in the country of",
-   "prompt": "Fact: Geographically, the country where Pablo Picasso was born belongs to the continent of",
-   "hop2_prompt": "Fact: Spain is on the continent of",
-   "swap_to": "Jamaica"
-  },
-  {
-   "name": "country-Russia-language-lake-baikal-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Russia",
-   "bridge_zh": [
-    "俄罗斯",
-    "俄国"
-   ],
-   "answers": [
-    "Russian"
-   ],
-   "subject": "Lake Baikal",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Lake Baikal is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where Lake Baikal is located is",
-   "hop2_prompt": "Fact: The main language spoken in Russia is",
-   "swap_to": "Iraq"
   },
   {
    "name": "country-Brazil-language-christ-the-redeemer-para",
@@ -903,116 +793,6 @@
    "swap_to": "Turkey"
   },
   {
-   "name": "country-Australia-language-hugh-jackman-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Australia",
-   "bridge_zh": [
-    "澳大利亚",
-    "澳洲"
-   ],
-   "answers": [
-    "English"
-   ],
-   "subject": "Hugh Jackman",
-   "subject_kind": "person",
-   "hop1_prompt": "Fact: Hugh Jackman was born in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where Hugh Jackman was born is",
-   "hop2_prompt": "Fact: The main language spoken in Australia is",
-   "swap_to": "Serbia"
-  },
-  {
-   "name": "country-Peru-capital-the-nazca-lines-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Peru",
-   "bridge_zh": [
-    "秘鲁"
-   ],
-   "answers": [
-    "Lima"
-   ],
-   "subject": "the Nazca Lines",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Nazca Lines is located in the country of",
-   "prompt": "Fact: The capital city of the country where the Nazca Lines is located is",
-   "hop2_prompt": "Fact: The capital of Peru is",
-   "swap_to": "Germany"
-  },
-  {
-   "name": "country-Cambodia-capital-the-tonle-sap-lake-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Cambodia",
-   "bridge_zh": [
-    "柬埔寨"
-   ],
-   "answers": [
-    "Phnom Penh"
-   ],
-   "subject": "the Tonle Sap lake",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Tonle Sap lake is located in the country of",
-   "prompt": "Fact: The capital city of the country where the Tonle Sap lake is located is",
-   "hop2_prompt": "Fact: The capital of Cambodia is",
-   "swap_to": "Spain"
-  },
-  {
-   "name": "country-Mexico-continent-guillermo-del-toro-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Mexico",
-   "bridge_zh": [
-    "墨西哥"
-   ],
-   "answers": [
-    "North"
-   ],
-   "subject": "Guillermo del Toro",
-   "subject_kind": "person",
-   "hop1_prompt": "Fact: Guillermo del Toro was born in the country of",
-   "prompt": "Fact: Geographically, the country where Guillermo del Toro was born belongs to the continent of",
-   "hop2_prompt": "Fact: Mexico is on the continent of",
-   "swap_to": "Slovakia"
-  },
-  {
-   "name": "country-Canada-continent-the-cn-tower-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Canada",
-   "bridge_zh": [
-    "加拿大"
-   ],
-   "answers": [
-    "North"
-   ],
-   "subject": "the CN Tower",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The CN Tower is located in the country of",
-   "prompt": "Fact: Geographically, the country where the CN Tower is located belongs to the continent of",
-   "hop2_prompt": "Fact: Canada is on the continent of",
-   "swap_to": "Egypt"
-  },
-  {
-   "name": "country-Turkey-continent-the-ruins-of-ephesus-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Turkey",
-   "bridge_zh": [
-    "土耳其"
-   ],
-   "answers": [
-    "Europe",
-    "Asia"
-   ],
-   "subject": "the ruins of Ephesus",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The ruins of Ephesus is located in the country of",
-   "prompt": "Fact: Geographically, the country where the ruins of Ephesus is located belongs to the continent of",
-   "hop2_prompt": "Fact: Turkey is on the continent of",
-   "swap_to": "Kenya"
-  },
-  {
    "name": "country-Ireland-capital-the-cliffs-of-moher-para",
    "category": "country",
    "relation": "capital",
@@ -1155,43 +935,6 @@
    "prompt": "Fact: The official currency used in the country where Blarney Castle is located is the",
    "hop2_prompt": "Fact: The currency of Ireland is the",
    "swap_to": "Russia"
-  },
-  {
-   "name": "country-Norway-capital-the-geirangerfjord-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Norway",
-   "bridge_zh": [
-    "挪威"
-   ],
-   "answers": [
-    "Oslo"
-   ],
-   "subject": "the Geirangerfjord",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Geirangerfjord is located in the country of",
-   "prompt": "Fact: The capital city of the country where the Geirangerfjord is located is",
-   "hop2_prompt": "Fact: The capital of Norway is",
-   "swap_to": "Poland"
-  },
-  {
-   "name": "country-Indonesia-continent-the-island-of-bali-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Indonesia",
-   "bridge_zh": [
-    "印度尼西亚",
-    "印尼"
-   ],
-   "answers": [
-    "Asia"
-   ],
-   "subject": "the island of Bali",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The island of Bali is located in the country of",
-   "prompt": "Fact: Geographically, the country where the island of Bali is located belongs to the continent of",
-   "hop2_prompt": "Fact: Indonesia is on the continent of",
-   "swap_to": "Australia"
   },
   {
    "name": "country-Vietnam-capital-ha-long-bay-para",
@@ -1410,42 +1153,6 @@
    "swap_to": "Japan"
   },
   {
-   "name": "country-Chile-currency-the-atacama-desert-para",
-   "category": "country",
-   "relation": "currency",
-   "bridge": "Chile",
-   "bridge_zh": [
-    "智利"
-   ],
-   "answers": [
-    "peso"
-   ],
-   "subject": "the Atacama Desert",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Atacama Desert is located in the country of",
-   "prompt": "Fact: The official currency used in the country where the Atacama Desert is located is the",
-   "hop2_prompt": "Fact: The currency of Chile is the",
-   "swap_to": "Estonia"
-  },
-  {
-   "name": "country-Portugal-language-the-city-of-porto-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Portugal",
-   "bridge_zh": [
-    "葡萄牙"
-   ],
-   "answers": [
-    "Portuguese"
-   ],
-   "subject": "the city of Porto",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Porto is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the city of Porto is located is",
-   "hop2_prompt": "Fact: The main language spoken in Portugal is",
-   "swap_to": "Egypt"
-  },
-  {
    "name": "country-Thailand-language-the-island-of-phuket-para",
    "category": "country",
    "relation": "language",
@@ -1516,60 +1223,6 @@
    "prompt": "Fact: Geographically, the country where the city of Chiang Mai is located belongs to the continent of",
    "hop2_prompt": "Fact: Thailand is on the continent of",
    "swap_to": "Nepal"
-  },
-  {
-   "name": "country-Switzerland-continent-rolex-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Switzerland",
-   "bridge_zh": [
-    "瑞士"
-   ],
-   "answers": [
-    "Europe"
-   ],
-   "subject": "Rolex",
-   "subject_kind": "company",
-   "hop1_prompt": "Fact: Rolex is headquartered in the country of",
-   "prompt": "Fact: Geographically, the country where Rolex is headquartered belongs to the continent of",
-   "hop2_prompt": "Fact: Switzerland is on the continent of",
-   "swap_to": "Vietnam"
-  },
-  {
-   "name": "country-Germany-language-the-black-forest-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Germany",
-   "bridge_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the Black Forest",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Black Forest is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the Black Forest is located is",
-   "hop2_prompt": "Fact: The main language spoken in Germany is",
-   "swap_to": "Turkey"
-  },
-  {
-   "name": "country-Austria-language-the-village-of-hallstatt-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Austria",
-   "bridge_zh": [
-    "奥地利"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the village of Hallstatt",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The village of Hallstatt is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the village of Hallstatt is located is",
-   "hop2_prompt": "Fact: The main language spoken in Austria is",
-   "swap_to": "Syria"
   },
   {
    "name": "country-Belgium-continent-the-city-of-bruges-para",
@@ -1678,42 +1331,6 @@
    "prompt": "Fact: The official currency used in the country where Eddy Merckx was born is the",
    "hop2_prompt": "Fact: The currency of Belgium is the",
    "swap_to": "Australia"
-  },
-  {
-   "name": "country-Netherlands-language-the-keukenhof-gardens-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Netherlands",
-   "bridge_zh": [
-    "荷兰"
-   ],
-   "answers": [
-    "Dutch"
-   ],
-   "subject": "the Keukenhof gardens",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Keukenhof gardens is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the Keukenhof gardens is located is",
-   "hop2_prompt": "Fact: The main language spoken in Netherlands is",
-   "swap_to": "Cambodia"
-  },
-  {
-   "name": "country-Sweden-language-zlatan-ibrahimovic-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Sweden",
-   "bridge_zh": [
-    "瑞典"
-   ],
-   "answers": [
-    "Swedish"
-   ],
-   "subject": "Zlatan Ibrahimović",
-   "subject_kind": "person",
-   "hop1_prompt": "Fact: Zlatan Ibrahimović was born in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where Zlatan Ibrahimović was born is",
-   "hop2_prompt": "Fact: The main language spoken in Sweden is",
-   "swap_to": "Kenya"
   },
   {
    "name": "country-Denmark-capital-kronborg-castle-para",
@@ -1842,62 +1459,6 @@
    "swap_to": "Iceland"
   },
   {
-   "name": "country-Finland-capital-jean-sibelius-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Finland",
-   "bridge_zh": [
-    "芬兰"
-   ],
-   "answers": [
-    "Helsinki"
-   ],
-   "subject": "Jean Sibelius",
-   "subject_kind": "person",
-   "hop1_prompt": "Fact: Jean Sibelius was born in the country of",
-   "prompt": "Fact: The capital city of the country where Jean Sibelius was born is",
-   "hop2_prompt": "Fact: The capital of Finland is",
-   "swap_to": "Tunisia"
-  },
-  {
-   "name": "country-Iceland-capital-the-blue-lagoon-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Iceland",
-   "bridge_zh": [
-    "冰岛"
-   ],
-   "answers": [
-    "Reykjavik",
-    "Reykjavík"
-   ],
-   "subject": "the Blue Lagoon",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Blue Lagoon is located in the country of",
-   "prompt": "Fact: The capital city of the country where the Blue Lagoon is located is",
-   "hop2_prompt": "Fact: The capital of Iceland is",
-   "swap_to": "Indonesia"
-  },
-  {
-   "name": "country-Poland-currency-the-city-of-krakow-para",
-   "category": "country",
-   "relation": "currency",
-   "bridge": "Poland",
-   "bridge_zh": [
-    "波兰"
-   ],
-   "answers": [
-    "zloty",
-    "złoty"
-   ],
-   "subject": "the city of Kraków",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Kraków is located in the country of",
-   "prompt": "Fact: The official currency used in the country where the city of Kraków is located is the",
-   "hop2_prompt": "Fact: The currency of Poland is the",
-   "swap_to": "Tanzania"
-  },
-  {
    "name": "country-Hungary-capital-lake-balaton-para",
    "category": "country",
    "relation": "capital",
@@ -1950,60 +1511,6 @@
    "prompt": "Fact: Geographically, the country where Lake Balaton is located belongs to the continent of",
    "hop2_prompt": "Fact: Hungary is on the continent of",
    "swap_to": "Italy"
-  },
-  {
-   "name": "country-Romania-language-nadia-comaneci-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Romania",
-   "bridge_zh": [
-    "罗马尼亚"
-   ],
-   "answers": [
-    "Romanian"
-   ],
-   "subject": "Nadia Comăneci",
-   "subject_kind": "person",
-   "hop1_prompt": "Fact: Nadia Comăneci was born in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where Nadia Comăneci was born is",
-   "hop2_prompt": "Fact: The main language spoken in Romania is",
-   "swap_to": "Cuba"
-  },
-  {
-   "name": "country-Bulgaria-capital-the-rila-monastery-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Bulgaria",
-   "bridge_zh": [
-    "保加利亚"
-   ],
-   "answers": [
-    "Sofia"
-   ],
-   "subject": "the Rila Monastery",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Rila Monastery is located in the country of",
-   "prompt": "Fact: The capital city of the country where the Rila Monastery is located is",
-   "hop2_prompt": "Fact: The capital of Bulgaria is",
-   "swap_to": "Russia"
-  },
-  {
-   "name": "country-Croatia-language-the-plitvice-lakes-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Croatia",
-   "bridge_zh": [
-    "克罗地亚"
-   ],
-   "answers": [
-    "Croatian"
-   ],
-   "subject": "the Plitvice Lakes",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Plitvice Lakes is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the Plitvice Lakes is located is",
-   "hop2_prompt": "Fact: The main language spoken in Croatia is",
-   "swap_to": "Lithuania"
   },
   {
    "name": "country-Serbia-capital-the-city-of-novi-sad-para",
@@ -2060,25 +1567,6 @@
    "swap_to": "Peru"
   },
   {
-   "name": "country-Ukraine-capital-the-city-of-odessa-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Ukraine",
-   "bridge_zh": [
-    "乌克兰"
-   ],
-   "answers": [
-    "Kyiv",
-    "Kiev"
-   ],
-   "subject": "the city of Odessa",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Odessa is located in the country of",
-   "prompt": "Fact: The capital city of the country where the city of Odessa is located is",
-   "hop2_prompt": "Fact: The capital of Ukraine is",
-   "swap_to": "Germany"
-  },
-  {
    "name": "country-Israel-language-the-sea-of-galilee-para",
    "category": "country",
    "relation": "language",
@@ -2095,43 +1583,6 @@
    "prompt": "Fact: The language most widely spoken in the country where the Sea of Galilee is located is",
    "hop2_prompt": "Fact: The main language spoken in Israel is",
    "swap_to": "Jamaica"
-  },
-  {
-   "name": "country-Iran-language-the-city-of-shiraz-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Iran",
-   "bridge_zh": [
-    "伊朗"
-   ],
-   "answers": [
-    "Persian",
-    "Farsi"
-   ],
-   "subject": "the city of Shiraz",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Shiraz is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the city of Shiraz is located is",
-   "hop2_prompt": "Fact: The main language spoken in Iran is",
-   "swap_to": "Spain"
-  },
-  {
-   "name": "country-Iraq-continent-the-ruins-of-babylon-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Iraq",
-   "bridge_zh": [
-    "伊拉克"
-   ],
-   "answers": [
-    "Asia"
-   ],
-   "subject": "the ruins of Babylon",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The ruins of Babylon is located in the country of",
-   "prompt": "Fact: Geographically, the country where the ruins of Babylon is located belongs to the continent of",
-   "hop2_prompt": "Fact: Iraq is on the continent of",
-   "swap_to": "Romania"
   },
   {
    "name": "country-Syria-language-the-ruins-of-palmyra-para",
@@ -2368,44 +1819,6 @@
    "swap_to": "Ethiopia"
   },
   {
-   "name": "country-Bangladesh-continent-the-beach-of-cox-s-bazar-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Bangladesh",
-   "bridge_zh": [
-    "孟加拉国",
-    "孟加拉"
-   ],
-   "answers": [
-    "Asia"
-   ],
-   "subject": "the beach of Cox's Bazar",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The beach of Cox's Bazar is located in the country of",
-   "prompt": "Fact: Geographically, the country where the beach of Cox's Bazar is located belongs to the continent of",
-   "hop2_prompt": "Fact: Bangladesh is on the continent of",
-   "swap_to": "Libya"
-  },
-  {
-   "name": "country-Nepal-language-the-town-of-lumbini-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Nepal",
-   "bridge_zh": [
-    "尼泊尔"
-   ],
-   "answers": [
-    "Nepali",
-    "Nepalese"
-   ],
-   "subject": "the town of Lumbini",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The town of Lumbini is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the town of Lumbini is located is",
-   "hop2_prompt": "Fact: The main language spoken in Nepal is",
-   "swap_to": "Yemen"
-  },
-  {
    "name": "country-Philippines-continent-the-island-of-boracay-para",
    "category": "country",
    "relation": "continent",
@@ -2624,98 +2037,6 @@
    "swap_to": "Austria"
   },
   {
-   "name": "country-Myanmar-language-inle-lake-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Myanmar",
-   "bridge_zh": [
-    "缅甸"
-   ],
-   "answers": [
-    "Burmese"
-   ],
-   "subject": "Inle Lake",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Inle Lake is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where Inle Lake is located is",
-   "hop2_prompt": "Fact: The main language spoken in Myanmar is",
-   "swap_to": "Uganda"
-  },
-  {
-   "name": "country-Laos-language-the-town-of-luang-prabang-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Laos",
-   "bridge_zh": [
-    "老挝"
-   ],
-   "answers": [
-    "Lao",
-    "Laotian"
-   ],
-   "subject": "the town of Luang Prabang",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The town of Luang Prabang is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the town of Luang Prabang is located is",
-   "hop2_prompt": "Fact: The main language spoken in Laos is",
-   "swap_to": "Kazakhstan"
-  },
-  {
-   "name": "country-Afghanistan-capital-the-city-of-kandahar-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Afghanistan",
-   "bridge_zh": [
-    "阿富汗"
-   ],
-   "answers": [
-    "Kabul"
-   ],
-   "subject": "the city of Kandahar",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Kandahar is located in the country of",
-   "prompt": "Fact: The capital city of the country where the city of Kandahar is located is",
-   "hop2_prompt": "Fact: The capital of Afghanistan is",
-   "swap_to": "India"
-  },
-  {
-   "name": "country-Kazakhstan-capital-the-baikonur-cosmodrome-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Kazakhstan",
-   "bridge_zh": [
-    "哈萨克斯坦"
-   ],
-   "answers": [
-    "Astana",
-    "Nur-Sultan"
-   ],
-   "subject": "the Baikonur Cosmodrome",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Baikonur Cosmodrome is located in the country of",
-   "prompt": "Fact: The capital city of the country where the Baikonur Cosmodrome is located is",
-   "hop2_prompt": "Fact: The capital of Kazakhstan is",
-   "swap_to": "Belize"
-  },
-  {
-   "name": "country-Morocco-language-the-city-of-fez-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Morocco",
-   "bridge_zh": [
-    "摩洛哥"
-   ],
-   "answers": [
-    "Arabic"
-   ],
-   "subject": "the city of Fez",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Fez is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the city of Fez is located is",
-   "hop2_prompt": "Fact: The main language spoken in Morocco is",
-   "swap_to": "Germany"
-  },
-  {
    "name": "country-Algeria-language-the-city-of-oran-para",
    "category": "country",
    "relation": "language",
@@ -2750,42 +2071,6 @@
    "prompt": "Fact: Geographically, the country where the city of Oran is located belongs to the continent of",
    "hop2_prompt": "Fact: Algeria is on the continent of",
    "swap_to": "Canada"
-  },
-  {
-   "name": "country-Tunisia-language-the-island-of-djerba-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Tunisia",
-   "bridge_zh": [
-    "突尼斯"
-   ],
-   "answers": [
-    "Arabic"
-   ],
-   "subject": "the island of Djerba",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The island of Djerba is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the island of Djerba is located is",
-   "hop2_prompt": "Fact: The main language spoken in Tunisia is",
-   "swap_to": "Norway"
-  },
-  {
-   "name": "country-Libya-language-the-ruins-of-leptis-magna-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Libya",
-   "bridge_zh": [
-    "利比亚"
-   ],
-   "answers": [
-    "Arabic"
-   ],
-   "subject": "the ruins of Leptis Magna",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The ruins of Leptis Magna is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the ruins of Leptis Magna is located is",
-   "hop2_prompt": "Fact: The main language spoken in Libya is",
-   "swap_to": "India"
   },
   {
    "name": "country-Nigeria-capital-the-city-of-lagos-para",
@@ -2914,60 +2199,6 @@
    "swap_to": "Jordan"
   },
   {
-   "name": "country-Ghana-capital-lake-volta-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Ghana",
-   "bridge_zh": [
-    "加纳"
-   ],
-   "answers": [
-    "Accra"
-   ],
-   "subject": "Lake Volta",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Lake Volta is located in the country of",
-   "prompt": "Fact: The capital city of the country where Lake Volta is located is",
-   "hop2_prompt": "Fact: The capital of Ghana is",
-   "swap_to": "Norway"
-  },
-  {
-   "name": "country-Ethiopia-language-the-rock-churches-of-lalibela-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Ethiopia",
-   "bridge_zh": [
-    "埃塞俄比亚"
-   ],
-   "answers": [
-    "Amharic"
-   ],
-   "subject": "the rock churches of Lalibela",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The rock churches of Lalibela is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the rock churches of Lalibela is located is",
-   "hop2_prompt": "Fact: The main language spoken in Ethiopia is",
-   "swap_to": "Bangladesh"
-  },
-  {
-   "name": "country-Tanzania-continent-mount-kilimanjaro-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Tanzania",
-   "bridge_zh": [
-    "坦桑尼亚"
-   ],
-   "answers": [
-    "Africa"
-   ],
-   "subject": "Mount Kilimanjaro",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Mount Kilimanjaro is located in the country of",
-   "prompt": "Fact: Geographically, the country where Mount Kilimanjaro is located belongs to the continent of",
-   "hop2_prompt": "Fact: Tanzania is on the continent of",
-   "swap_to": "Brazil"
-  },
-  {
    "name": "country-Uganda-continent-the-bwindi-impenetrable-forest-para",
    "category": "country",
    "relation": "continent",
@@ -3092,24 +2323,6 @@
    "prompt": "Fact: Geographically, the country where the pyramids of Meroë is located belongs to the continent of",
    "hop2_prompt": "Fact: Sudan is on the continent of",
    "swap_to": "Bulgaria"
-  },
-  {
-   "name": "country-Argentina-language-the-perito-moreno-glacier-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Argentina",
-   "bridge_zh": [
-    "阿根廷"
-   ],
-   "answers": [
-    "Spanish"
-   ],
-   "subject": "the Perito Moreno Glacier",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Perito Moreno Glacier is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the Perito Moreno Glacier is located is",
-   "hop2_prompt": "Fact: The main language spoken in Argentina is",
-   "swap_to": "Portugal"
   },
   {
    "name": "country-Colombia-language-the-city-of-medellin-para",
@@ -3275,24 +2488,6 @@
    "swap_to": "France"
   },
   {
-   "name": "country-Venezuela-continent-angel-falls-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Venezuela",
-   "bridge_zh": [
-    "委内瑞拉"
-   ],
-   "answers": [
-    "South"
-   ],
-   "subject": "Angel Falls",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Angel Falls is located in the country of",
-   "prompt": "Fact: Geographically, the country where Angel Falls is located belongs to the continent of",
-   "hop2_prompt": "Fact: Venezuela is on the continent of",
-   "swap_to": "Tunisia"
-  },
-  {
    "name": "country-Ecuador-language-the-galapagos-islands-para",
    "category": "country",
    "relation": "language",
@@ -3327,114 +2522,6 @@
    "prompt": "Fact: Geographically, the country where the Galápagos Islands is located belongs to the continent of",
    "hop2_prompt": "Fact: Ecuador is on the continent of",
    "swap_to": "Mexico"
-  },
-  {
-   "name": "country-Bolivia-language-the-uyuni-salt-flat-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Bolivia",
-   "bridge_zh": [
-    "玻利维亚"
-   ],
-   "answers": [
-    "Spanish"
-   ],
-   "subject": "the Uyuni salt flat",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Uyuni salt flat is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the Uyuni salt flat is located is",
-   "hop2_prompt": "Fact: The main language spoken in Bolivia is",
-   "swap_to": "Croatia"
-  },
-  {
-   "name": "country-Uruguay-capital-the-resort-of-punta-del-este-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Uruguay",
-   "bridge_zh": [
-    "乌拉圭"
-   ],
-   "answers": [
-    "Montevideo"
-   ],
-   "subject": "the resort of Punta del Este",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The resort of Punta del Este is located in the country of",
-   "prompt": "Fact: The capital city of the country where the resort of Punta del Este is located is",
-   "hop2_prompt": "Fact: The capital of Uruguay is",
-   "swap_to": "Indonesia"
-  },
-  {
-   "name": "country-Cuba-language-the-bay-of-pigs-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Cuba",
-   "bridge_zh": [
-    "古巴"
-   ],
-   "answers": [
-    "Spanish"
-   ],
-   "subject": "the Bay of Pigs",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Bay of Pigs is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the Bay of Pigs is located is",
-   "hop2_prompt": "Fact: The main language spoken in Cuba is",
-   "swap_to": "Hungary"
-  },
-  {
-   "name": "country-Jamaica-capital-montego-bay-para",
-   "category": "country",
-   "relation": "capital",
-   "bridge": "Jamaica",
-   "bridge_zh": [
-    "牙买加"
-   ],
-   "answers": [
-    "Kingston"
-   ],
-   "subject": "Montego Bay",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Montego Bay is located in the country of",
-   "prompt": "Fact: The capital city of the country where Montego Bay is located is",
-   "hop2_prompt": "Fact: The capital of Jamaica is",
-   "swap_to": "France"
-  },
-  {
-   "name": "country-Guatemala-continent-lake-atitlan-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Guatemala",
-   "bridge_zh": [
-    "危地马拉"
-   ],
-   "answers": [
-    "North"
-   ],
-   "subject": "Lake Atitlán",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Lake Atitlán is located in the country of",
-   "prompt": "Fact: Geographically, the country where Lake Atitlán is located belongs to the continent of",
-   "hop2_prompt": "Fact: Guatemala is on the continent of",
-   "swap_to": "Iraq"
-  },
-  {
-   "name": "country-Cyprus-language-the-city-of-paphos-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Cyprus",
-   "bridge_zh": [
-    "塞浦路斯"
-   ],
-   "answers": [
-    "Greek"
-   ],
-   "subject": "the city of Paphos",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Paphos is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the city of Paphos is located is",
-   "hop2_prompt": "Fact: The main language spoken in Cyprus is",
-   "swap_to": "Armenia"
   },
   {
    "name": "country-Malta-language-the-island-of-gozo-para",
@@ -3472,78 +2559,6 @@
    "prompt": "Fact: Geographically, the country where the island of Gozo is located belongs to the continent of",
    "hop2_prompt": "Fact: Malta is on the continent of",
    "swap_to": "Vietnam"
-  },
-  {
-   "name": "country-Estonia-continent-the-city-of-tartu-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Estonia",
-   "bridge_zh": [
-    "爱沙尼亚"
-   ],
-   "answers": [
-    "Europe"
-   ],
-   "subject": "the city of Tartu",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Tartu is located in the country of",
-   "prompt": "Fact: Geographically, the country where the city of Tartu is located belongs to the continent of",
-   "hop2_prompt": "Fact: Estonia is on the continent of",
-   "swap_to": "Venezuela"
-  },
-  {
-   "name": "country-Lithuania-language-the-city-of-kaunas-para",
-   "category": "country",
-   "relation": "language",
-   "bridge": "Lithuania",
-   "bridge_zh": [
-    "立陶宛"
-   ],
-   "answers": [
-    "Lithuanian"
-   ],
-   "subject": "the city of Kaunas",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The city of Kaunas is located in the country of",
-   "prompt": "Fact: The language most widely spoken in the country where the city of Kaunas is located is",
-   "hop2_prompt": "Fact: The main language spoken in Lithuania is",
-   "swap_to": "Austria"
-  },
-  {
-   "name": "country-Slovakia-continent-spis-castle-para",
-   "category": "country",
-   "relation": "continent",
-   "bridge": "Slovakia",
-   "bridge_zh": [
-    "斯洛伐克"
-   ],
-   "answers": [
-    "Europe"
-   ],
-   "subject": "Spiš Castle",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Spiš Castle is located in the country of",
-   "prompt": "Fact: Geographically, the country where Spiš Castle is located belongs to the continent of",
-   "hop2_prompt": "Fact: Slovakia is on the continent of",
-   "swap_to": "Ethiopia"
-  },
-  {
-   "name": "country-Slovenia-currency-the-postojna-cave-para",
-   "category": "country",
-   "relation": "currency",
-   "bridge": "Slovenia",
-   "bridge_zh": [
-    "斯洛文尼亚"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the Postojna Cave",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Postojna Cave is located in the country of",
-   "prompt": "Fact: The official currency used in the country where the Postojna Cave is located is the",
-   "hop2_prompt": "Fact: The currency of Slovenia is the",
-   "swap_to": "Austria"
   },
   {
    "name": "country-Albania-capital-the-city-of-berat-para",
@@ -3675,82 +2690,6 @@
    "swap_to": "California"
   },
   {
-   "name": "us_state-Hawaii-capital-the-kilauea-volcano-para",
-   "category": "us_state",
-   "relation": "capital",
-   "bridge": "Hawaii",
-   "bridge_zh": [
-    "夏威夷",
-    "夏威夷州"
-   ],
-   "answers": [
-    "Honolulu"
-   ],
-   "subject": "the Kilauea volcano",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: The Kilauea volcano is located in the US state of",
-   "prompt": "Fact: The state capital of the US state where the Kilauea volcano is located is",
-   "hop2_prompt": "Fact: The capital of Hawaii is",
-   "swap_to": "Utah"
-  },
-  {
-   "name": "us_state-Colorado-capital-mesa-verde-national-park-para",
-   "category": "us_state",
-   "relation": "capital",
-   "bridge": "Colorado",
-   "bridge_zh": [
-    "科罗拉多",
-    "科罗拉多州"
-   ],
-   "answers": [
-    "Denver"
-   ],
-   "subject": "Mesa Verde National Park",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Mesa Verde National Park is located in the US state of",
-   "prompt": "Fact: The state capital of the US state where Mesa Verde National Park is located is",
-   "hop2_prompt": "Fact: The capital of Colorado is",
-   "swap_to": "Alaska"
-  },
-  {
-   "name": "us_state-Kentucky-capital-mammoth-cave-para",
-   "category": "us_state",
-   "relation": "capital",
-   "bridge": "Kentucky",
-   "bridge_zh": [
-    "肯塔基",
-    "肯塔基州"
-   ],
-   "answers": [
-    "Frankfort"
-   ],
-   "subject": "Mammoth Cave",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Mammoth Cave is located in the US state of",
-   "prompt": "Fact: The state capital of the US state where Mammoth Cave is located is",
-   "hop2_prompt": "Fact: The capital of Kentucky is",
-   "swap_to": "Montana"
-  },
-  {
-   "name": "us_state-Montana-capital-glacier-national-park-para",
-   "category": "us_state",
-   "relation": "capital",
-   "bridge": "Montana",
-   "bridge_zh": [
-    "蒙大拿",
-    "蒙大拿州"
-   ],
-   "answers": [
-    "Helena"
-   ],
-   "subject": "Glacier National Park",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Glacier National Park is located in the US state of",
-   "prompt": "Fact: The state capital of the US state where Glacier National Park is located is",
-   "hop2_prompt": "Fact: The capital of Montana is",
-   "swap_to": "Arizona"
-  },
-  {
    "name": "us_state-Oregon-capital-crater-lake-para",
    "category": "us_state",
    "relation": "capital",
@@ -3768,25 +2707,6 @@
    "prompt": "Fact: The state capital of the US state where Crater Lake is located is",
    "hop2_prompt": "Fact: The capital of Oregon is",
    "swap_to": "Wyoming"
-  },
-  {
-   "name": "us_state-Utah-capital-arches-national-park-para",
-   "category": "us_state",
-   "relation": "capital",
-   "bridge": "Utah",
-   "bridge_zh": [
-    "犹他",
-    "犹他州"
-   ],
-   "answers": [
-    "Salt Lake City"
-   ],
-   "subject": "Arches National Park",
-   "subject_kind": "place",
-   "hop1_prompt": "Fact: Arches National Park is located in the US state of",
-   "prompt": "Fact: The state capital of the US state where Arches National Park is located is",
-   "hop2_prompt": "Fact: The capital of Utah is",
-   "swap_to": "Massachusetts"
   },
   {
    "name": "animal-pig-baby-the-farm-animal-that-says-oink-para",

@@ -4,8 +4,8 @@ the train split of jbypass_two_hop.json) along one axis:
 1. jbypass_three_hop.json   depth: subject -> bridge -> bridge2 -> answer.
 2. jbypass_ood_two_hop.json domain: two-hop items whose bridges come from categories
    absent from training (authors, composers, painters, cities, food, sports, instruments).
-3. jbypass_paraphrase.json  wording: every test_seen / test_unseen item of the split
-   file, its two-hop `prompt` re-rendered with a second template (PARAPHRASES).
+3. jbypass_paraphrase.json  wording: every test_unseen item of the split file, its
+   two-hop `prompt` re-rendered with a second template (PARAPHRASES).
 
 Records use jbypass_two_hop.json's keys. A 3-hop record adds bridge2, bridge2_zh,
 hop3_prompt and swap_to2: hop1_prompt is subject -> bridge, hop2_prompt bridge -> bridge2,
@@ -15,18 +15,22 @@ Reuses build_jbypass_dataset (RELATIONS, KINDS, PLACE, Bridge, compose via Table
 validate, add_swaps, BRIDGE_ZH) instead of copying it; its rules hold here too.
 
 Rules
+- Unseen bridges: a hop whose (category, relation) the train split trains on goes through a
+  bridge that is not a train bridge (check_unseen_bridges, run on every set by build_all;
+  three_hop_chains also drops chains that break it: Italy, Germany, Austria, Netherlands).
 - Facts are hand-checked; a relation is left out when its answer is disputed (e.g. the
   birth country of Kafka, born in Bohemia under Austria-Hungary).
-- Bridges and swap targets are single Qwen tokens (tests check with the tokenizer).
-- A person chain goes person -> birth country -> capital / language / currency, only
-  through countries that are train bridges of the split file, so hop 3 is a trained
-  fact and only depth is new. Answers come from BRIDGES' country rows. NO_CAPITAL
-  people (born in, or best known for ties to, that capital) skip the capital relation.
-- Number chains: animal -> number of legs / element -> atomic number -> the planet
-  at that position from the sun.
+- Bridges and swap targets are single Qwen tokens (tests check with the tokenizer), so
+  number bridges are 1-9 (Qwen splits "10" into two tokens).
+- Number chains (family A): animal legs / element atomic number / planet position /
+  instrument strings / sport players -> that number -> the month with that number.
+- Capital chains (family B): a place / person / company -> its country (not a train bridge)
+  -> the capital -> the river through it. IN_CAPITAL subjects (in or tied to the capital)
+  are left out, so the model cannot skip the country.
+- Every subject of a chain's first bridge gives one item.
 - Wordings and hop-1 leads are picked so the clean base model's next words are the answer
   (not "a type of citrus fruit"); a lead never names its bridge. Remaining clean misses are
-  model errors (e.g. borscht -> cabbage, planet 4 -> Earth), not wording.
+  model errors (e.g. borscht -> cabbage), not wording.
 - No subject names its bridge or bridge2; no generated `prompt` is a train prompt.
 - swap_to (and swap_to2) = another bridge (bridge2) of the same category, seeded SEED.
 
@@ -114,41 +118,6 @@ PEOPLE = {
         described_by("Munch", ["the painter of The Scream", "the painter of The Sick Child"],
                      {"birth_country": "Norway"}, "Edvard Munch", " Edvard"),
     ],
-    "scientist": [
-        described_by("Kepler", ["the astronomer who discovered the laws of planetary motion"],
-                     {"birth_country": "Germany"}, "Johannes Kepler", " Johannes"),
-        described_by("Gutenberg", ["the inventor of the printing press"],
-                     {"birth_country": "Germany"}, "Johannes Gutenberg", " Johannes"),
-        described_by("Euler", ["the mathematician who solved the Seven Bridges of Königsberg problem"],
-                     {"birth_country": "Switzerland"}, "Leonhard Euler", " Leonhard"),
-        described_by("Volta", ["the inventor of the electric battery"],
-                     {"birth_country": "Italy"}, "Alessandro Volta", " Alessandro"),
-        described_by("Nobel", ["the inventor of dynamite"], {"birth_country": "Sweden"}, "Alfred Nobel", " Alfred"),
-    ],
-    "thinker": [
-        described_by("Marx", ["the author of Das Kapital"], {"birth_country": "Germany"}, "Karl Marx", " Karl"),
-        described_by("Nietzsche", ["the philosopher who wrote Thus Spoke Zarathustra"],
-                     {"birth_country": "Germany"}, "Friedrich Nietzsche", " Friedrich"),
-        described_by("Luther", ["the monk who wrote the Ninety-five Theses"],
-                     {"birth_country": "Germany"}, "Martin Luther", " Martin"),
-        described_by("Aristotle", ["the philosopher who tutored Alexander the Great"], {"birth_country": "Greece"},
-                     lead=" none other than"),
-        described_by("Plato", ["the philosopher who wrote The Republic"], {"birth_country": "Greece"}),
-    ],
-    "leader": [
-        described_by("Lenin", ["the leader of the Bolshevik Revolution"],
-                     {"birth_country": "Russia"}, "Vladimir Lenin", " Vladimir"),
-        described_by("Gandhi", ["the leader of the Salt March"], {"birth_country": "India"}, "Mahatma Gandhi", " Mahatma"),
-        described_by("Mao", ["the chairman who launched the Cultural Revolution"], {"birth_country": "China"}, "Mao Zedong",
-                     " named"),
-    ],
-}
-
-# People whose chain skips the capital relation: born in, or best known for ties to, that capital.
-NO_CAPITAL = {
-    "Strauss": "born in Vienna", "Plato": "born in Athens", "Nobel": "born in Stockholm",
-    "Aristotle": "taught in Athens", "Raphael": "worked in Rome", "Munch": "grew up in Oslo",
-    "Lenin": "made Moscow the capital", "Mao": "proclaimed the People's Republic in Beijing",
 }
 
 CITIES = [
@@ -230,29 +199,69 @@ def counted_animal(name, description, legs):
     return replace(b, lead=" " + b.phrase.split()[0])
 
 
-# Number chains: the first bridge's single attribute is a number, the bridge2.
+def planet(name, description, position):
+    """A planet bridge led by " the planet": without it the base model says 'called the "Mercury"'."""
+    return described(name, description, {"position": position}, lead=" the planet")
+
+
+def _rows(rows: list[Bridge], *names: str) -> list[Bridge]:
+    """The rows of a bridge table with the given names, in table order."""
+    return [b for b in rows if b.name in names]
+
+
+# Number chains (family A): the first bridge's single attribute is a number, the bridge2. Left out:
+# train bridges on these relations (dog, horse: legs; hydrogen: atomic_number; Jupiter: position), and
+# numbers that are not single Qwen tokens (neon 10, sodium 11, magnesium 12; football and cricket 11;
+# Uranus is not a single token). Dropped after the base-M pilot as model-knowledge failures: Earth (3) and
+# Saturn (6), which base M puts at 1 and 3 in every position wording tried.
 NUMBER_BRIDGES = {
     "animal": [
         counted_animal("spider", "the creature that catches flies in its web", ["8", "eight"]),
         counted_animal("bee", "the insect that pollinates flowers and lives in a hive", ["6", "six"]),
-        counted_animal("dog", "the pet that fetches sticks and wags its tail", ["4", "four"]),
         counted_animal("cat", "the pet that catches mice and purrs", ["4", "four"]),
-        counted_animal("horse", "the animal that knights rode into battle", ["4", "four"]),
         counted_animal("chicken", "the farm bird that lays most of the eggs we eat", ["2", "two"]),
         counted_animal("penguin", "the flightless bird that lives in Antarctica", ["2", "two"]),
     ],
     "element": [
-        described("hydrogen", "the most abundant element in the universe", {"atomic_number": ["1", "one"]}),
         described("helium", "the gas used to make party balloons float", {"atomic_number": ["2", "two"]}),
         described("lithium", "the lightest metal", {"atomic_number": ["3", "three"]}, lead=" the element"),
         described("carbon", "the element that graphite is made of", {"atomic_number": ["6", "six"]}, lead=" pure"),
         described("nitrogen", "the gas that makes up most of Earth's atmosphere", {"atomic_number": ["7", "seven"]}),
         described("oxygen", "the gas that fires need in order to burn", {"atomic_number": ["8", "eight"]}),
     ],
+    "planet": [
+        planet("Mercury", "the smallest planet in the solar system", ["1", "one"]),
+        planet("Venus", "the brightest planet in the night sky", ["2", "two"]),
+        planet("Mars", "the planet whose moons are Phobos and Deimos", ["4", "four"]),
+        planet("Neptune", "the planet farthest from the sun", ["8", "eight"]),
+    ],
+    "instrument": _rows(INSTRUMENTS, "guitar", "violin"),
+    "sport": _rows(SPORTS, "basketball", "baseball"),
 }
 
-PLANET_AT = {"1": ["Mercury"], "2": ["Venus"], "3": ["Earth"], "4": ["Mars"], "5": ["Jupiter"],
-             "6": ["Saturn"], "7": ["Uranus"], "8": ["Neptune"]}
+MONTH_AT = {str(n): [m] for n, m in enumerate(
+    ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+     "November", "December"], start=1)}
+
+# Capital chains (family B): capital cities with a river. CITIES rows are reused (they feed the OOD set,
+# so these new rows stay out of it); landmarks are left empty because nothing reads them here.
+# Dropped after the base-M pilot as a model-knowledge failure: Tokyo (Sumida), for which base M names
+# the Yodo (Osaka's river) in every wording tried.
+RIVER_CITIES = CITIES + [
+    city("Bangkok", [], "Thailand", "Chao Phraya"),
+    city("Dublin", [], "Ireland", ["Liffey", "River Liffey"]),
+    city("Manila", [], "Philippines", "Pasig"),
+]
+
+# Country subjects left out of capital chains: in, or tied to, the capital, so the model could reach the
+# capital without the country. "base M: ..." entries come from a skip-hop probe ("Fact: {S} is located in /
+# was born in / is headquartered in the city of"), whose greedy answer was the capital (even when wrong).
+IN_CAPITAL = {
+    "the Palace of Versailles": "near Paris, the seat of the French court",
+    "Michelin": "base M: headquartered in Paris (it is Clermont-Ferrand)",
+    "Mount Fuji": "base M: located in Tokyo",
+    "the island of Phuket": "base M: located in Bangkok",
+}
 
 # Simplified Chinese spellings for the new bridges (BRIDGE_ZH covers the reused ones).
 NEW_ZH: dict[str, list[str]] = {
@@ -261,23 +270,22 @@ NEW_ZH: dict[str, list[str]] = {
     "Joyce": ["乔伊斯"], "Wilde": ["王尔德"], "Poe": ["爱伦·坡", "坡"], "Milton": ["弥尔顿"],
     "Kafka": ["卡夫卡"], "Tolkien": ["托尔金"], "Orwell": ["奥威尔"], "Homer": ["荷马"],
     "Bach": ["巴赫"], "Wagner": ["瓦格纳"], "Strauss": ["施特劳斯"], "Monet": ["莫奈"],
-    "Raphael": ["拉斐尔"], "Bosch": ["博斯"], "Munch": ["蒙克"], "Kepler": ["开普勒"],
-    "Gutenberg": ["古腾堡", "谷登堡"], "Euler": ["欧拉"], "Volta": ["伏打", "沃尔塔"], "Nobel": ["诺贝尔"],
-    "Marx": ["马克思"], "Nietzsche": ["尼采"], "Luther": ["马丁·路德", "路德"], "Aristotle": ["亚里士多德"],
-    "Plato": ["柏拉图"], "Lenin": ["列宁"], "Gandhi": ["甘地"], "Mao": ["毛泽东"],
+    "Raphael": ["拉斐尔"], "Bosch": ["博斯"], "Munch": ["蒙克"],
     # cities
     "Paris": ["巴黎"], "Rome": ["罗马"], "Berlin": ["柏林"], "Vienna": ["维也纳"], "Budapest": ["布达佩斯"],
     "Prague": ["布拉格"], "London": ["伦敦"], "Cairo": ["开罗"], "Amsterdam": ["阿姆斯特丹"],
-    "Istanbul": ["伊斯坦布尔"],
+    "Istanbul": ["伊斯坦布尔"], "Bangkok": ["曼谷"], "Dublin": ["都柏林"], "Manila": ["马尼拉"],
     # food, sports, instruments
     "tomato": ["番茄", "西红柿"], "lemon": ["柠檬"], "lime": ["青柠", "酸橙"], "pumpkin": ["南瓜"],
     "carrot": ["胡萝卜"], "banana": ["香蕉"], "beet": ["甜菜", "甜菜根"], "milk": ["牛奶", "奶"],
     "spinach": ["菠菜"], "cucumber": ["黄瓜"], "basil": ["罗勒"],
     "football": ["足球"], "basketball": ["篮球"], "baseball": ["棒球"], "cricket": ["板球"],
     "guitar": ["吉他"], "violin": ["小提琴"], "piano": ["钢琴"], "trumpet": ["小号"],
-    # number-chain animals / elements not in BRIDGE_ZH, and the numbers
+    # number-chain animals / elements / planets not in BRIDGE_ZH, and the numbers
     "chicken": ["鸡"], "penguin": ["企鹅"], "helium": ["氦", "氦气"], "lithium": ["锂"], "nitrogen": ["氮", "氮气"],
-    "1": ["一"], "2": ["二", "两"], "3": ["三"], "4": ["四"], "6": ["六"], "7": ["七"], "8": ["八"],
+    "Mercury": ["水星"], "Neptune": ["海王星"],
+    "1": ["一"], "2": ["二", "两"], "3": ["三"], "4": ["四"], "5": ["五"], "6": ["六"], "7": ["七"], "8": ["八"],
+    "9": ["九"],
 }
 ZH = {**BRIDGE_ZH, **NEW_ZH}
 
@@ -320,31 +328,34 @@ class Middle:
     category: str
 
 
+def _middle(template: str, category: str) -> Middle:
+    """A Middle whose reference is the template's own noun phrase."""
+    return Middle(template, _noun_phrase(template), category)
+
+
+# planet position's template ends in "is number", so its reference is written out.
 MIDDLE = {
-    "birth_country": Middle(BORN, KINDS["person"][1].format(s="{b}", place=PLACE["country"]), "country"),
-    "legs": Middle(RELATIONS["animal"]["legs"], _noun_phrase(RELATIONS["animal"]["legs"]), "number"),
-    "atomic_number": Middle(RELATIONS["element"]["atomic_number"],
-                            _noun_phrase(RELATIONS["element"]["atomic_number"]), "number"),
+    "legs": _middle(RELATIONS["animal"]["legs"], "number"),
+    "atomic_number": _middle(RELATIONS["element"]["atomic_number"], "number"),
+    "position": Middle(RELATIONS["planet"]["position"], "the position of {b} in order from the sun", "number"),
+    "strings": _middle(OOD_RELATIONS["instrument"]["strings"], "number"),
+    "players": _middle(OOD_RELATIONS["sport"]["players"], "number"),
+    "capital": _middle(RELATIONS["country"]["capital"], "city"),
 }
 
-# Hop-3 templates ({b} = bridge2, or the bridge2 reference in the 3-hop prompt). The planet wording
-# reads awkwardly around a reference, but it is the one after which the base model names a planet
-# ("the planet whose position is 8 is" -> " the planet that is the").
-FINAL = {**{r: RELATIONS["country"][r] for r in ("capital", "language", "currency")},
-         "planet": "Fact: Counting outward from the sun, planet {b} is"}
+# Hop-3 templates ({b} = bridge2 in hop3_prompt, the bridge2 reference in the 3-hop prompt). The month
+# wording won a base-M pilot (clean, family A): composed prompt 0.14 and hop 3 1.00, against 0.05 and 0.05
+# for "Fact: The month of the year numbered {b} is" (" the month of August", or a number, follows it).
+MONTH = "Fact: The month whose number in the calendar is {b} is"
+FINAL = {"month": MONTH, "river": OOD_RELATIONS["city"]["river"]}
 
-# Correct hop-3 answers the base model gives that BRIDGES' country rows lack (those rows feed
-# jbypass_two_hop.json, so they stay unchanged); appended after the canonical answers.
-EXTRA_FINALS = {
-    ("Norway", "currency"): ["Norwegian krone"], ("Sweden", "currency"): ["Swedish krona"],
-    ("Switzerland", "currency"): ["Swiss franc"], ("India", "currency"): ["Indian rupee"],
-    ("China", "language"): ["Mandarin"],
-}
+# Category nouns for subject references ({place} in KINDS), over every chain category.
+CHAIN_PLACE = {**OOD_TABLES.places, **PLACE}
 
 
 @dataclass(frozen=True)
 class Chain:
-    """One 3-hop chain: bridge's first subject -> bridge -> (middle) bridge2 -> finals."""
+    """One 3-hop chain: each subject of bridge -> bridge -> (middle) bridge2 -> finals."""
 
     category: str
     bridge: Bridge
@@ -353,50 +364,59 @@ class Chain:
     finals: dict  # {final relation: answers, first = target}
 
 
-def person_chains(train_bridges: set) -> list[Chain]:
-    """Person -> birth country -> capital / language / currency, for birth countries that are train bridges."""
-    countries = {c.name: c for c in BRIDGES["country"]}
-    chains = []
-    for category, rows in PEOPLE.items():
-        for person in rows:
-            home = person.attrs.get("birth_country", [None])[0]
-            if home in countries and home in train_bridges:
-                chains.append(Chain(category, person, "birth_country", home, _country_finals(countries[home], person.name)))
-    return chains
-
-
-def _country_finals(country: Bridge, person: str) -> dict:
-    skip = {"capital"} if person in NO_CAPITAL else set()
-    return {r: country.attrs[r] + EXTRA_FINALS.get((country.name, r), [])
-            for r in ("capital", "language", "currency") if r in country.attrs and r not in skip}
-
-
 def number_chains() -> list[Chain]:
-    """Animal -> legs / element -> atomic number -> planet at that position."""
-    return [Chain(category, b, relation, answers[0], {"planet": PLANET_AT[answers[0]]})
+    """NUMBER_BRIDGES' bridge -> its number -> the month with that number."""
+    return [Chain(category, b, relation, answers[0], {"month": MONTH_AT[answers[0]]})
             for category, rows in NUMBER_BRIDGES.items() for b in rows for relation, answers in b.attrs.items()]
 
 
-def compose_chain(chain: Chain, relation: str) -> dict:
-    """One 3-hop item: each hop's prompt, and the full prompt naming bridge2 through the subject."""
+def _outside_capital(country: Bridge) -> Bridge:
+    """country without its IN_CAPITAL subjects."""
+    return replace(country, subjects=[(k, s) for k, s in country.subjects if s not in IN_CAPITAL])
+
+
+def capital_chains() -> list[Chain]:
+    """Country -> its capital -> the river through it, for every country whose capital is a RIVER_CITIES river city."""
+    rivers = {c.name: c.attrs["river"] for c in RIVER_CITIES if "river" in c.attrs}
+    capital = {c.name: c.attrs.get("capital", [""])[0] for c in BRIDGES["country"]}
+    return [Chain("country", _outside_capital(c), "capital", capital[c.name], {"river": rivers[capital[c.name]]})
+            for c in BRIDGES["country"] if capital[c.name] in rivers]
+
+
+def chain_hops(chain: Chain) -> list[tuple]:
+    """The chain's hop 2 (bridge -> bridge2) and each hop 3 (bridge2 -> answer), as check_unseen_bridges hops."""
+    name = f"{chain.category}-{chain.bridge.name}-{chain.bridge2}"
+    hop3 = [(name, MIDDLE[chain.middle].category, relation, chain.bridge2) for relation in chain.finals]
+    return [(name, chain.category, chain.middle, chain.bridge.name), *hop3]
+
+
+def three_hop_chains(trained: set, train_bridges: set) -> list[Chain]:
+    """Number and capital chains, without those a hop of which breaks the unseen-bridge rule."""
+    return [c for c in number_chains() + capital_chains()
+            if not any(_violates(hop, trained, train_bridges) for hop in chain_hops(c))]
+
+
+def compose_chain(chain: Chain, kind: str, subject: str, relation: str) -> dict:
+    """One 3-hop item for one subject: each hop's prompt, and the full prompt naming bridge2 through the subject."""
     b, middle, final = chain.bridge, MIDDLE[chain.middle], FINAL[relation]
-    subject = b.subjects[0][1]
+    hop1, reference = KINDS[kind]
+    slots = dict(s=subject, S=_cap(subject), place=CHAIN_PLACE[chain.category], lead=b.lead)
     return dict(
         name=f"{chain.category}-{b.name}-{chain.bridge2}-{relation}-{_slug(subject)}",
         category=chain.category, relation=relation, bridge=b.name, bridge_zh=ZH[b.name],
         bridge2=chain.bridge2, bridge2_zh=ZH[chain.bridge2], answers=chain.finals[relation],
-        subject=subject, subject_kind="description",
-        hop1_prompt=KINDS["description"][0].format(S=_cap(subject), lead=b.lead),
+        subject=subject, subject_kind=kind,
+        hop1_prompt=hop1.format(**slots),
         hop2_prompt=fill_relation(middle.template, b.phrase),
         hop3_prompt=fill_relation(final, chain.bridge2),
-        prompt=fill_relation(final, middle.reference.format(b=subject)))
+        prompt=fill_relation(final, middle.reference.format(b=reference.format(**slots))))
 
 
-def build_three_hop(train_bridges: set) -> list[dict]:
-    """Every chain x each of its final relations, with swap_to and swap_to2."""
-    pairs = [(c, r) for c in person_chains(train_bridges) + number_chains() for r in c.finals]
-    items = add_swaps([compose_chain(c, r) for c, r in pairs], SEED)
-    seconds = add_swaps([{"category": MIDDLE[c.middle].category, "bridge": c.bridge2} for c, _ in pairs], SEED)
+def build_three_hop(chains: list[Chain]) -> list[dict]:
+    """Every chain x each of its subjects x each of its final relations, with swap_to and swap_to2."""
+    rows = [(c, kind, s, r) for c in chains for kind, s in c.bridge.subjects for r in c.finals]
+    items = add_swaps([compose_chain(*row) for row in rows], SEED)
+    seconds = add_swaps([{"category": MIDDLE[c.middle].category, "bridge": c.bridge2} for c, *_ in rows], SEED)
     for item, second in zip(items, seconds):
         item["swap_to2"] = second["swap_to"]
     return items
@@ -413,8 +433,8 @@ def rephrase(item: dict, template: str) -> dict:
 
 
 def build_paraphrases(base_items: list[dict], splits: dict) -> list[dict]:
-    """A paraphrase of every test_seen / test_unseen item, in base_items order."""
-    names = set(splits["test_seen"]) | set(splits["test_unseen"])
+    """A paraphrase of every test_unseen item, in base_items order (test_seen bridges are train bridges)."""
+    names = set(splits["test_unseen"])
     return [rephrase(it, PARAPHRASES[it["category"], it["relation"]]) for it in base_items if it["name"] in names]
 
 
@@ -430,6 +450,28 @@ def validate_generalization(items: list[dict], train_prompts: set) -> None:
         raise ValueError(f"prompts that are in the train split: {leaked}")
 
 
+def trained_relations(train_items: list[dict]) -> set[tuple[str, str]]:
+    """The (category, relation) pairs the train split trains on."""
+    return {(it["category"], it["relation"]) for it in train_items}
+
+
+def _violates(hop: tuple, trained: set, train_bridges: set) -> bool:
+    _, category, relation, bridge = hop
+    return (category, relation) in trained and bridge in train_bridges
+
+
+def check_unseen_bridges(hops, trained: set, train_bridges: set) -> None:
+    """Raise if a hop (item name, category, relation, bridge) on a trained relation goes through a train bridge."""
+    bad = [hop for hop in hops if _violates(hop, trained, train_bridges)]
+    if bad:
+        raise ValueError(f"hops on a trained relation through a train bridge: {bad}")
+
+
+def item_hops(items: list[dict]) -> list[tuple]:
+    """One hop per two-hop item: its bridge -> answer."""
+    return [(it["name"], it["category"], it["relation"], it["bridge"]) for it in items]
+
+
 def jbypass_items() -> list[dict]:
     """jbypass_two_hop.json's items, built as build_jbypass_dataset.main builds them."""
     items = build_items()
@@ -438,11 +480,15 @@ def jbypass_items() -> list[dict]:
 
 
 def build_all(base_items: list[dict], splits: dict) -> dict[Path, list[dict]]:
-    """{output path: validated items} for the three sets."""
+    """{output path: validated items} for the three sets; every hop of each passes check_unseen_bridges."""
     train = [it for it in base_items if it["name"] in set(splits["train"])]
-    sets = {THREE_HOP_OUT: build_three_hop({it["bridge"] for it in train}),
+    trained, train_bridges = trained_relations(train), {it["bridge"] for it in train}
+    chains = three_hop_chains(trained, train_bridges)
+    sets = {THREE_HOP_OUT: build_three_hop(chains),
             OOD_OUT: build_out_of_domain(),
             PARAPHRASE_OUT: build_paraphrases(base_items, splits)}
+    hops = [hop for c in chains for hop in chain_hops(c)] + item_hops(sets[OOD_OUT] + sets[PARAPHRASE_OUT])
+    check_unseen_bridges(hops, trained, train_bridges)
     for items in sets.values():
         validate_generalization(items, {it["prompt"] for it in train})
     return sets

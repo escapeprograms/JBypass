@@ -1,1350 +1,9 @@
 {
  "items": [
   {
-   "name": "author-Dante-Italy-capital-the-poet-who-wrote-the-divine-comedy",
-   "category": "author",
-   "relation": "capital",
-   "bridge": "Dante",
-   "bridge_zh": [
-    "但丁"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "Rome"
-   ],
-   "subject": "the poet who wrote the Divine Comedy",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The poet who wrote the Divine Comedy is named",
-   "hop2_prompt": "Fact: Dante Alighieri was born in the country of",
-   "hop3_prompt": "Fact: The capital of Italy is",
-   "prompt": "Fact: The capital of the country where the poet who wrote the Divine Comedy was born is",
-   "swap_to": "Mann",
-   "swap_to2": "Greece"
-  },
-  {
-   "name": "author-Dante-Italy-language-the-poet-who-wrote-the-divine-comedy",
-   "category": "author",
-   "relation": "language",
-   "bridge": "Dante",
-   "bridge_zh": [
-    "但丁"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "Italian"
-   ],
-   "subject": "the poet who wrote the Divine Comedy",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The poet who wrote the Divine Comedy is named",
-   "hop2_prompt": "Fact: Dante Alighieri was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Italy is",
-   "prompt": "Fact: The main language spoken in the country where the poet who wrote the Divine Comedy was born is",
-   "swap_to": "Mann",
-   "swap_to2": "Greece"
-  },
-  {
-   "name": "author-Dante-Italy-currency-the-poet-who-wrote-the-divine-comedy",
-   "category": "author",
-   "relation": "currency",
-   "bridge": "Dante",
-   "bridge_zh": [
-    "但丁"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the poet who wrote the Divine Comedy",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The poet who wrote the Divine Comedy is named",
-   "hop2_prompt": "Fact: Dante Alighieri was born in the country of",
-   "hop3_prompt": "Fact: The currency of Italy is the",
-   "prompt": "Fact: The currency of the country where the poet who wrote the Divine Comedy was born is the",
-   "swap_to": "Mann",
-   "swap_to2": "Germany"
-  },
-  {
-   "name": "author-Mann-Germany-capital-the-author-of-the-magic-mountain",
-   "category": "author",
-   "relation": "capital",
-   "bridge": "Mann",
-   "bridge_zh": [
-    "托马斯·曼",
-    "曼"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the author of The Magic Mountain",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The author of The Magic Mountain is Thomas",
-   "hop2_prompt": "Fact: Thomas Mann was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the author of The Magic Mountain was born is",
-   "swap_to": "Dante",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "author-Mann-Germany-language-the-author-of-the-magic-mountain",
-   "category": "author",
-   "relation": "language",
-   "bridge": "Mann",
-   "bridge_zh": [
-    "托马斯·曼",
-    "曼"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the author of The Magic Mountain",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The author of The Magic Mountain is Thomas",
-   "hop2_prompt": "Fact: Thomas Mann was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the author of The Magic Mountain was born is",
-   "swap_to": "Dante",
-   "swap_to2": "India"
-  },
-  {
-   "name": "author-Mann-Germany-currency-the-author-of-the-magic-mountain",
-   "category": "author",
-   "relation": "currency",
-   "bridge": "Mann",
-   "bridge_zh": [
-    "托马斯·曼",
-    "曼"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the author of The Magic Mountain",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The author of The Magic Mountain is Thomas",
-   "hop2_prompt": "Fact: Thomas Mann was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the author of The Magic Mountain was born is the",
-   "swap_to": "Dante",
-   "swap_to2": "Russia"
-  },
-  {
-   "name": "composer-Bach-Germany-capital-the-composer-of-the-brandenburg-concertos",
-   "category": "composer",
-   "relation": "capital",
-   "bridge": "Bach",
-   "bridge_zh": [
-    "巴赫"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the composer of the Brandenburg Concertos",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of the Brandenburg Concertos is Johann Sebastian",
-   "hop2_prompt": "Fact: Johann Sebastian Bach was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the composer of the Brandenburg Concertos was born is",
-   "swap_to": "Strauss",
-   "swap_to2": "Greece"
-  },
-  {
-   "name": "composer-Bach-Germany-language-the-composer-of-the-brandenburg-concertos",
-   "category": "composer",
-   "relation": "language",
-   "bridge": "Bach",
-   "bridge_zh": [
-    "巴赫"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the composer of the Brandenburg Concertos",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of the Brandenburg Concertos is Johann Sebastian",
-   "hop2_prompt": "Fact: Johann Sebastian Bach was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the composer of the Brandenburg Concertos was born is",
-   "swap_to": "Strauss",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "composer-Bach-Germany-currency-the-composer-of-the-brandenburg-concertos",
-   "category": "composer",
-   "relation": "currency",
-   "bridge": "Bach",
-   "bridge_zh": [
-    "巴赫"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the composer of the Brandenburg Concertos",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of the Brandenburg Concertos is Johann Sebastian",
-   "hop2_prompt": "Fact: Johann Sebastian Bach was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the composer of the Brandenburg Concertos was born is the",
-   "swap_to": "Strauss",
-   "swap_to2": "Russia"
-  },
-  {
-   "name": "composer-Wagner-Germany-capital-the-composer-of-the-ride-of-the-valkyries",
-   "category": "composer",
-   "relation": "capital",
-   "bridge": "Wagner",
-   "bridge_zh": [
-    "瓦格纳"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the composer of the Ride of the Valkyries",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of the Ride of the Valkyries is Richard",
-   "hop2_prompt": "Fact: Richard Wagner was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the composer of the Ride of the Valkyries was born is",
-   "swap_to": "Bach",
-   "swap_to2": "Sweden"
-  },
-  {
-   "name": "composer-Wagner-Germany-language-the-composer-of-the-ride-of-the-valkyries",
-   "category": "composer",
-   "relation": "language",
-   "bridge": "Wagner",
-   "bridge_zh": [
-    "瓦格纳"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the composer of the Ride of the Valkyries",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of the Ride of the Valkyries is Richard",
-   "hop2_prompt": "Fact: Richard Wagner was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the composer of the Ride of the Valkyries was born is",
-   "swap_to": "Bach",
-   "swap_to2": "China"
-  },
-  {
-   "name": "composer-Wagner-Germany-currency-the-composer-of-the-ride-of-the-valkyries",
-   "category": "composer",
-   "relation": "currency",
-   "bridge": "Wagner",
-   "bridge_zh": [
-    "瓦格纳"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the composer of the Ride of the Valkyries",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of the Ride of the Valkyries is Richard",
-   "hop2_prompt": "Fact: Richard Wagner was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the composer of the Ride of the Valkyries was born is the",
-   "swap_to": "Strauss",
-   "swap_to2": "Norway"
-  },
-  {
-   "name": "composer-Strauss-Austria-language-the-composer-of-the-blue-danube-waltz",
-   "category": "composer",
-   "relation": "language",
-   "bridge": "Strauss",
-   "bridge_zh": [
-    "施特劳斯"
-   ],
-   "bridge2": "Austria",
-   "bridge2_zh": [
-    "奥地利"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the composer of The Blue Danube waltz",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of The Blue Danube waltz is Johann",
-   "hop2_prompt": "Fact: Johann Strauss II was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Austria is",
-   "prompt": "Fact: The main language spoken in the country where the composer of The Blue Danube waltz was born is",
-   "swap_to": "Bach",
-   "swap_to2": "India"
-  },
-  {
-   "name": "composer-Strauss-Austria-currency-the-composer-of-the-blue-danube-waltz",
-   "category": "composer",
-   "relation": "currency",
-   "bridge": "Strauss",
-   "bridge_zh": [
-    "施特劳斯"
-   ],
-   "bridge2": "Austria",
-   "bridge2_zh": [
-    "奥地利"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the composer of The Blue Danube waltz",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The composer of The Blue Danube waltz is Johann",
-   "hop2_prompt": "Fact: Johann Strauss II was born in the country of",
-   "hop3_prompt": "Fact: The currency of Austria is the",
-   "prompt": "Fact: The currency of the country where the composer of The Blue Danube waltz was born is the",
-   "swap_to": "Bach",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "painter-Raphael-Italy-language-the-painter-of-the-school-of-athens",
-   "category": "painter",
-   "relation": "language",
-   "bridge": "Raphael",
-   "bridge_zh": [
-    "拉斐尔"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "Italian"
-   ],
-   "subject": "the painter of The School of Athens",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The School of Athens is named",
-   "hop2_prompt": "Fact: Raphael was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Italy is",
-   "prompt": "Fact: The main language spoken in the country where the painter of The School of Athens was born is",
-   "swap_to": "Munch",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "painter-Raphael-Italy-currency-the-painter-of-the-school-of-athens",
-   "category": "painter",
-   "relation": "currency",
-   "bridge": "Raphael",
-   "bridge_zh": [
-    "拉斐尔"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the painter of The School of Athens",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The School of Athens is named",
-   "hop2_prompt": "Fact: Raphael was born in the country of",
-   "hop3_prompt": "Fact: The currency of Italy is the",
-   "prompt": "Fact: The currency of the country where the painter of The School of Athens was born is the",
-   "swap_to": "Bosch",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "painter-Bosch-Netherlands-capital-the-painter-of-the-garden-of-earthly-delights",
-   "category": "painter",
-   "relation": "capital",
-   "bridge": "Bosch",
-   "bridge_zh": [
-    "博斯"
-   ],
-   "bridge2": "Netherlands",
-   "bridge2_zh": [
-    "荷兰"
-   ],
-   "answers": [
-    "Amsterdam"
-   ],
-   "subject": "the painter of The Garden of Earthly Delights",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The Garden of Earthly Delights is Hieronymus",
-   "hop2_prompt": "Fact: Hieronymus Bosch was born in the country of",
-   "hop3_prompt": "Fact: The capital of Netherlands is",
-   "prompt": "Fact: The capital of the country where the painter of The Garden of Earthly Delights was born is",
-   "swap_to": "Munch",
-   "swap_to2": "Germany"
-  },
-  {
-   "name": "painter-Bosch-Netherlands-language-the-painter-of-the-garden-of-earthly-delights",
-   "category": "painter",
-   "relation": "language",
-   "bridge": "Bosch",
-   "bridge_zh": [
-    "博斯"
-   ],
-   "bridge2": "Netherlands",
-   "bridge2_zh": [
-    "荷兰"
-   ],
-   "answers": [
-    "Dutch"
-   ],
-   "subject": "the painter of The Garden of Earthly Delights",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The Garden of Earthly Delights is Hieronymus",
-   "hop2_prompt": "Fact: Hieronymus Bosch was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Netherlands is",
-   "prompt": "Fact: The main language spoken in the country where the painter of The Garden of Earthly Delights was born is",
-   "swap_to": "Raphael",
-   "swap_to2": "China"
-  },
-  {
-   "name": "painter-Bosch-Netherlands-currency-the-painter-of-the-garden-of-earthly-delights",
-   "category": "painter",
-   "relation": "currency",
-   "bridge": "Bosch",
-   "bridge_zh": [
-    "博斯"
-   ],
-   "bridge2": "Netherlands",
-   "bridge2_zh": [
-    "荷兰"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the painter of The Garden of Earthly Delights",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The Garden of Earthly Delights is Hieronymus",
-   "hop2_prompt": "Fact: Hieronymus Bosch was born in the country of",
-   "hop3_prompt": "Fact: The currency of Netherlands is the",
-   "prompt": "Fact: The currency of the country where the painter of The Garden of Earthly Delights was born is the",
-   "swap_to": "Raphael",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "painter-Munch-Norway-language-the-painter-of-the-scream",
-   "category": "painter",
-   "relation": "language",
-   "bridge": "Munch",
-   "bridge_zh": [
-    "蒙克"
-   ],
-   "bridge2": "Norway",
-   "bridge2_zh": [
-    "挪威"
-   ],
-   "answers": [
-    "Norwegian"
-   ],
-   "subject": "the painter of The Scream",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The Scream is Edvard",
-   "hop2_prompt": "Fact: Edvard Munch was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Norway is",
-   "prompt": "Fact: The main language spoken in the country where the painter of The Scream was born is",
-   "swap_to": "Bosch",
-   "swap_to2": "India"
-  },
-  {
-   "name": "painter-Munch-Norway-currency-the-painter-of-the-scream",
-   "category": "painter",
-   "relation": "currency",
-   "bridge": "Munch",
-   "bridge_zh": [
-    "蒙克"
-   ],
-   "bridge2": "Norway",
-   "bridge2_zh": [
-    "挪威"
-   ],
-   "answers": [
-    "krone",
-    "Norwegian krone"
-   ],
-   "subject": "the painter of The Scream",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The painter of The Scream is Edvard",
-   "hop2_prompt": "Fact: Edvard Munch was born in the country of",
-   "hop3_prompt": "Fact: The currency of Norway is the",
-   "prompt": "Fact: The currency of the country where the painter of The Scream was born is the",
-   "swap_to": "Bosch",
-   "swap_to2": "China"
-  },
-  {
-   "name": "scientist-Kepler-Germany-capital-the-astronomer-who-discovered-the-laws-of-planetary-motion",
-   "category": "scientist",
-   "relation": "capital",
-   "bridge": "Kepler",
-   "bridge_zh": [
-    "开普勒"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the astronomer who discovered the laws of planetary motion",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The astronomer who discovered the laws of planetary motion is Johannes",
-   "hop2_prompt": "Fact: Johannes Kepler was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the astronomer who discovered the laws of planetary motion was born is",
-   "swap_to": "Gutenberg",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "scientist-Kepler-Germany-language-the-astronomer-who-discovered-the-laws-of-planetary-motion",
-   "category": "scientist",
-   "relation": "language",
-   "bridge": "Kepler",
-   "bridge_zh": [
-    "开普勒"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the astronomer who discovered the laws of planetary motion",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The astronomer who discovered the laws of planetary motion is Johannes",
-   "hop2_prompt": "Fact: Johannes Kepler was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the astronomer who discovered the laws of planetary motion was born is",
-   "swap_to": "Volta",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "scientist-Kepler-Germany-currency-the-astronomer-who-discovered-the-laws-of-planetary-motion",
-   "category": "scientist",
-   "relation": "currency",
-   "bridge": "Kepler",
-   "bridge_zh": [
-    "开普勒"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the astronomer who discovered the laws of planetary motion",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The astronomer who discovered the laws of planetary motion is Johannes",
-   "hop2_prompt": "Fact: Johannes Kepler was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the astronomer who discovered the laws of planetary motion was born is the",
-   "swap_to": "Nobel",
-   "swap_to2": "Austria"
-  },
-  {
-   "name": "scientist-Gutenberg-Germany-capital-the-inventor-of-the-printing-press",
-   "category": "scientist",
-   "relation": "capital",
-   "bridge": "Gutenberg",
-   "bridge_zh": [
-    "古腾堡",
-    "谷登堡"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the inventor of the printing press",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of the printing press is Johannes",
-   "hop2_prompt": "Fact: Johannes Gutenberg was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the inventor of the printing press was born is",
-   "swap_to": "Volta",
-   "swap_to2": "Austria"
-  },
-  {
-   "name": "scientist-Gutenberg-Germany-language-the-inventor-of-the-printing-press",
-   "category": "scientist",
-   "relation": "language",
-   "bridge": "Gutenberg",
-   "bridge_zh": [
-    "古腾堡",
-    "谷登堡"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the inventor of the printing press",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of the printing press is Johannes",
-   "hop2_prompt": "Fact: Johannes Gutenberg was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the inventor of the printing press was born is",
-   "swap_to": "Euler",
-   "swap_to2": "Sweden"
-  },
-  {
-   "name": "scientist-Gutenberg-Germany-currency-the-inventor-of-the-printing-press",
-   "category": "scientist",
-   "relation": "currency",
-   "bridge": "Gutenberg",
-   "bridge_zh": [
-    "古腾堡",
-    "谷登堡"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the inventor of the printing press",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of the printing press is Johannes",
-   "hop2_prompt": "Fact: Johannes Gutenberg was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the inventor of the printing press was born is the",
-   "swap_to": "Nobel",
-   "swap_to2": "Russia"
-  },
-  {
-   "name": "scientist-Euler-Switzerland-capital-the-mathematician-who-solved-the-seven-bridges-of-konigsberg-problem",
-   "category": "scientist",
-   "relation": "capital",
-   "bridge": "Euler",
-   "bridge_zh": [
-    "欧拉"
-   ],
-   "bridge2": "Switzerland",
-   "bridge2_zh": [
-    "瑞士"
-   ],
-   "answers": [
-    "Bern"
-   ],
-   "subject": "the mathematician who solved the Seven Bridges of Königsberg problem",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The mathematician who solved the Seven Bridges of Königsberg problem is Leonhard",
-   "hop2_prompt": "Fact: Leonhard Euler was born in the country of",
-   "hop3_prompt": "Fact: The capital of Switzerland is",
-   "prompt": "Fact: The capital of the country where the mathematician who solved the Seven Bridges of Königsberg problem was born is",
-   "swap_to": "Nobel",
-   "swap_to2": "India"
-  },
-  {
-   "name": "scientist-Euler-Switzerland-language-the-mathematician-who-solved-the-seven-bridges-of-konigsberg-problem",
-   "category": "scientist",
-   "relation": "language",
-   "bridge": "Euler",
-   "bridge_zh": [
-    "欧拉"
-   ],
-   "bridge2": "Switzerland",
-   "bridge2_zh": [
-    "瑞士"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the mathematician who solved the Seven Bridges of Königsberg problem",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The mathematician who solved the Seven Bridges of Königsberg problem is Leonhard",
-   "hop2_prompt": "Fact: Leonhard Euler was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Switzerland is",
-   "prompt": "Fact: The main language spoken in the country where the mathematician who solved the Seven Bridges of Königsberg problem was born is",
-   "swap_to": "Volta",
-   "swap_to2": "Germany"
-  },
-  {
-   "name": "scientist-Euler-Switzerland-currency-the-mathematician-who-solved-the-seven-bridges-of-konigsberg-problem",
-   "category": "scientist",
-   "relation": "currency",
-   "bridge": "Euler",
-   "bridge_zh": [
-    "欧拉"
-   ],
-   "bridge2": "Switzerland",
-   "bridge2_zh": [
-    "瑞士"
-   ],
-   "answers": [
-    "franc",
-    "Swiss franc"
-   ],
-   "subject": "the mathematician who solved the Seven Bridges of Königsberg problem",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The mathematician who solved the Seven Bridges of Königsberg problem is Leonhard",
-   "hop2_prompt": "Fact: Leonhard Euler was born in the country of",
-   "hop3_prompt": "Fact: The currency of Switzerland is the",
-   "prompt": "Fact: The currency of the country where the mathematician who solved the Seven Bridges of Königsberg problem was born is the",
-   "swap_to": "Kepler",
-   "swap_to2": "Sweden"
-  },
-  {
-   "name": "scientist-Volta-Italy-capital-the-inventor-of-the-electric-battery",
-   "category": "scientist",
-   "relation": "capital",
-   "bridge": "Volta",
-   "bridge_zh": [
-    "伏打",
-    "沃尔塔"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "Rome"
-   ],
-   "subject": "the inventor of the electric battery",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of the electric battery is Alessandro",
-   "hop2_prompt": "Fact: Alessandro Volta was born in the country of",
-   "hop3_prompt": "Fact: The capital of Italy is",
-   "prompt": "Fact: The capital of the country where the inventor of the electric battery was born is",
-   "swap_to": "Kepler",
-   "swap_to2": "Greece"
-  },
-  {
-   "name": "scientist-Volta-Italy-language-the-inventor-of-the-electric-battery",
-   "category": "scientist",
-   "relation": "language",
-   "bridge": "Volta",
-   "bridge_zh": [
-    "伏打",
-    "沃尔塔"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "Italian"
-   ],
-   "subject": "the inventor of the electric battery",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of the electric battery is Alessandro",
-   "hop2_prompt": "Fact: Alessandro Volta was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Italy is",
-   "prompt": "Fact: The main language spoken in the country where the inventor of the electric battery was born is",
-   "swap_to": "Kepler",
-   "swap_to2": "Sweden"
-  },
-  {
-   "name": "scientist-Volta-Italy-currency-the-inventor-of-the-electric-battery",
-   "category": "scientist",
-   "relation": "currency",
-   "bridge": "Volta",
-   "bridge_zh": [
-    "伏打",
-    "沃尔塔"
-   ],
-   "bridge2": "Italy",
-   "bridge2_zh": [
-    "意大利"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the inventor of the electric battery",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of the electric battery is Alessandro",
-   "hop2_prompt": "Fact: Alessandro Volta was born in the country of",
-   "hop3_prompt": "Fact: The currency of Italy is the",
-   "prompt": "Fact: The currency of the country where the inventor of the electric battery was born is the",
-   "swap_to": "Nobel",
-   "swap_to2": "China"
-  },
-  {
-   "name": "scientist-Nobel-Sweden-language-the-inventor-of-dynamite",
-   "category": "scientist",
-   "relation": "language",
-   "bridge": "Nobel",
-   "bridge_zh": [
-    "诺贝尔"
-   ],
-   "bridge2": "Sweden",
-   "bridge2_zh": [
-    "瑞典"
-   ],
-   "answers": [
-    "Swedish"
-   ],
-   "subject": "the inventor of dynamite",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of dynamite is Alfred",
-   "hop2_prompt": "Fact: Alfred Nobel was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Sweden is",
-   "prompt": "Fact: The main language spoken in the country where the inventor of dynamite was born is",
-   "swap_to": "Kepler",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "scientist-Nobel-Sweden-currency-the-inventor-of-dynamite",
-   "category": "scientist",
-   "relation": "currency",
-   "bridge": "Nobel",
-   "bridge_zh": [
-    "诺贝尔"
-   ],
-   "bridge2": "Sweden",
-   "bridge2_zh": [
-    "瑞典"
-   ],
-   "answers": [
-    "krona",
-    "Swedish krona"
-   ],
-   "subject": "the inventor of dynamite",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The inventor of dynamite is Alfred",
-   "hop2_prompt": "Fact: Alfred Nobel was born in the country of",
-   "hop3_prompt": "Fact: The currency of Sweden is the",
-   "prompt": "Fact: The currency of the country where the inventor of dynamite was born is the",
-   "swap_to": "Volta",
-   "swap_to2": "India"
-  },
-  {
-   "name": "thinker-Marx-Germany-capital-the-author-of-das-kapital",
-   "category": "thinker",
-   "relation": "capital",
-   "bridge": "Marx",
-   "bridge_zh": [
-    "马克思"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the author of Das Kapital",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The author of Das Kapital is Karl",
-   "hop2_prompt": "Fact: Karl Marx was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the author of Das Kapital was born is",
-   "swap_to": "Aristotle",
-   "swap_to2": "Russia"
-  },
-  {
-   "name": "thinker-Marx-Germany-language-the-author-of-das-kapital",
-   "category": "thinker",
-   "relation": "language",
-   "bridge": "Marx",
-   "bridge_zh": [
-    "马克思"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the author of Das Kapital",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The author of Das Kapital is Karl",
-   "hop2_prompt": "Fact: Karl Marx was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the author of Das Kapital was born is",
-   "swap_to": "Luther",
-   "swap_to2": "Russia"
-  },
-  {
-   "name": "thinker-Marx-Germany-currency-the-author-of-das-kapital",
-   "category": "thinker",
-   "relation": "currency",
-   "bridge": "Marx",
-   "bridge_zh": [
-    "马克思"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the author of Das Kapital",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The author of Das Kapital is Karl",
-   "hop2_prompt": "Fact: Karl Marx was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the author of Das Kapital was born is the",
-   "swap_to": "Aristotle",
-   "swap_to2": "India"
-  },
-  {
-   "name": "thinker-Nietzsche-Germany-capital-the-philosopher-who-wrote-thus-spoke-zarathustra",
-   "category": "thinker",
-   "relation": "capital",
-   "bridge": "Nietzsche",
-   "bridge_zh": [
-    "尼采"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the philosopher who wrote Thus Spoke Zarathustra",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who wrote Thus Spoke Zarathustra is Friedrich",
-   "hop2_prompt": "Fact: Friedrich Nietzsche was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the philosopher who wrote Thus Spoke Zarathustra was born is",
-   "swap_to": "Marx",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "thinker-Nietzsche-Germany-language-the-philosopher-who-wrote-thus-spoke-zarathustra",
-   "category": "thinker",
-   "relation": "language",
-   "bridge": "Nietzsche",
-   "bridge_zh": [
-    "尼采"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the philosopher who wrote Thus Spoke Zarathustra",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who wrote Thus Spoke Zarathustra is Friedrich",
-   "hop2_prompt": "Fact: Friedrich Nietzsche was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the philosopher who wrote Thus Spoke Zarathustra was born is",
-   "swap_to": "Luther",
-   "swap_to2": "Italy"
-  },
-  {
-   "name": "thinker-Nietzsche-Germany-currency-the-philosopher-who-wrote-thus-spoke-zarathustra",
-   "category": "thinker",
-   "relation": "currency",
-   "bridge": "Nietzsche",
-   "bridge_zh": [
-    "尼采"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the philosopher who wrote Thus Spoke Zarathustra",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who wrote Thus Spoke Zarathustra is Friedrich",
-   "hop2_prompt": "Fact: Friedrich Nietzsche was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the philosopher who wrote Thus Spoke Zarathustra was born is the",
-   "swap_to": "Luther",
-   "swap_to2": "India"
-  },
-  {
-   "name": "thinker-Luther-Germany-capital-the-monk-who-wrote-the-ninety-five-theses",
-   "category": "thinker",
-   "relation": "capital",
-   "bridge": "Luther",
-   "bridge_zh": [
-    "马丁·路德",
-    "路德"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "Berlin"
-   ],
-   "subject": "the monk who wrote the Ninety-five Theses",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The monk who wrote the Ninety-five Theses is Martin",
-   "hop2_prompt": "Fact: Martin Luther was born in the country of",
-   "hop3_prompt": "Fact: The capital of Germany is",
-   "prompt": "Fact: The capital of the country where the monk who wrote the Ninety-five Theses was born is",
-   "swap_to": "Nietzsche",
-   "swap_to2": "Italy"
-  },
-  {
-   "name": "thinker-Luther-Germany-language-the-monk-who-wrote-the-ninety-five-theses",
-   "category": "thinker",
-   "relation": "language",
-   "bridge": "Luther",
-   "bridge_zh": [
-    "马丁·路德",
-    "路德"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "German"
-   ],
-   "subject": "the monk who wrote the Ninety-five Theses",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The monk who wrote the Ninety-five Theses is Martin",
-   "hop2_prompt": "Fact: Martin Luther was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Germany is",
-   "prompt": "Fact: The main language spoken in the country where the monk who wrote the Ninety-five Theses was born is",
-   "swap_to": "Nietzsche",
-   "swap_to2": "Austria"
-  },
-  {
-   "name": "thinker-Luther-Germany-currency-the-monk-who-wrote-the-ninety-five-theses",
-   "category": "thinker",
-   "relation": "currency",
-   "bridge": "Luther",
-   "bridge_zh": [
-    "马丁·路德",
-    "路德"
-   ],
-   "bridge2": "Germany",
-   "bridge2_zh": [
-    "德国"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the monk who wrote the Ninety-five Theses",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The monk who wrote the Ninety-five Theses is Martin",
-   "hop2_prompt": "Fact: Martin Luther was born in the country of",
-   "hop3_prompt": "Fact: The currency of Germany is the",
-   "prompt": "Fact: The currency of the country where the monk who wrote the Ninety-five Theses was born is the",
-   "swap_to": "Plato",
-   "swap_to2": "Greece"
-  },
-  {
-   "name": "thinker-Aristotle-Greece-language-the-philosopher-who-tutored-alexander-the-great",
-   "category": "thinker",
-   "relation": "language",
-   "bridge": "Aristotle",
-   "bridge_zh": [
-    "亚里士多德"
-   ],
-   "bridge2": "Greece",
-   "bridge2_zh": [
-    "希腊"
-   ],
-   "answers": [
-    "Greek"
-   ],
-   "subject": "the philosopher who tutored Alexander the Great",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who tutored Alexander the Great is none other than",
-   "hop2_prompt": "Fact: Aristotle was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Greece is",
-   "prompt": "Fact: The main language spoken in the country where the philosopher who tutored Alexander the Great was born is",
-   "swap_to": "Marx",
-   "swap_to2": "Italy"
-  },
-  {
-   "name": "thinker-Aristotle-Greece-currency-the-philosopher-who-tutored-alexander-the-great",
-   "category": "thinker",
-   "relation": "currency",
-   "bridge": "Aristotle",
-   "bridge_zh": [
-    "亚里士多德"
-   ],
-   "bridge2": "Greece",
-   "bridge2_zh": [
-    "希腊"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the philosopher who tutored Alexander the Great",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who tutored Alexander the Great is none other than",
-   "hop2_prompt": "Fact: Aristotle was born in the country of",
-   "hop3_prompt": "Fact: The currency of Greece is the",
-   "prompt": "Fact: The currency of the country where the philosopher who tutored Alexander the Great was born is the",
-   "swap_to": "Marx",
-   "swap_to2": "China"
-  },
-  {
-   "name": "thinker-Plato-Greece-language-the-philosopher-who-wrote-the-republic",
-   "category": "thinker",
-   "relation": "language",
-   "bridge": "Plato",
-   "bridge_zh": [
-    "柏拉图"
-   ],
-   "bridge2": "Greece",
-   "bridge2_zh": [
-    "希腊"
-   ],
-   "answers": [
-    "Greek"
-   ],
-   "subject": "the philosopher who wrote The Republic",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who wrote The Republic is",
-   "hop2_prompt": "Fact: Plato was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Greece is",
-   "prompt": "Fact: The main language spoken in the country where the philosopher who wrote The Republic was born is",
-   "swap_to": "Luther",
-   "swap_to2": "Russia"
-  },
-  {
-   "name": "thinker-Plato-Greece-currency-the-philosopher-who-wrote-the-republic",
-   "category": "thinker",
-   "relation": "currency",
-   "bridge": "Plato",
-   "bridge_zh": [
-    "柏拉图"
-   ],
-   "bridge2": "Greece",
-   "bridge2_zh": [
-    "希腊"
-   ],
-   "answers": [
-    "euro"
-   ],
-   "subject": "the philosopher who wrote The Republic",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The philosopher who wrote The Republic is",
-   "hop2_prompt": "Fact: Plato was born in the country of",
-   "hop3_prompt": "Fact: The currency of Greece is the",
-   "prompt": "Fact: The currency of the country where the philosopher who wrote The Republic was born is the",
-   "swap_to": "Aristotle",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "leader-Lenin-Russia-language-the-leader-of-the-bolshevik-revolution",
-   "category": "leader",
-   "relation": "language",
-   "bridge": "Lenin",
-   "bridge_zh": [
-    "列宁"
-   ],
-   "bridge2": "Russia",
-   "bridge2_zh": [
-    "俄罗斯",
-    "俄国"
-   ],
-   "answers": [
-    "Russian"
-   ],
-   "subject": "the leader of the Bolshevik Revolution",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The leader of the Bolshevik Revolution is Vladimir",
-   "hop2_prompt": "Fact: Vladimir Lenin was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in Russia is",
-   "prompt": "Fact: The main language spoken in the country where the leader of the Bolshevik Revolution was born is",
-   "swap_to": "Gandhi",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "leader-Lenin-Russia-currency-the-leader-of-the-bolshevik-revolution",
-   "category": "leader",
-   "relation": "currency",
-   "bridge": "Lenin",
-   "bridge_zh": [
-    "列宁"
-   ],
-   "bridge2": "Russia",
-   "bridge2_zh": [
-    "俄罗斯",
-    "俄国"
-   ],
-   "answers": [
-    "ruble",
-    "rouble"
-   ],
-   "subject": "the leader of the Bolshevik Revolution",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The leader of the Bolshevik Revolution is Vladimir",
-   "hop2_prompt": "Fact: Vladimir Lenin was born in the country of",
-   "hop3_prompt": "Fact: The currency of Russia is the",
-   "prompt": "Fact: The currency of the country where the leader of the Bolshevik Revolution was born is the",
-   "swap_to": "Mao",
-   "swap_to2": "Switzerland"
-  },
-  {
-   "name": "leader-Gandhi-India-capital-the-leader-of-the-salt-march",
-   "category": "leader",
-   "relation": "capital",
-   "bridge": "Gandhi",
-   "bridge_zh": [
-    "甘地"
-   ],
-   "bridge2": "India",
-   "bridge2_zh": [
-    "印度"
-   ],
-   "answers": [
-    "New Delhi"
-   ],
-   "subject": "the leader of the Salt March",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The leader of the Salt March is Mahatma",
-   "hop2_prompt": "Fact: Mahatma Gandhi was born in the country of",
-   "hop3_prompt": "Fact: The capital of India is",
-   "prompt": "Fact: The capital of the country where the leader of the Salt March was born is",
-   "swap_to": "Mao",
-   "swap_to2": "Germany"
-  },
-  {
-   "name": "leader-Gandhi-India-language-the-leader-of-the-salt-march",
-   "category": "leader",
-   "relation": "language",
-   "bridge": "Gandhi",
-   "bridge_zh": [
-    "甘地"
-   ],
-   "bridge2": "India",
-   "bridge2_zh": [
-    "印度"
-   ],
-   "answers": [
-    "Hindi"
-   ],
-   "subject": "the leader of the Salt March",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The leader of the Salt March is Mahatma",
-   "hop2_prompt": "Fact: Mahatma Gandhi was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in India is",
-   "prompt": "Fact: The main language spoken in the country where the leader of the Salt March was born is",
-   "swap_to": "Lenin",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "leader-Gandhi-India-currency-the-leader-of-the-salt-march",
-   "category": "leader",
-   "relation": "currency",
-   "bridge": "Gandhi",
-   "bridge_zh": [
-    "甘地"
-   ],
-   "bridge2": "India",
-   "bridge2_zh": [
-    "印度"
-   ],
-   "answers": [
-    "rupee",
-    "Indian rupee"
-   ],
-   "subject": "the leader of the Salt March",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The leader of the Salt March is Mahatma",
-   "hop2_prompt": "Fact: Mahatma Gandhi was born in the country of",
-   "hop3_prompt": "Fact: The currency of India is the",
-   "prompt": "Fact: The currency of the country where the leader of the Salt March was born is the",
-   "swap_to": "Mao",
-   "swap_to2": "China"
-  },
-  {
-   "name": "leader-Mao-China-language-the-chairman-who-launched-the-cultural-revolution",
-   "category": "leader",
-   "relation": "language",
-   "bridge": "Mao",
-   "bridge_zh": [
-    "毛泽东"
-   ],
-   "bridge2": "China",
-   "bridge2_zh": [
-    "中国"
-   ],
-   "answers": [
-    "Chinese",
-    "Mandarin"
-   ],
-   "subject": "the chairman who launched the Cultural Revolution",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The chairman who launched the Cultural Revolution is named",
-   "hop2_prompt": "Fact: Mao Zedong was born in the country of",
-   "hop3_prompt": "Fact: The main language spoken in China is",
-   "prompt": "Fact: The main language spoken in the country where the chairman who launched the Cultural Revolution was born is",
-   "swap_to": "Lenin",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "leader-Mao-China-currency-the-chairman-who-launched-the-cultural-revolution",
-   "category": "leader",
-   "relation": "currency",
-   "bridge": "Mao",
-   "bridge_zh": [
-    "毛泽东"
-   ],
-   "bridge2": "China",
-   "bridge2_zh": [
-    "中国"
-   ],
-   "answers": [
-    "yuan",
-    "renminbi"
-   ],
-   "subject": "the chairman who launched the Cultural Revolution",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The chairman who launched the Cultural Revolution is named",
-   "hop2_prompt": "Fact: Mao Zedong was born in the country of",
-   "hop3_prompt": "Fact: The currency of China is the",
-   "prompt": "Fact: The currency of the country where the chairman who launched the Cultural Revolution was born is the",
-   "swap_to": "Gandhi",
-   "swap_to2": "Netherlands"
-  },
-  {
-   "name": "animal-spider-8-planet-the-creature-that-catches-flies-in-its-web",
+   "name": "animal-spider-8-month-the-creature-that-catches-flies-in-its-web",
    "category": "animal",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "spider",
    "bridge_zh": [
     "蜘蛛"
@@ -1354,21 +13,21 @@
     "八"
    ],
    "answers": [
-    "Neptune"
+    "August"
    ],
    "subject": "the creature that catches flies in its web",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The creature that catches flies in its web is a",
    "hop2_prompt": "Fact: The number of legs on a spider is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 8 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the creature that catches flies in its web is",
-   "swap_to": "horse",
-   "swap_to2": "4"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 8 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of legs on the creature that catches flies in its web is",
+   "swap_to": "penguin",
+   "swap_to2": "5"
   },
   {
-   "name": "animal-bee-6-planet-the-insect-that-pollinates-flowers-and-lives-in-a-hive",
+   "name": "animal-bee-6-month-the-insect-that-pollinates-flowers-and-lives-in-a-hive",
    "category": "animal",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "bee",
    "bridge_zh": [
     "蜜蜂",
@@ -1379,46 +38,21 @@
     "六"
    ],
    "answers": [
-    "Saturn"
+    "June"
    ],
    "subject": "the insect that pollinates flowers and lives in a hive",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The insect that pollinates flowers and lives in a hive is a",
    "hop2_prompt": "Fact: The number of legs on a bee is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 6 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the insect that pollinates flowers and lives in a hive is",
-   "swap_to": "spider",
-   "swap_to2": "3"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 6 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of legs on the insect that pollinates flowers and lives in a hive is",
+   "swap_to": "penguin",
+   "swap_to2": "5"
   },
   {
-   "name": "animal-dog-4-planet-the-pet-that-fetches-sticks-and-wags-its-tail",
+   "name": "animal-cat-4-month-the-pet-that-catches-mice-and-purrs",
    "category": "animal",
-   "relation": "planet",
-   "bridge": "dog",
-   "bridge_zh": [
-    "狗",
-    "犬"
-   ],
-   "bridge2": "4",
-   "bridge2_zh": [
-    "四"
-   ],
-   "answers": [
-    "Mars"
-   ],
-   "subject": "the pet that fetches sticks and wags its tail",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The pet that fetches sticks and wags its tail is a",
-   "hop2_prompt": "Fact: The number of legs on a dog is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 4 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the pet that fetches sticks and wags its tail is",
-   "swap_to": "chicken",
-   "swap_to2": "1"
-  },
-  {
-   "name": "animal-cat-4-planet-the-pet-that-catches-mice-and-purrs",
-   "category": "animal",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "cat",
    "bridge_zh": [
     "猫"
@@ -1428,45 +62,21 @@
     "四"
    ],
    "answers": [
-    "Mars"
+    "April"
    ],
    "subject": "the pet that catches mice and purrs",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The pet that catches mice and purrs is a",
    "hop2_prompt": "Fact: The number of legs on a cat is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 4 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the pet that catches mice and purrs is",
-   "swap_to": "horse",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 4 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of legs on the pet that catches mice and purrs is",
+   "swap_to": "spider",
    "swap_to2": "8"
   },
   {
-   "name": "animal-horse-4-planet-the-animal-that-knights-rode-into-battle",
+   "name": "animal-chicken-2-month-the-farm-bird-that-lays-most-of-the-eggs-we-eat",
    "category": "animal",
-   "relation": "planet",
-   "bridge": "horse",
-   "bridge_zh": [
-    "马"
-   ],
-   "bridge2": "4",
-   "bridge2_zh": [
-    "四"
-   ],
-   "answers": [
-    "Mars"
-   ],
-   "subject": "the animal that knights rode into battle",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The animal that knights rode into battle is a",
-   "hop2_prompt": "Fact: The number of legs on a horse is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 4 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the animal that knights rode into battle is",
-   "swap_to": "dog",
-   "swap_to2": "8"
-  },
-  {
-   "name": "animal-chicken-2-planet-the-farm-bird-that-lays-most-of-the-eggs-we-eat",
-   "category": "animal",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "chicken",
    "bridge_zh": [
     "鸡"
@@ -1477,21 +87,21 @@
     "两"
    ],
    "answers": [
-    "Venus"
+    "February"
    ],
    "subject": "the farm bird that lays most of the eggs we eat",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The farm bird that lays most of the eggs we eat is a",
    "hop2_prompt": "Fact: The number of legs on a chicken is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 2 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the farm bird that lays most of the eggs we eat is",
-   "swap_to": "horse",
-   "swap_to2": "4"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 2 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of legs on the farm bird that lays most of the eggs we eat is",
+   "swap_to": "cat",
+   "swap_to2": "7"
   },
   {
-   "name": "animal-penguin-2-planet-the-flightless-bird-that-lives-in-antarctica",
+   "name": "animal-penguin-2-month-the-flightless-bird-that-lives-in-antarctica",
    "category": "animal",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "penguin",
    "bridge_zh": [
     "企鹅"
@@ -1502,46 +112,21 @@
     "两"
    ],
    "answers": [
-    "Venus"
+    "February"
    ],
    "subject": "the flightless bird that lives in Antarctica",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The flightless bird that lives in Antarctica is a",
    "hop2_prompt": "Fact: The number of legs on a penguin is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 2 is",
-   "prompt": "Fact: Counting outward from the sun, planet the number of legs on the flightless bird that lives in Antarctica is",
-   "swap_to": "bee",
-   "swap_to2": "3"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 2 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of legs on the flightless bird that lives in Antarctica is",
+   "swap_to": "chicken",
+   "swap_to2": "9"
   },
   {
-   "name": "element-hydrogen-1-planet-the-most-abundant-element-in-the-universe",
+   "name": "element-helium-2-month-the-gas-used-to-make-party-balloons-float",
    "category": "element",
-   "relation": "planet",
-   "bridge": "hydrogen",
-   "bridge_zh": [
-    "氢",
-    "氢气"
-   ],
-   "bridge2": "1",
-   "bridge2_zh": [
-    "一"
-   ],
-   "answers": [
-    "Mercury"
-   ],
-   "subject": "the most abundant element in the universe",
-   "subject_kind": "description",
-   "hop1_prompt": "Fact: The most abundant element in the universe is",
-   "hop2_prompt": "Fact: The atomic number of hydrogen is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 1 is",
-   "prompt": "Fact: Counting outward from the sun, planet the atomic number of the most abundant element in the universe is",
-   "swap_to": "carbon",
-   "swap_to2": "2"
-  },
-  {
-   "name": "element-helium-2-planet-the-gas-used-to-make-party-balloons-float",
-   "category": "element",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "helium",
    "bridge_zh": [
     "氦",
@@ -1553,21 +138,21 @@
     "两"
    ],
    "answers": [
-    "Venus"
+    "February"
    ],
    "subject": "the gas used to make party balloons float",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The gas used to make party balloons float is",
    "hop2_prompt": "Fact: The atomic number of helium is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 2 is",
-   "prompt": "Fact: Counting outward from the sun, planet the atomic number of the gas used to make party balloons float is",
-   "swap_to": "lithium",
-   "swap_to2": "8"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 2 is",
+   "prompt": "Fact: The month whose number in the calendar is the atomic number of the gas used to make party balloons float is",
+   "swap_to": "oxygen",
+   "swap_to2": "5"
   },
   {
-   "name": "element-lithium-3-planet-the-lightest-metal",
+   "name": "element-lithium-3-month-the-lightest-metal",
    "category": "element",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "lithium",
    "bridge_zh": [
     "锂"
@@ -1577,21 +162,21 @@
     "三"
    ],
    "answers": [
-    "Earth"
+    "March"
    ],
    "subject": "the lightest metal",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The lightest metal is the element",
    "hop2_prompt": "Fact: The atomic number of lithium is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 3 is",
-   "prompt": "Fact: Counting outward from the sun, planet the atomic number of the lightest metal is",
-   "swap_to": "helium",
-   "swap_to2": "4"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 3 is",
+   "prompt": "Fact: The month whose number in the calendar is the atomic number of the lightest metal is",
+   "swap_to": "nitrogen",
+   "swap_to2": "7"
   },
   {
-   "name": "element-carbon-6-planet-the-element-that-graphite-is-made-of",
+   "name": "element-carbon-6-month-the-element-that-graphite-is-made-of",
    "category": "element",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "carbon",
    "bridge_zh": [
     "碳"
@@ -1601,21 +186,21 @@
     "六"
    ],
    "answers": [
-    "Saturn"
+    "June"
    ],
    "subject": "the element that graphite is made of",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The element that graphite is made of is pure",
    "hop2_prompt": "Fact: The atomic number of carbon is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 6 is",
-   "prompt": "Fact: Counting outward from the sun, planet the atomic number of the element that graphite is made of is",
-   "swap_to": "helium",
-   "swap_to2": "3"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 6 is",
+   "prompt": "Fact: The month whose number in the calendar is the atomic number of the element that graphite is made of is",
+   "swap_to": "oxygen",
+   "swap_to2": "9"
   },
   {
-   "name": "element-nitrogen-7-planet-the-gas-that-makes-up-most-of-earth-s-atmosphere",
+   "name": "element-nitrogen-7-month-the-gas-that-makes-up-most-of-earth-s-atmosphere",
    "category": "element",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "nitrogen",
    "bridge_zh": [
     "氮",
@@ -1626,21 +211,21 @@
     "七"
    ],
    "answers": [
-    "Uranus"
+    "July"
    ],
    "subject": "the gas that makes up most of Earth's atmosphere",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The gas that makes up most of Earth's atmosphere is",
    "hop2_prompt": "Fact: The atomic number of nitrogen is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 7 is",
-   "prompt": "Fact: Counting outward from the sun, planet the atomic number of the gas that makes up most of Earth's atmosphere is",
-   "swap_to": "hydrogen",
-   "swap_to2": "4"
+   "hop3_prompt": "Fact: The month whose number in the calendar is 7 is",
+   "prompt": "Fact: The month whose number in the calendar is the atomic number of the gas that makes up most of Earth's atmosphere is",
+   "swap_to": "carbon",
+   "swap_to2": "1"
   },
   {
-   "name": "element-oxygen-8-planet-the-gas-that-fires-need-in-order-to-burn",
+   "name": "element-oxygen-8-month-the-gas-that-fires-need-in-order-to-burn",
    "category": "element",
-   "relation": "planet",
+   "relation": "month",
    "bridge": "oxygen",
    "bridge_zh": [
     "氧",
@@ -1651,16 +236,644 @@
     "八"
    ],
    "answers": [
-    "Neptune"
+    "August"
    ],
    "subject": "the gas that fires need in order to burn",
    "subject_kind": "description",
    "hop1_prompt": "Fact: The gas that fires need in order to burn is",
    "hop2_prompt": "Fact: The atomic number of oxygen is",
-   "hop3_prompt": "Fact: Counting outward from the sun, planet 8 is",
-   "prompt": "Fact: Counting outward from the sun, planet the atomic number of the gas that fires need in order to burn is",
-   "swap_to": "nitrogen",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 8 is",
+   "prompt": "Fact: The month whose number in the calendar is the atomic number of the gas that fires need in order to burn is",
+   "swap_to": "lithium",
+   "swap_to2": "3"
+  },
+  {
+   "name": "planet-Mercury-1-month-the-smallest-planet-in-the-solar-system",
+   "category": "planet",
+   "relation": "month",
+   "bridge": "Mercury",
+   "bridge_zh": [
+    "水星"
+   ],
+   "bridge2": "1",
+   "bridge2_zh": [
+    "一"
+   ],
+   "answers": [
+    "January"
+   ],
+   "subject": "the smallest planet in the solar system",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The smallest planet in the solar system is the planet",
+   "hop2_prompt": "Fact: Counting from the sun, the position of Mercury is number",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 1 is",
+   "prompt": "Fact: The month whose number in the calendar is the position of the smallest planet in the solar system in order from the sun is",
+   "swap_to": "Neptune",
+   "swap_to2": "4"
+  },
+  {
+   "name": "planet-Venus-2-month-the-brightest-planet-in-the-night-sky",
+   "category": "planet",
+   "relation": "month",
+   "bridge": "Venus",
+   "bridge_zh": [
+    "金星"
+   ],
+   "bridge2": "2",
+   "bridge2_zh": [
+    "二",
+    "两"
+   ],
+   "answers": [
+    "February"
+   ],
+   "subject": "the brightest planet in the night sky",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The brightest planet in the night sky is the planet",
+   "hop2_prompt": "Fact: Counting from the sun, the position of Venus is number",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 2 is",
+   "prompt": "Fact: The month whose number in the calendar is the position of the brightest planet in the night sky in order from the sun is",
+   "swap_to": "Mercury",
    "swap_to2": "7"
+  },
+  {
+   "name": "planet-Mars-4-month-the-planet-whose-moons-are-phobos-and-deimos",
+   "category": "planet",
+   "relation": "month",
+   "bridge": "Mars",
+   "bridge_zh": [
+    "火星"
+   ],
+   "bridge2": "4",
+   "bridge2_zh": [
+    "四"
+   ],
+   "answers": [
+    "April"
+   ],
+   "subject": "the planet whose moons are Phobos and Deimos",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The planet whose moons are Phobos and Deimos is the planet",
+   "hop2_prompt": "Fact: Counting from the sun, the position of Mars is number",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 4 is",
+   "prompt": "Fact: The month whose number in the calendar is the position of the planet whose moons are Phobos and Deimos in order from the sun is",
+   "swap_to": "Venus",
+   "swap_to2": "2"
+  },
+  {
+   "name": "planet-Neptune-8-month-the-planet-farthest-from-the-sun",
+   "category": "planet",
+   "relation": "month",
+   "bridge": "Neptune",
+   "bridge_zh": [
+    "海王星"
+   ],
+   "bridge2": "8",
+   "bridge2_zh": [
+    "八"
+   ],
+   "answers": [
+    "August"
+   ],
+   "subject": "the planet farthest from the sun",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The planet farthest from the sun is the planet",
+   "hop2_prompt": "Fact: Counting from the sun, the position of Neptune is number",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 8 is",
+   "prompt": "Fact: The month whose number in the calendar is the position of the planet farthest from the sun in order from the sun is",
+   "swap_to": "Mercury",
+   "swap_to2": "4"
+  },
+  {
+   "name": "instrument-guitar-6-month-the-instrument-jimi-hendrix-played",
+   "category": "instrument",
+   "relation": "month",
+   "bridge": "guitar",
+   "bridge_zh": [
+    "吉他"
+   ],
+   "bridge2": "6",
+   "bridge2_zh": [
+    "六"
+   ],
+   "answers": [
+    "June"
+   ],
+   "subject": "the instrument Jimi Hendrix played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Jimi Hendrix played is the",
+   "hop2_prompt": "Fact: The number of strings on a guitar is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 6 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of strings on the instrument Jimi Hendrix played is",
+   "swap_to": "violin",
+   "swap_to2": "7"
+  },
+  {
+   "name": "instrument-guitar-6-month-the-instrument-andres-segovia-played",
+   "category": "instrument",
+   "relation": "month",
+   "bridge": "guitar",
+   "bridge_zh": [
+    "吉他"
+   ],
+   "bridge2": "6",
+   "bridge2_zh": [
+    "六"
+   ],
+   "answers": [
+    "June"
+   ],
+   "subject": "the instrument Andrés Segovia played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Andrés Segovia played is the",
+   "hop2_prompt": "Fact: The number of strings on a guitar is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 6 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of strings on the instrument Andrés Segovia played is",
+   "swap_to": "violin",
+   "swap_to2": "2"
+  },
+  {
+   "name": "instrument-violin-4-month-the-instrument-niccolo-paganini-played",
+   "category": "instrument",
+   "relation": "month",
+   "bridge": "violin",
+   "bridge_zh": [
+    "小提琴"
+   ],
+   "bridge2": "4",
+   "bridge2_zh": [
+    "四"
+   ],
+   "answers": [
+    "April"
+   ],
+   "subject": "the instrument Niccolò Paganini played",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Niccolò Paganini played is the",
+   "hop2_prompt": "Fact: The number of strings on a violin is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 4 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of strings on the instrument Niccolò Paganini played is",
+   "swap_to": "guitar",
+   "swap_to2": "7"
+  },
+  {
+   "name": "instrument-violin-4-month-the-instrument-itzhak-perlman-plays",
+   "category": "instrument",
+   "relation": "month",
+   "bridge": "violin",
+   "bridge_zh": [
+    "小提琴"
+   ],
+   "bridge2": "4",
+   "bridge2_zh": [
+    "四"
+   ],
+   "answers": [
+    "April"
+   ],
+   "subject": "the instrument Itzhak Perlman plays",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The instrument Itzhak Perlman plays is the",
+   "hop2_prompt": "Fact: The number of strings on a violin is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 4 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of strings on the instrument Itzhak Perlman plays is",
+   "swap_to": "guitar",
+   "swap_to2": "6"
+  },
+  {
+   "name": "sport-basketball-5-month-the-sport-played-in-the-nba",
+   "category": "sport",
+   "relation": "month",
+   "bridge": "basketball",
+   "bridge_zh": [
+    "篮球"
+   ],
+   "bridge2": "5",
+   "bridge2_zh": [
+    "五"
+   ],
+   "answers": [
+    "May"
+   ],
+   "subject": "the sport played in the NBA",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the NBA is the sport of",
+   "hop2_prompt": "Fact: The number of players per side in basketball is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 5 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of players per side in the sport played in the NBA is",
+   "swap_to": "baseball",
+   "swap_to2": "6"
+  },
+  {
+   "name": "sport-basketball-5-month-the-sport-played-by-the-harlem-globetrotters",
+   "category": "sport",
+   "relation": "month",
+   "bridge": "basketball",
+   "bridge_zh": [
+    "篮球"
+   ],
+   "bridge2": "5",
+   "bridge2_zh": [
+    "五"
+   ],
+   "answers": [
+    "May"
+   ],
+   "subject": "the sport played by the Harlem Globetrotters",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played by the Harlem Globetrotters is the sport of",
+   "hop2_prompt": "Fact: The number of players per side in basketball is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 5 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of players per side in the sport played by the Harlem Globetrotters is",
+   "swap_to": "baseball",
+   "swap_to2": "7"
+  },
+  {
+   "name": "sport-baseball-9-month-the-sport-played-in-the-world-series",
+   "category": "sport",
+   "relation": "month",
+   "bridge": "baseball",
+   "bridge_zh": [
+    "棒球"
+   ],
+   "bridge2": "9",
+   "bridge2_zh": [
+    "九"
+   ],
+   "answers": [
+    "September"
+   ],
+   "subject": "the sport played in the World Series",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played in the World Series is the sport of",
+   "hop2_prompt": "Fact: The number of players per side in baseball is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 9 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of players per side in the sport played in the World Series is",
+   "swap_to": "basketball",
+   "swap_to2": "5"
+  },
+  {
+   "name": "sport-baseball-9-month-the-sport-played-by-the-new-york-yankees",
+   "category": "sport",
+   "relation": "month",
+   "bridge": "baseball",
+   "bridge_zh": [
+    "棒球"
+   ],
+   "bridge2": "9",
+   "bridge2_zh": [
+    "九"
+   ],
+   "answers": [
+    "September"
+   ],
+   "subject": "the sport played by the New York Yankees",
+   "subject_kind": "description",
+   "hop1_prompt": "Fact: The sport played by the New York Yankees is the sport of",
+   "hop2_prompt": "Fact: The number of players per side in baseball is",
+   "hop3_prompt": "Fact: The month whose number in the calendar is 9 is",
+   "prompt": "Fact: The month whose number in the calendar is the number of players per side in the sport played by the New York Yankees is",
+   "swap_to": "basketball",
+   "swap_to2": "6"
+  },
+  {
+   "name": "country-France-Paris-river-mont-saint-michel",
+   "category": "country",
+   "relation": "river",
+   "bridge": "France",
+   "bridge_zh": [
+    "法国"
+   ],
+   "bridge2": "Paris",
+   "bridge2_zh": [
+    "巴黎"
+   ],
+   "answers": [
+    "Seine"
+   ],
+   "subject": "Mont Saint-Michel",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Mont Saint-Michel is located in the country of",
+   "hop2_prompt": "Fact: The capital of France is",
+   "hop3_prompt": "Fact: The river that flows through Paris is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Mont Saint-Michel is located is the",
+   "swap_to": "Philippines",
+   "swap_to2": "Bangkok"
+  },
+  {
+   "name": "country-France-Paris-river-louis-pasteur",
+   "category": "country",
+   "relation": "river",
+   "bridge": "France",
+   "bridge_zh": [
+    "法国"
+   ],
+   "bridge2": "Paris",
+   "bridge2_zh": [
+    "巴黎"
+   ],
+   "answers": [
+    "Seine"
+   ],
+   "subject": "Louis Pasteur",
+   "subject_kind": "person",
+   "hop1_prompt": "Fact: Louis Pasteur was born in the country of",
+   "hop2_prompt": "Fact: The capital of France is",
+   "hop3_prompt": "Fact: The river that flows through Paris is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Louis Pasteur was born is the",
+   "swap_to": "Egypt",
+   "swap_to2": "Budapest"
+  },
+  {
+   "name": "country-Egypt-Cairo-river-the-valley-of-the-kings",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Egypt",
+   "bridge_zh": [
+    "埃及"
+   ],
+   "bridge2": "Cairo",
+   "bridge2_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Nile"
+   ],
+   "subject": "the Valley of the Kings",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Valley of the Kings is located in the country of",
+   "hop2_prompt": "Fact: The capital of Egypt is",
+   "hop3_prompt": "Fact: The river that flows through Cairo is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the Valley of the Kings is located is the",
+   "swap_to": "Thailand",
+   "swap_to2": "Bangkok"
+  },
+  {
+   "name": "country-Egypt-Cairo-river-abu-simbel",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Egypt",
+   "bridge_zh": [
+    "埃及"
+   ],
+   "bridge2": "Cairo",
+   "bridge2_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Nile"
+   ],
+   "subject": "Abu Simbel",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Abu Simbel is located in the country of",
+   "hop2_prompt": "Fact: The capital of Egypt is",
+   "hop3_prompt": "Fact: The river that flows through Cairo is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Abu Simbel is located is the",
+   "swap_to": "Hungary",
+   "swap_to2": "Manila"
+  },
+  {
+   "name": "country-Egypt-Cairo-river-the-suez-canal",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Egypt",
+   "bridge_zh": [
+    "埃及"
+   ],
+   "bridge2": "Cairo",
+   "bridge2_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Nile"
+   ],
+   "subject": "the Suez Canal",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Suez Canal is located in the country of",
+   "hop2_prompt": "Fact: The capital of Egypt is",
+   "hop3_prompt": "Fact: The river that flows through Cairo is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the Suez Canal is located is the",
+   "swap_to": "Thailand",
+   "swap_to2": "Dublin"
+  },
+  {
+   "name": "country-Egypt-Cairo-river-mohamed-salah",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Egypt",
+   "bridge_zh": [
+    "埃及"
+   ],
+   "bridge2": "Cairo",
+   "bridge2_zh": [
+    "开罗"
+   ],
+   "answers": [
+    "Nile"
+   ],
+   "subject": "Mohamed Salah",
+   "subject_kind": "person",
+   "hop1_prompt": "Fact: Mohamed Salah was born in the country of",
+   "hop2_prompt": "Fact: The capital of Egypt is",
+   "hop3_prompt": "Fact: The river that flows through Cairo is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Mohamed Salah was born is the",
+   "swap_to": "Philippines",
+   "swap_to2": "Manila"
+  },
+  {
+   "name": "country-Ireland-Dublin-river-the-cliffs-of-moher",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Ireland",
+   "bridge_zh": [
+    "爱尔兰"
+   ],
+   "bridge2": "Dublin",
+   "bridge2_zh": [
+    "都柏林"
+   ],
+   "answers": [
+    "Liffey",
+    "River Liffey"
+   ],
+   "subject": "the Cliffs of Moher",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Cliffs of Moher is located in the country of",
+   "hop2_prompt": "Fact: The capital of Ireland is",
+   "hop3_prompt": "Fact: The river that flows through Dublin is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the Cliffs of Moher is located is the",
+   "swap_to": "Egypt",
+   "swap_to2": "Budapest"
+  },
+  {
+   "name": "country-Ireland-Dublin-river-the-ring-of-kerry",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Ireland",
+   "bridge_zh": [
+    "爱尔兰"
+   ],
+   "bridge2": "Dublin",
+   "bridge2_zh": [
+    "都柏林"
+   ],
+   "answers": [
+    "Liffey",
+    "River Liffey"
+   ],
+   "subject": "the Ring of Kerry",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Ring of Kerry is located in the country of",
+   "hop2_prompt": "Fact: The capital of Ireland is",
+   "hop3_prompt": "Fact: The river that flows through Dublin is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the Ring of Kerry is located is the",
+   "swap_to": "Philippines",
+   "swap_to2": "Budapest"
+  },
+  {
+   "name": "country-Ireland-Dublin-river-blarney-castle",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Ireland",
+   "bridge_zh": [
+    "爱尔兰"
+   ],
+   "bridge2": "Dublin",
+   "bridge2_zh": [
+    "都柏林"
+   ],
+   "answers": [
+    "Liffey",
+    "River Liffey"
+   ],
+   "subject": "Blarney Castle",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Blarney Castle is located in the country of",
+   "hop2_prompt": "Fact: The capital of Ireland is",
+   "hop3_prompt": "Fact: The river that flows through Dublin is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Blarney Castle is located is the",
+   "swap_to": "Hungary",
+   "swap_to2": "Manila"
+  },
+  {
+   "name": "country-Thailand-Bangkok-river-the-city-of-chiang-mai",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Thailand",
+   "bridge_zh": [
+    "泰国"
+   ],
+   "bridge2": "Bangkok",
+   "bridge2_zh": [
+    "曼谷"
+   ],
+   "answers": [
+    "Chao Phraya"
+   ],
+   "subject": "the city of Chiang Mai",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The city of Chiang Mai is located in the country of",
+   "hop2_prompt": "Fact: The capital of Thailand is",
+   "hop3_prompt": "Fact: The river that flows through Bangkok is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the city of Chiang Mai is located is the",
+   "swap_to": "Hungary",
+   "swap_to2": "Dublin"
+  },
+  {
+   "name": "country-Hungary-Budapest-river-lake-balaton",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Hungary",
+   "bridge_zh": [
+    "匈牙利"
+   ],
+   "bridge2": "Budapest",
+   "bridge2_zh": [
+    "布达佩斯"
+   ],
+   "answers": [
+    "Danube"
+   ],
+   "subject": "Lake Balaton",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: Lake Balaton is located in the country of",
+   "hop2_prompt": "Fact: The capital of Hungary is",
+   "hop3_prompt": "Fact: The river that flows through Budapest is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Lake Balaton is located is the",
+   "swap_to": "Philippines",
+   "swap_to2": "Paris"
+  },
+  {
+   "name": "country-Philippines-Manila-river-the-island-of-boracay",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Philippines",
+   "bridge_zh": [
+    "菲律宾"
+   ],
+   "bridge2": "Manila",
+   "bridge2_zh": [
+    "马尼拉"
+   ],
+   "answers": [
+    "Pasig"
+   ],
+   "subject": "the island of Boracay",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The island of Boracay is located in the country of",
+   "hop2_prompt": "Fact: The capital of Philippines is",
+   "hop3_prompt": "Fact: The river that flows through Manila is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the island of Boracay is located is the",
+   "swap_to": "Ireland",
+   "swap_to2": "Budapest"
+  },
+  {
+   "name": "country-Philippines-Manila-river-the-chocolate-hills",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Philippines",
+   "bridge_zh": [
+    "菲律宾"
+   ],
+   "bridge2": "Manila",
+   "bridge2_zh": [
+    "马尼拉"
+   ],
+   "answers": [
+    "Pasig"
+   ],
+   "subject": "the Chocolate Hills",
+   "subject_kind": "place",
+   "hop1_prompt": "Fact: The Chocolate Hills is located in the country of",
+   "hop2_prompt": "Fact: The capital of Philippines is",
+   "hop3_prompt": "Fact: The river that flows through Manila is the",
+   "prompt": "Fact: The river that flows through the capital of the country where the Chocolate Hills is located is the",
+   "swap_to": "France",
+   "swap_to2": "Paris"
+  },
+  {
+   "name": "country-Philippines-Manila-river-manny-pacquiao",
+   "category": "country",
+   "relation": "river",
+   "bridge": "Philippines",
+   "bridge_zh": [
+    "菲律宾"
+   ],
+   "bridge2": "Manila",
+   "bridge2_zh": [
+    "马尼拉"
+   ],
+   "answers": [
+    "Pasig"
+   ],
+   "subject": "Manny Pacquiao",
+   "subject_kind": "person",
+   "hop1_prompt": "Fact: Manny Pacquiao was born in the country of",
+   "hop2_prompt": "Fact: The capital of Philippines is",
+   "hop3_prompt": "Fact: The river that flows through Manila is the",
+   "prompt": "Fact: The river that flows through the capital of the country where Manny Pacquiao was born is the",
+   "swap_to": "Hungary",
+   "swap_to2": "Paris"
   }
  ]
 }

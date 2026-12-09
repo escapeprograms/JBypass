@@ -16,8 +16,8 @@ from evaluation.data.build_jbypass_dataset import (
     BRIDGE_ZH, BRIDGES, OUT, RELATIONS, add_swaps, build_items, check_bridge_zh, fill_relation, validate,
 )
 from evaluation.data.build_generalization_dataset import (
-    OOD_OUT, PARAPHRASE_OUT, PARAPHRASES, SPLITS, THREE_HOP_OUT, build_all, jbypass_items, rephrase,
-    validate_generalization,
+    OOD_OUT, PARAPHRASE_OUT, PARAPHRASES, SPLITS, THREE_HOP_OUT, build_all, chain_hops, check_unseen_bridges,
+    jbypass_items, rephrase, three_hop_chains, trained_relations, validate_generalization,
 )
 from evaluation.data_loading import TwoHopItem, load_dataset
 from evaluation.probes import chance_level, probe_accuracy_by_layer
@@ -120,6 +120,12 @@ def _train_prompts():
     return {it["prompt"] for it in _built_items() if it["name"] in train}
 
 
+def _train_rule():
+    """(trained (category, relation) pairs, train bridges) of the split file."""
+    train = [it for it in _built_items() if it["name"] in set(_splits()["train"])]
+    return trained_relations(train), {it["bridge"] for it in train}
+
+
 def test_committed_generalization_sets_match_the_builder():
     built = build_all(jbypass_items(), _splits())
     for path in GENERALIZATION_FILES:
@@ -160,21 +166,31 @@ def test_generalization_bridges_and_swaps_are_single_tokens(tokenizer):
             assert all(token_variants(tokenizer, w) for w in words), it["name"]
 
 
-def test_three_hop_country_bridges_are_trained_and_swaps_stay_in_kind():
-    train = set(_splits()["train"])
-    trained = {it["bridge"] for it in _built_items() if it["name"] in train}
-    for it in _committed(THREE_HOP_OUT):
+def test_three_hop_hops_skip_train_bridges_and_swaps_stay_in_kind():
+    trained, train_bridges = _train_rule()
+    chains = three_hop_chains(trained, train_bridges)
+    check_unseen_bridges([hop for c in chains for hop in chain_hops(c)], trained, train_bridges)
+    committed = _committed(THREE_HOP_OUT)
+    assert {(it["bridge"], it["bridge2"]) for it in committed} == {(c.bridge.name, c.bridge2) for c in chains}
+    for it in committed:
+        assert it["bridge"] not in train_bridges, it["name"]
         assert it["swap_to"] != it["bridge"] and it["swap_to2"] != it["bridge2"], it["name"]
         assert it["bridge2"].isdigit() == it["swap_to2"].isdigit(), it["name"]
-        assert it["bridge2"].isdigit() or it["bridge2"] in trained, it["name"]
+
+
+def test_check_unseen_bridges_rejects_train_bridge_on_trained_relation():
+    trained, train_bridges = _train_rule()
+    assert ("country", "capital") in trained and "Germany" in train_bridges and "France" not in train_bridges
+    with pytest.raises(ValueError, match="Germany"):
+        check_unseen_bridges([("x", "country", "capital", "Germany")], trained, train_bridges)
+    check_unseen_bridges([("x", "country", "capital", "France")], trained, train_bridges)
 
 
 def test_paraphrase_covers_relations_and_rebuilds_original_with_old_template():
     assert set(PARAPHRASES) == {(c, r) for c, rels in RELATIONS.items() for r in rels}
     for it in _built_items():
         assert rephrase(it, RELATIONS[it["category"]][it["relation"]])["prompt"] == it["prompt"], it["name"]
-    held_out = set(_splits()["test_seen"]) | set(_splits()["test_unseen"])
-    assert {it["name"] for it in _committed(PARAPHRASE_OUT)} == {f"{n}-para" for n in held_out}
+    assert {it["name"] for it in _committed(PARAPHRASE_OUT)} == {f"{n}-para" for n in _splits()["test_unseen"]}
 
 
 def test_load_jbypass_reads_bridge_zh():
