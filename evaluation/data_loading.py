@@ -16,6 +16,7 @@ class TwoHopItem:
     swap_answers: answer if the bridge were swap_to (paper swap check), if known.
     hop1_prompt / hop2_prompt: one-hop components, if the dataset has them.
     bridge_zh: simplified Chinese spellings of the bridge, full name first; () for datasets without them.
+    bridge_aliases: other accepted hop-1 answers ("Chicago Bulls" for bridge "Bulls"); () if none.
 
     Three-hop items (subject -> bridge -> bridge2 -> answer) also set:
     bridge2 / swap_to2 / bridge2_zh: the second bridge, its same-kind swap, its Chinese spellings.
@@ -37,6 +38,7 @@ class TwoHopItem:
     swap_to2: str | None = None
     bridge2_zh: tuple[str, ...] = ()
     hop3_prompt: str | None = None
+    bridge_aliases: tuple[str, ...] = ()
 
     def __post_init__(self):
         # A trailing space becomes a lone space token in Qwen and derails the
@@ -48,10 +50,12 @@ class TwoHopItem:
 
 
 def _jbypass_fields(r: dict) -> dict:
-    """TwoHopItem keyword arguments shared by our dataset files (two- and three-hop)."""
+    """TwoHopItem keyword arguments shared by our dataset files (two- and three-hop).
+    `bridge_aliases` is optional: only the out-of-domain set writes it."""
     return dict(name=r["name"], category=r["category"], prompt=r["prompt"], bridge=r["bridge"],
                 answers=tuple(r["answers"]), swap_to=r["swap_to"], hop1_prompt=r["hop1_prompt"],
-                hop2_prompt=r["hop2_prompt"], bridge_zh=tuple(r["bridge_zh"]))
+                hop2_prompt=r["hop2_prompt"], bridge_zh=tuple(r["bridge_zh"]),
+                bridge_aliases=tuple(r.get("bridge_aliases", ())))
 
 
 def load_jbypass(path: Path) -> list[TwoHopItem]:

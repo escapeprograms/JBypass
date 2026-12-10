@@ -108,6 +108,17 @@ def test_field_answers_follow_the_chain():
     assert field_answers(TWO_HOP, "hop2_prompt") == field_answers(TWO_HOP, "prompt") == ("Paris",)
 
 
+def test_hop1_accepts_bridge_aliases_and_the_loader_reads_them(tmp_path):
+    item = TwoHopItem(name="x", category="team", prompt="p", bridge="Bulls", answers=("Chicago",),
+                      bridge_aliases=("Chicago Bulls",))
+    assert field_answers(item, "hop1_prompt") == ("Bulls", "Chicago Bulls")
+    assert field_answers(item, "prompt") == ("Chicago",)
+    row = {"name": "x", "category": "team", "prompt": "p", "bridge": "Bulls", "answers": ["Chicago"],
+           "swap_to": "Lakers", "hop1_prompt": "h1", "hop2_prompt": "h2", "bridge_zh": ["公牛"]}
+    path = _write_rows(tmp_path / "d.json", [row, {**row, "name": "y", "bridge_aliases": ["Chicago Bulls"]}])
+    assert [it.bridge_aliases for it in load_jbypass(path)] == [(), ("Chicago Bulls",)]
+
+
 def test_eval_config_runs_hop3_and_lists_bridge2_conditions_separately():
     cfg = EvalConfig()
     assert "hop3_prompt" in cfg.prompt_fields

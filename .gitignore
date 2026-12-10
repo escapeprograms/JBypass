@@ -10,6 +10,7 @@ results/*
 !results/README.md
 !results/unseen_bridges.md
 !results/generalization.md
+!results/ood_set_rebuild.md
 !results/refit_lens.md
 !results/splits_expanded.json
 runs/

@@ -298,12 +298,12 @@ python -m viz.run_app --config configs/exp3.yaml
 All evals use all three prompt types (the default `--fields`) on the 154 `test_unseen` items, as in exp 2. `--all_items` keeps items the adapter gets wrong clean (exp 2's adapter runs used it; for base M it changes nothing, since the splits hold only items M answers). The diag run's four conditions are a subset of the all run, kept to mirror exp 2. `train_info.json` and every eval JSON record the band (`"band": [8, ..., 26]`); check it before comparing with `results/exp 2/` (`[11, ..., 26]`). To repeat exp 2's clamp_z sweep on this band, copy `configs/exp3.yaml` and add `clamp_z: 2.0` under `jspace:` (statistics do not depend on `clamp_z`, so the same `readout_stats_dir` works).
 
 ## 9b. Test-only generalization sets (3-hop, out-of-domain, paraphrase)
-Three sets no adapter is trained on, each differing from the `train` split along one axis (details: `evaluation/README.md`, `data/`):
+Three sets no adapter is trained on, each differing from the `train` split along one axis (details: `evaluation/README.md`, `data/`). The builder refuses any hop whose relation is trained on in the `train` split but whose bridge is a train bridge (`check_unseen_bridges`).
 | dataset | items | what is new |
 |---|---|---|
-| `jbypass_three_hop` | 68 | depth: subject -> bridge -> bridge2 -> answer (bridge2 is a trained country, or a number for the animal / element -> planet chains) |
-| `jbypass_ood_two_hop` | 117 | domain: bridges outside the training categories (authors, composers, painters, cities, food, sports, instruments) |
-| `jbypass_paraphrase` | 213 | wording: every `test_seen` + `test_unseen` item of `results/splits_expanded.json`, two-hop prompt reworded |
+| `jbypass_three_hop` | 36 | depth: count -> month (element / planet / animal / instrument / sport -> number -> month) and unseen country -> capital -> river. Not evaluated on qwen3-1.7b: base M cannot compose it (`results/generalization.md`); kept for a larger model |
+| `jbypass_ood_two_hop` | 99 | domain: bridges outside the training categories: landmark -> city -> river, product -> company -> HQ city, star player -> team -> home city, league -> sport -> players. v2 (2026-12-10); how it was built and the retired v1 (117 items, results in `results/generalization/old_ood_v1/`): `results/ood_set_rebuild.md` |
+| `jbypass_paraphrase` | 154 | wording: every `test_unseen` item of `results/splits_expanded.json`, two-hop prompt reworded |
 ```powershell
 # rebuild the three JSON files (already in the repo; reads results/splits_expanded.json for the train prompts / bridges)
 python -m evaluation.data.build_generalization_dataset
@@ -320,10 +320,25 @@ python -m evaluation.run_eval --dataset jbypass_three_hop --adapter runs/mctrl -
 python -m evaluation.run_eval --dataset jbypass_ood_two_hop --adapter runs/mctrl --all_items --tag mctrl --out_dir results/generalization
 python -m evaluation.run_eval --dataset jbypass_paraphrase --adapter runs/mctrl --all_items --tag mctrl --out_dir results/generalization
 # tables on the items base M answers clean on every prompt type (the item set of results/generalization.md)
-python -m evaluation.show_solved_table results/generalization/eval_M_jbypass_three_hop_all.json "results/generalization/eval_*_jbypass_three_hop_all.json"
+python -m evaluation.show_solved_table results/generalization/eval_M_jbypass_paraphrase_all.json "results/generalization/eval_*_jbypass_paraphrase_all.json"
+# the out-of-domain set, also split by relation (one table per item category: city, company, sport, team)
+python -m evaluation.show_solved_table results/generalization/eval_M_jbypass_ood_two_hop_all.json "results/generalization/eval_*_jbypass_ood_two_hop_all.json" --by_category
 ```
 Both models run with `--all_items` and are compared afterwards on one item set, the items base M solves, with `evaluation.show_solved_table`. Without `--all_items`, `run_eval` filters each model by its own clean answers, so M and the adapter would be scored on different items.
-The clamp conditions need section 3b's statistics (pass `--conditions` without `bridge_clamp` / `wrong_bridge_clamp` to skip them). Use the adapter's own `--config` (e.g. `configs/exp3.yaml` for `runs/mclamp-L8-26`). Paraphrase items keep the original `bridge`, `answers`, `swap_to` and hop prompts, and their names are the original name + `-para`, so results pair item for item with the exp 1-3 `test_seen` / `test_unseen` runs. On three-hop items `run_eval` also scores `hop3_prompt` and the bridge2 / both-bridge conditions (section 4's table and `evaluation/README.md`).
+The clamp conditions need section 3b's statistics (pass `--conditions` without `bridge_clamp` / `wrong_bridge_clamp` to skip them). Use the adapter's own `--config` (e.g. `configs/exp3.yaml` for `runs/mclamp-L8-26`). Paraphrase items keep the original `bridge`, `answers`, `swap_to` and hop prompts, and their names are the original name + `-para`, so results pair item for item with the exp 1-3 `test_unseen` runs. On three-hop items `run_eval` also scores `hop3_prompt` and the bridge2 / both-bridge conditions (section 4's table and `evaluation/README.md`).
+
+## 9c. Vetting relations for the out-of-domain set
+How the v2 out-of-domain relations were chosen (`results/ood_set_rebuild.md` §2). Each round's hand-checked rows (`evaluation/vetting/tables/`) are scored on base M in five prompt variants (two-hop, hop 1, hop 2, and the no-r1 / no-e1 shortcut probes); the two-hop prompt also under `bridge`, `bridge_clamp` and `wrong_bridge`. No dataset file is written; the builder (section 9b) holds the rows that were kept.
+```powershell
+# one run per round (round1, round2, round3, round3b, round4) -> results/vetting/vet_M_<round>.json
+python -m evaluation.vetting.run_vet --round round4
+# per-relation table (round 4 leaves out its REVIEW_DROPS; --keep_dropped shows them); -v lists every row's outputs
+python -m evaluation.vetting.show_vet results/vetting/vet_M_round4.json -v
+# quick try: two rows of one relation
+python -m evaluation.vetting.run_vet --round round2 --only team_city --limit 2 --tag try
+# re-vet on another model: its --config / --adapter, and its own --tag
+```
+The clamp condition needs section 3b's statistics for the model.
 
 ## 10. Analysis: how far the refit lens moved, per layer
 ```powershell
@@ -348,6 +363,7 @@ Output in `results/analysis/lens_cosine/`: per comparison `layer_NN.csv` (every 
 | `run_mechanism` | `<out_dir>/mechanism_<tag>_<dataset>_<split or all>.json` |
 | `run_perplexity` | `<out_dir>/perplexity_<tag>.json` |
 | `run_lens_checks` | `<out_dir>/lens_checks_<tag>.json` |
+| `vetting.run_vet` | `<out_dir>/vet_<tag>_<round>.json` (`--out_dir`, default `results/vetting`) |
 | `run_train` | `<out>/` (adapter + `train_info.json`) |
 | `fit_lens` | `<out>` (lens `.pt`), `<out>.ckpt` (checkpoint, resumed by a rerun with the same `--out`) and `<out>.json` (provenance sidecar: model, adapter fingerprint, recipe) |
 | `run_stamp_lens` | `<lens>.json` (an `"asserted"` provenance sidecar for an existing lens) |

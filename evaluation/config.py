@@ -52,3 +52,13 @@ class EvalConfig:
     ppl_min_chars: int = 600
     ppl_batch_size: int = 8         # texts per forward pass; lower it on a small GPU
     out_dir: Path = Path("results")
+    # Relation vetting (evaluation/vetting): conditions scored per prompt variant, and where
+    # run_vet writes its records.
+    vet_variant_conditions: dict = field(default_factory=lambda: {
+        "two_hop": ("none", "bridge", "bridge_clamp", "wrong_bridge"),
+        "hop1": ("none", "bridge"),
+        "hop2": ("none", "bridge"),
+        "no_r1": ("none",),
+        "no_e1": ("none",),
+    })
+    vet_out_dir: Path = Path("results/vetting")

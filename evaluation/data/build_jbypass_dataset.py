@@ -80,6 +80,10 @@ KINDS = {
     "company": ("Fact: {S} is headquartered in the {place} of", "the {place} where {s} is headquartered"),
     "description": ("Fact: {S} is{lead}", "{s}"),
     "known_as": ("Fact: The {place} known as {s} is{lead}", "{s}"),
+    # used by build_generalization_dataset's out-of-domain set: "the company that makes the Xbox"
+    # ("Fact: The company that ... is" draws "known as Microsoft"), and a player's main team
+    "named": ("Fact: The name of {s} is", "{s}"),
+    "player": ("Fact: {S} spent most of his career playing for the", "the team {s} spent most of his career playing for"),
 }
 
 # Noun naming each category inside subject references and hop-1 prompts.

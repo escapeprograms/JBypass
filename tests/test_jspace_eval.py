@@ -17,7 +17,8 @@ from evaluation.data.build_jbypass_dataset import (
 )
 from evaluation.data.build_generalization_dataset import (
     OOD_OUT, PARAPHRASE_OUT, PARAPHRASES, SPLITS, THREE_HOP_OUT, build_all, chain_hops, check_unseen_bridges,
-    jbypass_items, rephrase, three_hop_chains, trained_relations, validate_generalization,
+    jbypass_items, rephrase, river_names, three_hop_chains, trained_relations, validate_generalization,
+    with_aliases,
 )
 from evaluation.data_loading import TwoHopItem, load_dataset
 from evaluation.probes import chance_level, probe_accuracy_by_layer
@@ -134,8 +135,8 @@ def test_committed_generalization_sets_match_the_builder():
 
 def test_generalization_records_use_two_hop_keys():
     keys = set(_built_items()[0])
-    for path in (OOD_OUT, PARAPHRASE_OUT):
-        assert all(set(it) == keys for it in _committed(path)), path.name
+    assert all(set(it) == keys for it in _committed(PARAPHRASE_OUT))
+    assert all(set(it) - {"bridge_aliases"} == keys for it in _committed(OOD_OUT))  # aliases are optional
     assert all(set(it) == keys | THREE_HOP_EXTRA_KEYS for it in _committed(THREE_HOP_OUT))
     for path in GENERALIZATION_FILES:
         for it in _committed(path):
@@ -143,6 +144,23 @@ def test_generalization_records_use_two_hop_keys():
             assert all(p.startswith("Fact: ") and not p.endswith(" ") for p in prompts), it["name"]
             spellings = it["bridge_zh"] + it.get("bridge2_zh", [])
             assert it["bridge_zh"] and all(not s.isascii() for s in spellings), it["name"]
+
+
+def test_river_names_add_the_river_form_once():
+    assert river_names(["Seine"]) == ["Seine", "River Seine"]
+    assert river_names(["Main River", "River Main"]) == ["Main River", "River Main"]
+
+
+def test_with_aliases_adds_the_key_only_where_a_bridge_has_aliases():
+    items = [{"bridge": "Bulls"}, {"bridge": "Lakers"}]
+    assert with_aliases(items, {"Bulls": ["Chicago Bulls"]}) == [
+        {"bridge": "Bulls", "bridge_aliases": ["Chicago Bulls"]}, {"bridge": "Lakers"}]
+
+
+def test_ood_set_keeps_only_the_vetted_relations():
+    categories = {it["category"] for it in _committed(OOD_OUT)}
+    assert categories == {"city", "company", "team", "sport"}
+    assert all(it["relation"] != "country" for it in _committed(OOD_OUT))
 
 
 def test_generalization_prompts_are_not_train_prompts():
@@ -298,3 +316,13 @@ def test_show_table_expand_raises_on_unmatched_pattern(tmp_path):
     assert [p.name for p in expand([str(tmp_path / "eval_*.json")])] == ["eval_a.json", "eval_b.json"]
     with pytest.raises(FileNotFoundError):
         expand([str(tmp_path / "missing_*.json")])
+
+
+def test_show_solved_table_splits_items_by_name_prefix():
+    from evaluation.show_solved_table import category_of, solved_names, split_by_category
+    assert category_of("team-Bulls-home_city-michael-jordan") == "team"
+    assert split_by_category({"team-a", "city-b", "team-c"}) == {"city": {"city-b"}, "team": {"team-a", "team-c"}}
+    result = {"records": [{"name": "a", "condition": "none", "correct": True},
+                          {"name": "b", "condition": "none", "correct": False},
+                          {"name": "b", "condition": "bridge", "correct": True}]}
+    assert solved_names(result) == {"a"}

@@ -8,15 +8,16 @@ from jspace import token_variants
 
 
 def field_answers(item, field: str) -> tuple[str, ...]:
-    """hop1's answer is the bridge itself; on a three-hop item hop2's answer is bridge2;
+    """hop1's answer is the bridge itself (or one of its aliases); on a three-hop item hop2's answer is bridge2;
     every other prompt (prompt, hop2 of a two-hop item, hop3) is answered by item.answers."""
     return _bridge_answers(item).get(field, item.answers)
 
 
 def _bridge_answers(item) -> dict[str, tuple[str, ...]]:
-    """{prompt field: (bridge,)} for the fields whose answer is a bridge."""
+    """{prompt field: accepted answers} for the fields whose answer is a bridge: hop 1 accepts the
+    bridge or one of its aliases."""
     # TODO(debt-003): hop k -> bridge k, written out for depth 3 only.
-    by_field = {"hop1_prompt": (item.bridge,)}
+    by_field = {"hop1_prompt": (item.bridge, *item.bridge_aliases)}
     if item.bridge2 is not None:
         by_field["hop2_prompt"] = (item.bridge2,)
     return by_field
