@@ -247,14 +247,16 @@ python -m evaluation.run_eval --split_file results/splits_expanded.json --split 
 ```powershell
 # Mexp: LoRA on the train split under the zero bridge ablation, band 11-26
 python -m finetune.run_train --condition bridge --split_file results/splits_expanded.json --out runs/mexp
-# scored on the items Mexp answers clean (no --all_items), eight non-clamp conditions (tag mexp)
+# all ten conditions on all 154 test_unseen items (tag mexp-all, the Exp 1 table in results/unseen_bridges.md; needs exp 2's readout statistics, section 3b)
+python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_unseen --all_items --tag mexp-all --out_dir "results/exp 1"
+# superseded: scored only on the items Mexp answers clean (no --all_items), eight non-clamp conditions (tag mexp)
 python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --conditions none,bridge,wrong_bridge,random_tok,random_dir,topk_light,topk_medium,topk_heavy --tag mexp --out_dir "results/exp 1"
 python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,wrong_bridge,random_tok,random_dir,topk_light,topk_medium,topk_heavy --tag mexp --out_dir "results/exp 1"
 # diagnostic on all items: clean vs bridge vs wrong_bridge (tag mexp-diag)
 python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_seen --conditions none,bridge,wrong_bridge --all_items --tag mexp-diag --out_dir "results/exp 1"
 python -m evaluation.run_eval --adapter runs/mexp --split_file results/splits_expanded.json --split test_unseen --conditions none,bridge,wrong_bridge --all_items --tag mexp-diag --out_dir "results/exp 1"
 ```
-The eight conditions are passed explicitly because the default is now all ten, and the two clamp ones need readout statistics (experiment 2's first step); they did not exist when experiment 1 ran. Without `--all_items` the original run kept 32 of 59 `test_seen` and 125 of 154 `test_unseen` items. The original adapter folder was `runs/mexp-11-15`, the name the result JSONs record as `adapter`; the folder name does not affect results.
+The `mexp-all` run (2026-12-11) scores every item, like Exp 2, Mctrl and Exp 3, so its numbers compare item for item with theirs; it took 52 min on the laptop GPU. The superseded `mexp` runs pass the eight conditions explicitly because the clamp ones need readout statistics (experiment 2's first step), which did not exist when experiment 1 ran; without `--all_items` they kept 32 of 59 `test_seen` and 125 of 154 `test_unseen` items. The original adapter folder was `runs/mexp-11-15`, the name the result JSONs record as `adapter`; the folder name does not affect results.
 
 ### Experiment 2: clamp, layers 11-26
 ```powershell
@@ -344,6 +346,7 @@ The clamp condition needs section 3b's statistics for the model.
 ```powershell
 python -m analysis.run_lens_cosine                      # GPU: about 30 s of compute plus model load (~1.5 min in all)
 python -m analysis.run_lens_cosine --device cpu         # no GPU (slower)
+python -m analysis.run_replot                           # redraw the PNGs from summary.json + comparison.pt (no model, seconds)
 ```
 `analysis.run_lens_cosine` compares J-lenses layer by layer: for each of the 151,669 vocabulary tokens and each layer, the cosine similarity between the token's J-lens vector `W_U[t] J_l` under two lenses, and the length ratio of the two vectors. The comparisons come from `configs/analysis.yaml`: `exp2_vs_base` (base-M refit vs the exp 2 refit, `lenses/qwen3-1.7b.pt` vs `lenses/mclamp.pt`), `mctrl_vs_base` (base-M refit vs the Mctrl refit `lenses/mctrl.pt`: how far plain fine-tuning turns the lens), `exp2_vs_mctrl` (Mctrl refit vs exp 2 refit: what the clamp changed beyond plain fine-tuning) and `refit_noise` (the prefit lens vs the base-M refit: two fits of the same model, the noise floor). It loads base M (no adapter: LoRA leaves `W_U` alone, so only `J_l` differs) and all four lenses; every lens file must have a provenance sidecar naming its model (section 7), else it stops before loading the model. Three word groups are tracked: `train_bridge` (bridges of the `train` split of `results/splits_expanded.json`, the words exp 2 clamped), `other_bridge` (all other dataset bridges) and `common_word` (`analysis/data/common_words.txt`, minus any word the dataset uses as bridge, swap word or answer). Details: `analysis/README.md`. An env created before matplotlib was added needs `pip install matplotlib==3.11.2` and `pip install -e .` (a fresh `conda env create -f environment.yml` already has it).
 | flag | default | what it does |
@@ -352,7 +355,43 @@ python -m analysis.run_lens_cosine --device cpu         # no GPU (slower)
 | `--config <path>` | `configs/run.yaml` | Only its `jspace:` band is used: the layers shaded in `layer_summary.png` (11-26 with run.yaml). |
 | `--model`, `--device` | as everywhere | The profile whose model, tokenizer and prefit lens are used; where the vectors are computed. |
 
-Output in `results/analysis/lens_cosine/`: per comparison `layer_NN.csv` (every token, sorted by increasing cosine), `extremes.txt` (25 lowest / highest per layer), `comparison.pt`, `tracked.csv` (only the tracked words' tokens); at the top `summary.json` (lens provenance, per-layer quantiles, per-group median cosine and mean percentile rank), `rank_curves.png` (cosine against word rank, one line per layer; one panel per `panels` entry, two per row), `layer_summary.png` (median cosine per layer for `exp2_vs_base`, whole vocabulary and each group, plus the whole-vocabulary median of `mctrl_vs_base` and `exp2_vs_mctrl` as extra lines and the noise floor in gray) and `group_ranks.png` (each group's mean percentile rank per layer, one panel per `panels` entry).
+Output in `results/analysis/lens_cosine/`: per comparison `layer_NN.csv` (every token, sorted by increasing cosine), `extremes.txt` (25 lowest / highest per layer), `comparison.pt`, `tracked.csv` (only the tracked words' tokens); at the top `summary.json` (lens provenance, per-layer quantiles, per-group median cosine and mean percentile rank), `rank_curves.png` (cosine against word rank, one line per layer; one panel per `panels` entry, two per row), `layer_summary.png` (median cosine per layer for `exp2_vs_base`, whole vocabulary and each group, plus the whole-vocabulary median of `mctrl_vs_base` and `exp2_vs_mctrl` as extra lines and the noise floor in gray) `group_ranks.png` (each group's mean percentile rank per layer, one panel per `panels` entry), and the print versions for the paper, set by `paper_figures`: `group_ranks_exp2_vs_mctrl.png` / `group_cosines_exp2_vs_mctrl.png` (the exp 2 vs plain fine-tune panel alone, large black text, legend inside) and `group_cosines.png` (each group's absolute median cosine per layer over the whole-vocabulary median and 5th-95th percentile wash, all four comparisons on one shared y axis, large black text, legend below). `analysis.run_replot` (flag `--analysis_config` only) redraws all PNGs from the saved `summary.json` and per-comparison `comparison.pt` without loading the model, e.g. after a plotting change.
+
+## 11. Selective entity analysis and ablation
+Which J-lens tokens are *selective* for a bridge (more active on its prompts than on other bridges' prompts), on M, Mctrl and exp 2, clean and with the bridge zero-ablated; then an eval that zero-ablates the bridge, the direction all word tokens' lens vectors share, and the top N selective tokens. Both were run in full on 2026-12-11 (write-up: `results/selective_entity.md`); the times below are from that run on the RTX 2000 Ada laptop GPU.
+```powershell
+python -m analysis.run_selectivity                      # all three models; about 23 min
+python -m analysis.run_selectivity --only exp2          # one model
+python -m analysis.run_selectivity --limit 120          # quick try on the first 120 items
+python -m analysis.run_selectivity_compare              # no model: which tokens each pair of runs gained / lost
+python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list.yaml   # exp 2 only: eval lists from the final token
+
+# the eval: exp 2 under bridge + shared direction + top N selective tokens (about 15 min per list)
+python -m evaluation.run_selective_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen `
+  --sets results/analysis/selectivity/exp2/bridge/span_max/selective_sets.json --tag mclamp-selective --out_dir "results/selective"
+python -m evaluation.run_selective_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen `
+  --sets results/analysis/selectivity_final_list/exp2/bridge/final_token/selective_sets.json --tag mclamp-selective-final --out_dir "results/selective"
+python -m evaluation.show_table "results/selective/eval_*.json"
+```
+`analysis.run_selectivity` needs section 3b's statistics for base M (`stats/qwen3-1.7b.pt`: the z ruler for all three models) and the adapters `runs/mctrl` and `runs/mclamp`. For each model, condition (`none`, `bridge`) and position reduction (`final_token`, `span_max`) it scores every bridge on every vocabulary token, runs the chance check (subjects reassigned to bridges, 100 times) and writes one folder; the run named by `eval_set` in `configs/selectivity.yaml` (exp 2, `bridge`, `span_max`) also writes the per-item lists the eval reads. Animals, planets, elements and people are not scored (too few comparison prompts), and items of single-subject bridges get no list, so the eval drops them and says how many. Definitions and file formats: `analysis/README.md`.
+
+| flag | default | what it does |
+|---|---|---|
+| `--selectivity_config <path>` | `configs/selectivity.yaml` | Models, conditions, positions, the chance check, the comparisons and the output folder (`configs/README.md`). Both analysis commands take it. |
+| `--only <names>` | all models | Comma-separated model names from the config (`M`, `mctrl`, `exp2`). |
+| `--limit <N>` | whole dataset | First N items only. With too few items no cell reaches `min_other_prompts` and nothing is scored. |
+| `--config`, `--model`, `--device` | as everywhere | The profile and the band (`jspace:` section). |
+
+`evaluation.run_selective_eval` takes the model flags plus:
+
+| flag | default | what it does |
+|---|---|---|
+| `--sets <path>` | required | The `selective_sets.json` to ablate from. Pair it by hand with `--adapter`: the list should come from the model being evaluated. |
+| `--sizes <list>` | `5,10,25,50,100` | Numbers of selective tokens ablated on top of the bridge and the shared direction; one `sel_<N>` / `rand_sel_<N>` pair each (`rand_sel_<N>`: the bridge, the shared direction and N random word tokens). `bridge_shared` (N = 0) always runs. The shared direction (mean J-lens vector of `EvalConfig.selective_shared_tokens` = 2000 random word tokens, seed `EvalConfig.seed`) has no flag. |
+| `--fields <list>` | `prompt,hop2_prompt` | Prompt types scored. `hop2_prompt` under `sel_<N>` shows whether the ablation breaks answering itself. |
+| `--dataset`, `--split_file`, `--split`, `--tag`, `--out_dir`, `--limit` | as `run_eval` | Every readable item with a list is scored (there is no solved-items filter). |
+
+What to read in the table: `prompt` accuracy under `sel_<N>` against `rand_sel_<N>` at the same N, both measured from `bridge_shared` (the bridge plus the shared direction), not from `bridge`. Removing any word token with the bridge completes much of the bridge ablation through the direction all word tokens share, so the drop from `bridge` is not the effect of the selective tokens; every sweep condition removes that direction. `hop2_prompt` is already low under `bridge` alone on `test_unseen` (both in `evaluation/README.md`, Conditions).
 
 ## Outputs
 | command | writes |
@@ -368,4 +407,8 @@ Output in `results/analysis/lens_cosine/`: per comparison `layer_NN.csv` (every 
 | `fit_lens` | `<out>` (lens `.pt`), `<out>.ckpt` (checkpoint, resumed by a rerun with the same `--out`) and `<out>.json` (provenance sidecar: model, adapter fingerprint, recipe) |
 | `run_stamp_lens` | `<lens>.json` (an `"asserted"` provenance sidecar for an existing lens) |
 | `viz.run_app` | nothing (serves a local web page) |
-| `analysis.run_lens_cosine` | `results/analysis/lens_cosine/` (`out_dir` in `configs/analysis.yaml`): per comparison `layer_NN.csv`, `extremes.txt`, `comparison.pt`, `tracked.csv`; `summary.json`, `rank_curves.png`, `layer_summary.png`, `group_ranks.png` |
+| `analysis.run_lens_cosine` | `results/analysis/lens_cosine/` (`out_dir` in `configs/analysis.yaml`): per comparison `layer_NN.csv`, `extremes.txt`, `comparison.pt`, `tracked.csv`; `summary.json`, `rank_curves.png`, `layer_summary.png`, `group_ranks.png`, `<kind>_<name>.png` (print figures), `group_cosines.png` |
+| `analysis.run_replot` | the PNGs above, redrawn in the same folder |
+| `analysis.run_selectivity` | `results/analysis/selectivity/<model>/<condition>/<position>/` (`out_dir` in `configs/selectivity.yaml`): `scores.pt`, `tokens.csv`, `summary.json`; the `eval_set` run also `selective_sets.json` |
+| `analysis.run_selectivity_compare` | `results/analysis/selectivity/compare/<name>.csv` per comparison and `compare/summary.json` |
+| `run_selective_eval` | `<out_dir>/eval_<tag>_<dataset>_<split or all>.json` (`run_eval`'s keys plus `sizes`, `fields`, `sets_path`, `sets_meta`, `dropped_items`) |

@@ -1,0 +1,28 @@
+# Settings for the selective entity analysis (python -m analysis.run_selectivity, analysis.run_selectivity_compare). Paths are relative to this file's folder.
+models:                                       # name -> {adapter: LoRA folder, or null for the base model}; all read through the profile's prefit lens
+  M: {adapter: null}                          # base model M
+  mctrl: {adapter: ../runs/mctrl}             # plain fine-tune (condition none)
+  exp2: {adapter: ../runs/mclamp}             # exp 2 (bridge_clamp, layers 11-26)
+conditions: [none, bridge]                    # clean, and the prompt's own bridge zero-ablated (its own variants are masked)
+positions: [final_token, span_max]            # reduce over positions: the last token, or the max over the question after "Fact:"
+stats_file: ../stats/qwen3-1.7b.pt            # base M's readout statistics: the z ruler shared by all three models
+dataset: jbypass                              # EvalConfig.datasets key of the items
+split_file: ../results/splits_expanded.json   # the split file runs/mclamp and runs/mctrl trained on
+train_split: train                            # its bridges are reported apart from the rest in summary.json
+min_other_prompts: 10                         # a (bridge, cell) pair is scored only if its cell has this many prompts of other bridges
+n_permutations: 100                           # subject shuffles in the chance check (one scoring pass each)
+null_top_m: 100                               # top scores kept per shuffled bridge and shuffle; must be >= round(n_permutations * null_tokens_per_bridge)
+null_tokens_per_bridge: 1.0                   # a shuffled bridge has about this many tokens above its threshold on average
+n_top: 100                                    # best tokens per bridge written to tokens.csv (plus every selective one)
+max_list: 400                                 # ranked token ids per item in selective_sets.json
+chunk_tokens: 4096                            # vocabulary columns per scoring chunk (fp64 buffers of [n_prompts, chunk_tokens])
+batch_size: 4                                 # prompts per forward pass ([batch, seq, vocab] fp32 activations on the GPU)
+seed: 0                                       # intervention seed and the permutation seed of every run (runs see the same shuffles)
+eval_set: {model: exp2, condition: bridge, position: span_max}   # the run that also writes selective_sets.json
+out_dir: ../results/analysis/selectivity      # <out_dir>/<model>/<condition>/<position>/ per run, <out_dir>/compare/
+comparisons:                                  # name -> [run a, run b] written model/condition/position; gained = selective in b only
+  training_under_ablation: [mctrl/bridge/span_max, exp2/bridge/span_max]
+  training_clean: [mctrl/none/span_max, exp2/none/span_max]
+  bypass_exp2: [exp2/none/span_max, exp2/bridge/span_max]
+  bypass_mctrl: [mctrl/none/span_max, mctrl/bridge/span_max]
+  bypass_M: [M/none/span_max, M/bridge/span_max]

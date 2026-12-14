@@ -12,6 +12,7 @@ results/*
 !results/generalization.md
 !results/ood_set_rebuild.md
 !results/refit_lens.md
+!results/selective_entity.md
 !results/splits_expanded.json
 runs/
 stats/

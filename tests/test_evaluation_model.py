@@ -2,11 +2,14 @@
 (tiny Qwen-shaped model, synthetic lens, CPU)."""
 
 import math
+import random
 
 import pytest
 import torch
 
-from evaluation.conditions import CONDITIONS, interventions_for_item, item_rng
+from evaluation.conditions import (
+    CONDITIONS, interventions_for_item, item_rng, per_row_interventions, random_word_tokens,
+)
 from evaluation.data_loading import TwoHopItem
 from evaluation.perplexity import perplexity
 from evaluation.run_readout_stats import reference_texts
@@ -97,6 +100,38 @@ def test_interventions_for_item_rebuilds_with_a_fresh_rng_every_call(qwen_lm):
     fresh = CONDITIONS["random_dir"](js, ITEM, enc, item_rng(0, ITEM, "random_dir"))[0]
     torch.testing.assert_close(first.bases[1], again.bases[1])
     torch.testing.assert_close(first.bases[1], fresh.bases[1])
+
+
+def test_per_row_interventions_build_each_row_for_its_own_item(qwen_lm):
+    js = synthetic_js(qwen_lm)
+    other = TwoHopItem(name="y-0", category="test", prompt="Fact: The capital of Italy is",
+                       bridge="Italy", answers=("Rome",))
+    items = [ITEM, other]
+    enc = encode(qwen_lm, [it.prompt for it in items])
+    per_row = per_row_interventions(js, items, enc, "random_tok", seed=0)
+    assert len(per_row.rows) == 2 and all(len(row) == 1 for row in per_row.rows)
+    for i, item in enumerate(items):   # row i is what eval builds for that item alone
+        alone = interventions_for_item(js, item, "random_tok", seed=0)(encode(qwen_lm, [item.prompt]))[0]
+        torch.testing.assert_close(per_row.rows[i][0].bases[1], alone.bases[1])
+    bridge_rows = per_row_interventions(js, items, enc, "bridge", seed=0).rows
+    assert not torch.equal(bridge_rows[0][0].bases[1], bridge_rows[1][0].bases[1])
+
+
+def test_builders_argument_is_where_a_condition_is_looked_up(qwen_lm):
+    js = synthetic_js(qwen_lm)
+    enc = encode(qwen_lm, [ITEM.prompt])
+    own = {"mine": CONDITIONS["bridge"]}
+    built = interventions_for_item(js, ITEM, "mine", seed=0, builders=own)(enc)[0]
+    torch.testing.assert_close(built.bases[1], CONDITIONS["bridge"](js, ITEM, enc, None)[0].bases[1])
+    with pytest.raises(KeyError):
+        interventions_for_item(js, ITEM, "bridge", seed=0, builders=own)(enc)
+
+
+def test_random_word_tokens_skip_excluded_ids_and_keep_old_draws(tokenizer):
+    plain = random_word_tokens(tokenizer, 6, random.Random("s"))
+    assert plain == random_word_tokens(tokenizer, 6, random.Random("s"), exclude=())
+    without = random_word_tokens(tokenizer, 6, random.Random("s"), exclude=set(plain[:2]))
+    assert len(without) == 6 and not set(without) & set(plain[:2])
 
 
 def test_perplexity_is_token_weighted_over_texts(qwen_lm):

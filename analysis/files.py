@@ -1,7 +1,8 @@
-"""The analysis package's file reads and writes: word lists in, CSV (UTF-8), text, figures and
+"""The analysis package's file reads and writes: word lists and JSON in, CSV (UTF-8), text, figures and
 tensors out. Every write creates its folder and prints the path."""
 
 import csv
+import json
 from pathlib import Path
 
 import torch
@@ -30,6 +31,11 @@ def read_csv(path: Path) -> list[list[str]]:
     """Every row of a UTF-8 CSV, header included, as strings."""
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.reader(f))
+
+
+def read_json(path: Path):
+    """A UTF-8 JSON file, parsed."""
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_text(path: Path, text: str) -> None:

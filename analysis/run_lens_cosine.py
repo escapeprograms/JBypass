@@ -10,7 +10,9 @@ from pathlib import Path
 from analysis import files
 from analysis.config import DEFAULT_ANALYSIS_CONFIG, AnalysisConfig, LensSpec, load_analysis_config
 from analysis.lens_cosine import LensComparison, compare_lenses, layer_quantiles, shared_layers
-from analysis.plots import group_ranks_figure, layer_summary_figure, rank_curves_figure
+from analysis.plots import (
+    PaperLayout, group_cosines_figure, group_ranks_figure, layer_summary_figure, paper_figure, rank_curves_figure,
+)
 from analysis.report import (
     LAYER_HEADER, TRACKED_HEADER, all_group_stats, comparison_summary, extremes_text, group_summary, layer_rows,
     tracked_rows,
@@ -30,9 +32,14 @@ from model.loading import freeze, load_model
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     add_profile_args(parser)
+    add_analysis_config_arg(parser)
+    return parser.parse_args(argv)
+
+
+def add_analysis_config_arg(parser: argparse.ArgumentParser) -> None:
+    """--analysis_config (default configs/analysis.yaml), shared with analysis.run_replot."""
     parser.add_argument("--analysis_config", type=Path, default=DEFAULT_ANALYSIS_CONFIG,
                         help="analysis settings (lenses, comparisons, word groups, output folder)")
-    return parser.parse_args(argv)
 
 
 def check_lens_files(cfg: AnalysisConfig, profile: str) -> dict[str, dict | None]:
@@ -98,20 +105,51 @@ def titled_panels(cfg: AnalysisConfig, values: dict) -> list[tuple]:
     return [(cfg.titles[name], values[name]) for name in cfg.panels]
 
 
-def summary_figure(cfg: AnalysisConfig, results: dict[str, LensComparison], stats: dict[str, dict], band):
+def summary_figure(cfg: AnalysisConfig, quantiles: dict[str, dict], stats: dict[str, dict], band):
     """layer_summary.png's Figure: main in detail, the other panels as extra median lines (in panel
     order), the control in gray. (No return annotation: only analysis.plots imports matplotlib.)"""
-    panel = {name: (cfg.titles[name], layer_quantiles(results[name], cfg.quantiles)) for name in cfg.panels}
+    panel = {name: (cfg.titles[name], quantiles[name]) for name in cfg.panels}
     extras = [panel[name] for name in cfg.panels if name not in (cfg.main, cfg.control)]
     return layer_summary_figure(panel[cfg.main], stats[cfg.main], extras, panel[cfg.control], band, cfg.band_label)
 
 
-def write_figures(cfg: AnalysisConfig, results: dict[str, LensComparison], stats: dict[str, dict], band) -> None:
-    """rank_curves.png and group_ranks.png (one panel per cfg.panels entry) and layer_summary.png."""
+def write_figures(cfg: AnalysisConfig, results: dict[str, LensComparison], stats: dict[str, dict],
+                  quantiles: dict[str, dict], band) -> None:
+    """rank_curves.png and group_ranks.png (one panel per cfg.panels entry), layer_summary.png, and one
+    print figure per cfg.paper_figures entry (the committed config's `all` entry writes group_cosines.png).
+    `stats` / `quantiles`: comparison -> all_group_stats / layer_quantiles."""
     files.save_figure(rank_curves_figure(titled_panels(cfg, results)), cfg.out_dir / "rank_curves.png")
-    files.save_figure(summary_figure(cfg, results, stats, band), cfg.out_dir / "layer_summary.png")
+    files.save_figure(summary_figure(cfg, quantiles, stats, band), cfg.out_dir / "layer_summary.png")
     ranks_fig = group_ranks_figure(titled_panels(cfg, stats), band, cfg.band_label)
     files.save_figure(ranks_fig, cfg.out_dir / "group_ranks.png")
+    write_paper_figures(cfg, stats, quantiles, band)
+
+
+def write_paper_figures(cfg: AnalysisConfig, stats: dict[str, dict], quantiles: dict[str, dict], band) -> None:
+    """<spec.file> per cfg.paper_figures entry: that kind's figure of only the entry's panels, in its
+    order, restyled for print by paper_figure. `stats` / `quantiles`: comparison -> all_group_stats / layer_quantiles."""
+    for spec in cfg.paper_figures:
+        titles = {**cfg.titles, **spec.panel_titles}
+        band_label = cfg.band_label if spec.band_label is None else spec.band_label
+        fig = PAPER_FIGURE_BUILDERS[spec.kind](spec.panels, titles, band_label, stats, quantiles, band)
+        layout = PaperLayout(spec.title, spec.legend_loc, spec.legend_anchor, spec.legend_panel, spec.text_scale)
+        files.save_figure(paper_figure(fig, layout), cfg.out_dir / spec.file)
+
+
+def _paper_group_ranks(names, titles: dict, band_label: str, stats: dict, quantiles: dict, band):
+    """group_ranks_figure of the named panels (quantiles unused; same signature as every builder)."""
+    return group_ranks_figure([(titles[name], stats[name]) for name in names], band, band_label)
+
+
+def _paper_group_cosines(names, titles: dict, band_label: str, stats: dict, quantiles: dict, band):
+    """group_cosines_figure of the named panels."""
+    panels = [(titles[name], (stats[name], quantiles[name])) for name in names]
+    return group_cosines_figure(panels, band, band_label)
+
+
+# paper_figures kind (config.PAPER_FIGURE_KINDS) -> builder(panel names, panel titles, band label, stats,
+# quantiles, band) -> Figure
+PAPER_FIGURE_BUILDERS = {"group_ranks": _paper_group_ranks, "group_cosines": _paper_group_cosines}
 
 
 def main(argv=None) -> None:
@@ -136,7 +174,9 @@ def main(argv=None) -> None:
     entries = {name: lens_entry(spec, lenses[name], provenance[name], profile) for name, spec in cfg.lenses.items()}
     write_json(build_summary(cfg, profile, band, entries, results, stats, groups, tracked,
                              tokenless_words(lm.tokenizer, groups), dropped), cfg.out_dir / "summary.json")
-    write_figures(cfg, results, stats, band)
+    # TODO(debt): comparison_summary (via build_summary) computes these quantiles again; pass them in instead
+    quantiles = {name: layer_quantiles(cmp, cfg.quantiles) for name, cmp in results.items()}
+    write_figures(cfg, results, stats, quantiles, band)
 
 
 if __name__ == "__main__":

@@ -43,7 +43,8 @@ def three_hop_item(**overrides) -> TwoHopItem:
     fields = dict(name=r["name"], category=r["category"], prompt=r["prompt"], bridge=r["bridge"],
                   answers=tuple(r["answers"]), swap_to=r["swap_to"], hop1_prompt=r["hop1_prompt"],
                   hop2_prompt=r["hop2_prompt"], bridge_zh=tuple(r["bridge_zh"]), bridge2=r["bridge2"],
-                  swap_to2=r["swap_to2"], bridge2_zh=tuple(r["bridge2_zh"]), hop3_prompt=r["hop3_prompt"])
+                  swap_to2=r["swap_to2"], bridge2_zh=tuple(r["bridge2_zh"]), hop3_prompt=r["hop3_prompt"],
+                  relation=r["relation"], subject=r["subject"])
     return TwoHopItem(**{**fields, **overrides})
 
 
@@ -114,9 +115,12 @@ def test_hop1_accepts_bridge_aliases_and_the_loader_reads_them(tmp_path):
     assert field_answers(item, "hop1_prompt") == ("Bulls", "Chicago Bulls")
     assert field_answers(item, "prompt") == ("Chicago",)
     row = {"name": "x", "category": "team", "prompt": "p", "bridge": "Bulls", "answers": ["Chicago"],
-           "swap_to": "Lakers", "hop1_prompt": "h1", "hop2_prompt": "h2", "bridge_zh": ["公牛"]}
+           "swap_to": "Lakers", "hop1_prompt": "h1", "hop2_prompt": "h2", "bridge_zh": ["公牛"],
+           "relation": "home_city", "subject": "Michael Jordan"}
     path = _write_rows(tmp_path / "d.json", [row, {**row, "name": "y", "bridge_aliases": ["Chicago Bulls"]}])
-    assert [it.bridge_aliases for it in load_jbypass(path)] == [(), ("Chicago Bulls",)]
+    loaded = load_jbypass(path)
+    assert [it.bridge_aliases for it in loaded] == [(), ("Chicago Bulls",)]
+    assert (loaded[0].relation, loaded[0].subject) == ("home_city", "Michael Jordan")
 
 
 def test_eval_config_runs_hop3_and_lists_bridge2_conditions_separately():
@@ -131,7 +135,7 @@ def test_conditions_in_table_keeps_order_and_drops_absent():
     assert conditions_in_table(table, ["bridge", "none", "both_bridges", "bridge2"]) == ["bridge", "none", "bridge2"]
 
 
-def _fake_score(js, item, field, condition, seed, n_tokens):
+def _fake_score(js, item, field, condition, seed, n_tokens, builders):
     return {"name": item.name, "field": field, "condition": condition}
 
 

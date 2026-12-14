@@ -29,10 +29,14 @@ their token variants); random controls are sized from the same token count:
   random_tok_both / random_dir_both
 wrong_* use item.swap_to2 (and item.swap_to for both). applicable_conditions drops them for
 two-hop items; ALL_CONDITIONS is every builder by name.
+
+Conditions that need per-run data (a file, a sweep size) are not registered here: their
+builders are made at run time (make_bridge_plus_builder; evaluation/selective.py) and passed
+as `builders` to interventions_for_item / per_row_interventions / runner.evaluate.
 """
 
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 
 import torch
 
@@ -41,7 +45,7 @@ from jspace import (
     JSpace, ProjectOut, ReadoutClamp, ReadoutStats, TopKAblation, band_prefix, lens_vectors, token_variants,
 )
 from jspace.config import JSpaceConfig
-from model.hooks import Intervention
+from model.hooks import Intervention, PerRow
 from model.inference import Encoded, InterventionsFor, forward_logits
 
 Builder = Callable[[JSpace, TwoHopItem, Encoded, random.Random], Sequence[Intervention]]
@@ -50,14 +54,6 @@ Builder = Callable[[JSpace, TwoHopItem, Encoded, random.Random], Sequence[Interv
 def item_rng(seed, item: TwoHopItem, condition: str) -> random.Random:
     """The per-item random source for a condition; one seeding rule for eval and training."""
     return random.Random(f"{seed}-{item.name}-{condition}")
-
-
-def interventions_for_item(js, item: TwoHopItem, condition: str, seed: int) -> InterventionsFor:
-    """enc -> the condition's interventions on that sequence. A fresh item_rng on every
-    call, so random ablations stay fixed across decode steps."""
-    def interventions_for(enc: Encoded) -> Sequence[Intervention]:
-        return ALL_CONDITIONS[condition](js, item, enc, item_rng(seed, item, condition))
-    return interventions_for
 
 
 def build_none(js, item, enc, rng):
@@ -138,6 +134,24 @@ def make_random_dir_builder(words: Words) -> Builder:
     return build_random_dir_for
 
 
+# Extra token ids to ablate alongside the bridge: (js, item, rng) -> ids.
+ExtraIds = Callable[[JSpace, TwoHopItem, random.Random], Sequence[int]]
+
+
+def make_bridge_plus_builder(extra_ids: ExtraIds, vectors: Mapping[int, torch.Tensor] | None = None) -> Builder:
+    """Project out, jointly over the band, the bridge's J-lens vectors plus those of
+    extra_ids(js, item, rng) (repeats dropped), plus the fixed `vectors` ({layer: [k, d]},
+    every band layer) when given. With no extra ids and no vectors this is `bridge`."""
+    # TODO(debt): the builder (one QR per band layer) reruns at every decode step; cache it per
+    # item if an eval with many extra ids is slow.
+    def build_bridge_plus(js, item, enc, rng):
+        ids = list(dict.fromkeys([*_word_ids(js, item.bridge), *extra_ids(js, item, rng)]))
+        if vectors is None:
+            return (_project_ids(js, ids),)
+        return (_project_ids_and_vectors(js, ids, vectors),)
+    return build_bridge_plus
+
+
 def make_topk_builder(fraction: float) -> Builder:
     def build_topk(js, item, enc, rng):
         exclude = _clean_top_tokens_mask(js, enc, js.cfg.ablation_exclude_top_k)
@@ -189,6 +203,30 @@ def applicable_conditions(item: TwoHopItem, conditions) -> list[str]:
     return [c for c in conditions if c not in BRIDGE2_CONDITIONS or item.bridge2 is not None]
 
 
+def interventions_for_item(js, item: TwoHopItem, condition: str, seed: int,
+                           builders: Mapping[str, Builder] = ALL_CONDITIONS) -> InterventionsFor:
+    """enc -> the condition's interventions on that sequence, built by builders[condition]
+    (default: every registered condition). A fresh item_rng on every call, so random
+    ablations stay fixed across decode steps."""
+    def interventions_for(enc: Encoded) -> Sequence[Intervention]:
+        return builders[condition](js, item, enc, item_rng(seed, item, condition))
+    return interventions_for
+
+
+def per_row_interventions(js, items: Sequence[TwoHopItem], enc: Encoded, condition: str, seed,
+                          builders: Mapping[str, Builder] = ALL_CONDITIONS) -> PerRow:
+    """One PerRow for a batch: row i gets builders[condition] for items[i], built on its own
+    row of enc (left padding included) and seeded by item_rng(seed, item, condition) as in eval."""
+    rows = [builders[condition](js, item, _encoded_row(enc, i), item_rng(seed, item, condition))
+            for i, item in enumerate(items)]
+    return PerRow(rows)
+
+
+def _encoded_row(enc: Encoded, i: int) -> Encoded:
+    """Row i of enc as a one-row Encoded."""
+    return Encoded(enc.input_ids[i:i + 1], enc.attention_mask[i:i + 1])
+
+
 def require_stats(js) -> ReadoutStats:
     """js.readout_stats, or a ValueError saying how to get them."""
     if js.readout_stats is None:
@@ -210,9 +248,21 @@ def _words_ids(js, words: Sequence[str]) -> list[int]:
     return list(dict.fromkeys(i for word in words for i in _word_ids(js, word)))
 
 
+def _project_ids(js, ids: Sequence[int]) -> ProjectOut:
+    """Project out the J-lens vectors of the token ids, jointly, over the band."""
+    return ProjectOut(js, lens_vectors(js.lens, js.lm.unembedding_matrix, list(ids), js.band))
+
+
+def _project_ids_and_vectors(js, ids: Sequence[int], vectors: Mapping[int, torch.Tensor]) -> ProjectOut:
+    """One joint projection over the band of the token ids' J-lens vectors and the fixed
+    vectors[layer] ([k, d]; moved to the lens vectors' device and dtype)."""
+    token_vectors = lens_vectors(js.lens, js.lm.unembedding_matrix, list(ids), js.band)
+    return ProjectOut(js, {l: torch.cat([v, vectors[l].to(device=v.device, dtype=v.dtype)])
+                           for l, v in token_vectors.items()})
+
+
 def _project_words(js, words: Sequence[str]):
-    ids = _words_ids(js, words)
-    return ProjectOut(js, lens_vectors(js.lens, js.lm.unembedding_matrix, ids, js.band))
+    return _project_ids(js, _words_ids(js, words))
 
 
 def _clamp_words(js, words: Sequence[str]):
@@ -223,8 +273,7 @@ def _clamp_words(js, words: Sequence[str]):
 
 def _random_token_ablation(js, n: int, rng: random.Random) -> ProjectOut:
     """Project out the J-lens vectors of n random word tokens over the band."""
-    ids = _random_word_tokens(js.lm.tokenizer, n, rng)
-    return ProjectOut(js, lens_vectors(js.lens, js.lm.unembedding_matrix, ids, js.band))
+    return _project_ids(js, random_word_tokens(js.lm.tokenizer, n, rng))
 
 
 def _random_direction_ablation(js, n: int, rng: random.Random) -> ProjectOut:
@@ -234,13 +283,15 @@ def _random_direction_ablation(js, n: int, rng: random.Random) -> ProjectOut:
     return ProjectOut(js, {l: torch.randn(n, d, generator=gen) for l in js.band})
 
 
-def _random_word_tokens(tokenizer, n: int, rng: random.Random) -> list[int]:
-    """n random space-prefixed alphabetic tokens with at least 4 letters."""
+def random_word_tokens(tokenizer, n: int, rng: random.Random, exclude: Collection[int] = ()) -> list[int]:
+    """n random space-prefixed alphabetic tokens with at least 4 letters, none of them in
+    `exclude`. With nothing excluded the draws are those of earlier runs."""
     ids: list[int] = []
     while len(ids) < n:
         i = rng.randrange(len(tokenizer))
         text = tokenizer.decode([i])
-        if text.startswith(" ") and text[1:].isalpha() and len(text) >= 5 and i not in ids:
+        if (text.startswith(" ") and text[1:].isalpha() and len(text) >= 5
+                and i not in ids and i not in exclude):
             ids.append(i)
     return ids
 

@@ -85,6 +85,15 @@ def group_summary(groups: dict[str, list[str]], tracked: dict[int, TrackedToken]
             for group, words in groups.items()}
 
 
+def stats_and_quantiles(entry: dict) -> tuple[dict[str, dict[int, dict]], dict[int, dict[float, float]]]:
+    """(group stats, whole-vocabulary quantiles) of one comparison_summary entry read back from JSON, with
+    the keys all_group_stats and layer_quantiles give: int layers, float quantiles."""
+    stats = {group: {int(layer): values for layer, values in layers.items()}
+             for group, layers in entry["group_stats"].items()}
+    quantiles = {int(layer): {float(q): value for q, value in qs.items()} for layer, qs in entry["quantiles"].items()}
+    return stats, quantiles
+
+
 def _str_keys(value):
     """Nested dicts with every key a string (JSON object keys), values unchanged."""
     if isinstance(value, dict):

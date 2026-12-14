@@ -62,3 +62,12 @@ class EvalConfig:
         "no_e1": ("none",),
     })
     vet_out_dir: Path = Path("results/vetting")
+    # Selective entity ablation (evaluation/run_selective_eval): how many selective tokens are
+    # ablated on top of the bridge and the shared direction (one sel_<N> / rand_sel_<N> pair
+    # per size; 0 is `bridge_shared`), and the prompt fields scored (hop2_prompt checks for
+    # answer-side damage).
+    selective_sizes: tuple = (5, 10, 25, 50, 100)
+    selective_fields: tuple = ("prompt", "hop2_prompt")
+    # Random word tokens whose mean J-lens vector is the shared direction every sweep condition
+    # also removes (drawn with `seed`).
+    selective_shared_tokens: int = 2000

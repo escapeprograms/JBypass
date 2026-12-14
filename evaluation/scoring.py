@@ -58,11 +58,18 @@ def answer_index(tokenizer, response_ids: Sequence[int]) -> int:
     return 0
 
 
+def answer_spellings(answer: str) -> tuple[str, ...]:
+    """The spellings an answer is looked for in: as written, lower case and capitalised, each
+    with and without a leading space."""
+    return (answer, " " + answer, answer.lower(), " " + answer.lower(),
+            answer.capitalize(), " " + answer.capitalize())
+
+
 def answer_token_ids(tokenizer, answers) -> set[int]:
     """First token of every spelling of every accepted answer."""
     ids = set()
     for a in answers:
-        for text in (a, " " + a, a.lower(), " " + a.lower(), a.capitalize(), " " + a.capitalize()):
+        for text in answer_spellings(a):
             ids.add(tokenizer(text, add_special_tokens=False).input_ids[0])
     # Qwen splits " 8" into " " + "8"; a bare-space first token is not an answer.
     return {i for i in ids if tokenizer.decode([i]).strip()}

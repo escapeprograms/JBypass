@@ -17,6 +17,31 @@ titles:                                       # comparison name -> plot title (e
   mctrl_vs_base: Plain fine-tune lens vs base lens
   exp2_vs_mctrl: Exp 2 lens vs plain fine-tune lens
   refit_noise: "Noise floor: two fits of the base model"
+paper_figures:                                # optional: kind -> name -> <kind>_<name>.png, styled for print (large black text, legend inside)
+  group_ranks:
+    exp2_vs_mctrl:                            # the clamp's effect beyond plain fine-tuning, on its own
+      panels: [exp2_vs_mctrl]
+      title: 'Similarity Word Group Ranking for $M_{\mathrm{ctrl}}$ and $M_{\mathrm{clamp}}$ lens'
+      legend_loc: upper left                  # empty top of the 0-100 axis
+  group_cosines:
+    exp2_vs_mctrl:                            # the absolute cosines behind group_ranks_exp2_vs_mctrl.png
+      panels: [exp2_vs_mctrl]
+      title: 'Word Group Cosine Similarity for $M_{\mathrm{ctrl}}$ and $M_{\mathrm{clamp}}$ lens'
+      legend_loc: lower right                 # the empty area under the band's lines,
+      legend_anchor: [1.0, 0.06]              # lifted above the band label
+    all:                                      # all four comparisons: the baselines behind the pair above
+      file: group_cosines.png                 # the only group_cosines.png (no screen version is drawn)
+      panels: [exp2_vs_base, mctrl_vs_base, exp2_vs_mctrl, refit_noise]
+      title: 'Word Group Cosine Similarity for Each Lens Pair'
+      panel_titles:
+        exp2_vs_base: '$M_{\mathrm{clamp}}$ lens vs $M$ lens'
+        mctrl_vs_base: '$M_{\mathrm{ctrl}}$ lens vs $M$ lens'
+        exp2_vs_mctrl: '$M_{\mathrm{clamp}}$ lens vs $M_{\mathrm{ctrl}}$ lens'
+        refit_noise: 'Noise floor: two lens fits of $M$'
+      band_label: clamped layers              # the long default overflows the band at this text size
+      legend_panel: null                      # one legend below the grid (inside, it is wider than a panel)
+      legend_loc: outside lower center
+      text_scale: 1.4                         # the 2 x 2 figure is twice as wide, so it prints smaller
 band_label: layers exp 2 clamped in training  # shaded band on every per-layer panel, followed by "(first-last)"
 out_dir: ../results/analysis/lens_cosine
 bridge_dataset: jbypass                       # dataset whose bridges are tracked

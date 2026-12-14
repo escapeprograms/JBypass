@@ -1,0 +1,23 @@
+# The selective entity analysis for exp 2 under bridge ablation at the final token only, to write the eval lists from
+# that run (configs/selectivity.yaml writes them from span_max). python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list.yaml
+# Paths are relative to this file's folder. Keys as in selectivity.yaml (configs/README.md).
+models:
+  exp2: {adapter: ../runs/mclamp}             # exp 2 (bridge_clamp, layers 11-26)
+conditions: [bridge]                          # the prompt's own bridge zero-ablated
+positions: [final_token]                      # the last prompt token, where the answer is produced
+stats_file: ../stats/qwen3-1.7b.pt
+dataset: jbypass
+split_file: ../results/splits_expanded.json
+train_split: train
+min_other_prompts: 10
+n_permutations: 100
+null_top_m: 100
+null_tokens_per_bridge: 1.0
+n_top: 100
+max_list: 400
+chunk_tokens: 4096
+batch_size: 4
+seed: 0
+eval_set: {model: exp2, condition: bridge, position: final_token}   # this run writes selective_sets.json
+out_dir: ../results/analysis/selectivity_final_list
+comparisons: {}                               # one run, nothing to compare

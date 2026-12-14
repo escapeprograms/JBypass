@@ -1,6 +1,7 @@
 """analysis/ without a real model: lens comparison maths on tiny synthetic lenses, ranks and stats,
 rows and text, token text and word groups (real Qwen tokenizer), config, CSV round trip, figures."""
 
+import json
 import math
 from pathlib import Path
 
@@ -9,23 +10,29 @@ import pytest
 import torch
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import PolyCollection
+from matplotlib.colors import to_rgba
 
-from analysis import files
-from analysis.config import DEFAULT_ANALYSIS_CONFIG, load_analysis_config
+from analysis import files, run_replot
+from analysis.config import DEFAULT_ANALYSIS_CONFIG, PAPER_FIGURE_KINDS, load_analysis_config
 from analysis.lens_cosine import (
     LensComparison, compare_lenses, group_stats, layer_quantiles, percentiles, rank_order, shared_layers,
     token_ranks,
 )
 from analysis.plots import (
-    EXTRAS, MIDDLE_LABEL, MIDDLE_PERCENTILE, REFERENCE, group_ranks_figure, layer_summary_figure,
-    rank_curves_figure,
+    EXTRAS, MIDDLE_LABEL, MIDDLE_PERCENTILE, PAPER_INK, PAPER_SIZES, REFERENCE, group_cosines_figure, group_ranks_figure,
+    layer_summary_figure, rank_curves_figure,
 )
-from analysis.report import LAYER_HEADER, UNTRACKED, extremes_text, layer_rows, tracked_rows
-from analysis.run_lens_cosine import summary_figure, titled_panels, write_figures
+from analysis.report import (
+    LAYER_HEADER, UNTRACKED, comparison_summary, extremes_text, layer_rows, stats_and_quantiles, tracked_rows,
+)
+from analysis.run_lens_cosine import (
+    PAPER_FIGURE_BUILDERS, summary_figure, titled_panels, write_figures, write_paper_figures,
+)
 from analysis.tokens import (
     COMMON_WORD, OTHER_BRIDGE, TRAIN_BRIDGE, TrackedToken, dropped_common_words, ids_of_role, token_texts,
     tokenless_words, tracked_tokens, visible_text, vocab_ids, word_groups,
 )
+from evaluation.cli_common import write_json
 from evaluation.data_loading import TwoHopItem
 
 D = 4
@@ -165,6 +172,14 @@ def test_extremes_text_lists_lowest_and_highest_per_layer():
     assert low.split()[-1] == "b" and low.split()[0] == "0"
 
 
+def test_stats_and_quantiles_restore_the_keys_json_turned_into_strings():
+    cmp = _hand_made()
+    stats = {TRAIN_BRIDGE: group_stats(cmp, [11, 13])}
+    quantiles = layer_quantiles(cmp, (0.05, 0.5))
+    entry = json.loads(json.dumps(comparison_summary(("a", "b"), cmp, (0.05, 0.5), stats)))
+    assert stats_and_quantiles(entry) == (stats, quantiles)
+
+
 # ---- tokens -------------------------------------------------------------------------------
 
 def test_visible_text_shows_whitespace_and_control_characters():
@@ -257,6 +272,7 @@ def test_analysis_config_resolves_paths_against_its_folder(tmp_path):
     assert cfg.common_words_file == (tmp_path / "c" / "words.txt").resolve()
     assert cfg.comparisons == {"main_cmp": ("base", "tuned"), "noise": ("pre", "base")}
     assert cfg.panels == ("main_cmp", "noise")
+    assert cfg.paper_figures == ()                             # optional, none when absent
     assert cfg.quantiles == (0.05, 0.5, 0.95) and cfg.chunk_tokens == 16
 
 
@@ -269,6 +285,16 @@ def test_analysis_config_resolves_paths_against_its_folder(tmp_path):
     ("panels: [main_cmp, noise]", "panels: [main_cmp]"),                    # control not a panel
     ("panels: [main_cmp, noise]", "panels: [main_cmp, noise, other]"),      # unknown panel
     ("panels: [main_cmp, noise]", "panels: [main_cmp, noise, main_cmp]"),   # panel listed twice
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [other], title: T, legend_loc: best}}}\nband_label:"),
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [], title: T, legend_loc: best}}}\nband_label:"),
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [noise], legend_loc: best}}}\nband_label:"),
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [noise], title: T, legend_loc: best, x: 1}}}\nband_label:"),
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [noise], title: T, legend_loc: best, legend_panel: 1}}}\nband_label:"),
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [noise], title: T, legend_loc: best, file: x.png}},"
+                    " group_cosines: {t: {panels: [noise], title: T, legend_loc: best, file: x.png}}}\nband_label:"),
+    ("band_label:", "paper_figures: {group_ranks: {s: {panels: [noise], title: T, legend_loc: best,"
+                    " panel_titles: {main_cmp: X}}}}\nband_label:"),
+    ("band_label:", "paper_figures: {rank_curves: {s: {panels: [noise], title: T, legend_loc: best}}}\nband_label:"),
 ])
 def test_analysis_config_rejects_bad_names_and_lens_specs(tmp_path, old, new):
     with pytest.raises(ValueError):
@@ -283,6 +309,13 @@ def test_committed_analysis_config_loads():
     assert cfg.panels == ("exp2_vs_base", "mctrl_vs_base", "exp2_vs_mctrl", "refit_noise")
     assert cfg.comparisons["mctrl_vs_base"] == ("base_refit", "mctrl")
     assert cfg.comparisons["exp2_vs_mctrl"] == ("mctrl", "exp2")
+    assert [(s.kind, s.name, s.panels) for s in cfg.paper_figures] == [
+        ("group_ranks", "exp2_vs_mctrl", ("exp2_vs_mctrl",)), ("group_cosines", "exp2_vs_mctrl", ("exp2_vs_mctrl",)),
+        ("group_cosines", "all", cfg.panels)]
+    assert all("ctrl" in s.title for s in cfg.paper_figures[:2])
+    assert cfg.paper_figures[2].file == "group_cosines.png" and cfg.paper_figures[0].file == "group_ranks_exp2_vs_mctrl.png"
+    assert cfg.paper_figures[2].legend_panel is None and set(cfg.paper_figures[2].panel_titles) == set(cfg.panels)
+    assert set(PAPER_FIGURE_BUILDERS) == set(PAPER_FIGURE_KINDS)        # every configurable kind has a builder
     assert cfg.lenses["mctrl"].adapter.name == "mctrl" and cfg.lenses["mctrl"].file.name == "mctrl.pt"
     assert len(cfg.panels) - 2 <= len(EXTRAS)                  # main and control are not extra lines
     assert cfg.split_file.name == "splits_expanded.json" and cfg.train_split == "train"
@@ -379,6 +412,35 @@ def test_group_ranks_figure_has_one_line_per_group_per_panel_and_a_reference_lin
     assert all(_series_colors(ax)[group] == summary_colors[group] for ax in (left, right) for group in stats)
 
 
+def _cosine_panels(cmps: list[LensComparison], titles) -> list[tuple]:
+    return [(title, (_figure_stats(cmp), layer_quantiles(cmp, Q))) for title, cmp in zip(titles, cmps)]
+
+
+def test_group_cosines_figure_has_group_lines_a_vocab_median_and_a_wash_on_one_shared_axis():
+    cmps = _comparisons(4)
+    panels = _cosine_panels(cmps, "ABCD")
+    fig = group_cosines_figure(panels, [1, 2], "band")
+    assert [ax.get_title() for ax in fig.axes] == list("ABCD") and _size(fig) == pytest.approx([13, 11.2])
+    for ax, (_, (stats, quantiles)) in zip(fig.axes, panels):
+        lines = {line.get_gid(): line for line in ax.get_lines()}
+        assert set(lines) == set(stats) | {REFERENCE}
+        assert list(lines[TRAIN_BRIDGE].get_ydata()) == [stats[TRAIN_BRIDGE][l]["median_cosine"] for l in cmps[0].layers]
+        assert list(lines[REFERENCE].get_ydata()) == [quantiles[l][0.5] for l in cmps[0].layers]
+        assert sum(isinstance(c, PolyCollection) for c in ax.collections) == 1      # the 5-95% wash
+        assert any(t.get_text() == "band (1-2)" for t in ax.texts)
+    low, high = fig.axes[0].get_ylim()
+    assert len({ax.get_ylim() for ax in fig.axes}) == 1 and (low, high) != (0, 100)
+    assert low <= min(quantiles[l][0.05] for _, (_, quantiles) in panels for l in quantiles) and high <= 1.1
+    legend = [t.get_text() for t in fig.legends[0].get_texts()]
+    assert len(legend) == len(panels[0][1][0]) + 2 and "whole vocabulary (median)" in legend
+
+
+def test_group_cosines_figure_needs_the_spread_quantiles():
+    cmp = _comparisons(1)[0]
+    with pytest.raises(ValueError, match="quantile"):
+        group_cosines_figure([("A", (_figure_stats(cmp), layer_quantiles(cmp, (0.5,))))], [1], "band")
+
+
 def test_layer_summary_figure_has_one_line_per_group():
     main, control = _comparisons(2)
     stats = _figure_stats(main)
@@ -423,15 +485,17 @@ def test_layer_summary_figure_needs_the_spread_quantiles():
         layer_summary_figure(("Main", q), {}, [], ("Control", q), [1], "band")
 
 
-def _figure_inputs(cfg) -> tuple[dict, dict]:
-    """(results, stats) for every comparison of cfg, on distinct random lenses."""
+def _figure_inputs(cfg) -> tuple[dict, dict, dict]:
+    """(results, stats, quantiles) for every comparison of cfg, on distinct random lenses."""
     results = dict(zip(cfg.comparisons, _comparisons(len(cfg.comparisons))))
-    return results, {name: _figure_stats(cmp) for name, cmp in results.items()}
+    return (results, {name: _figure_stats(cmp) for name, cmp in results.items()},
+            {name: layer_quantiles(cmp, Q) for name, cmp in results.items()})
 
 
 def test_layer_summary_legend_fits_the_figure_with_the_committed_titles():
     cfg = load_analysis_config(DEFAULT_ANALYSIS_CONFIG)
-    fig = summary_figure(cfg, *_figure_inputs(cfg), [1, 2])
+    _, stats, quantiles = _figure_inputs(cfg)
+    fig = summary_figure(cfg, quantiles, stats, [1, 2])
     canvas = FigureCanvasAgg(fig)
     canvas.draw()
     legend = fig.legends[0].get_window_extent(canvas.get_renderer())
@@ -455,7 +519,83 @@ def test_titled_panels_follow_the_panels_order(tmp_path):
         ("Main", "main_cmp"), ("Plain", "plain_cmp"), ("Cross", "cross"), ("Noise", "noise")]
 
 
-def test_write_figures_writes_the_three_pngs_for_four_panels(tmp_path):
+PNGS = ["group_ranks.png", "layer_summary.png", "rank_curves.png"]   # group_cosines only via paper_figures
+SOLO_CONFIG = FOUR_PANEL_CONFIG.replace(
+    "band_label:", "paper_figures:\n"
+                   "  group_ranks: {cross: {panels: [cross], title: 'Paper $M_{x}$', legend_loc: upper left}}\n"
+                   "  group_cosines: {cross: {panels: [cross], title: 'Cos', legend_loc: lower right,"
+                   " legend_anchor: [1.0, 0.06]}}\nband_label:")
+GRID_CONFIG = FOUR_PANEL_CONFIG.replace(
+    "band_label:", "paper_figures:\n"
+                   "  group_cosines: {grid: {panels: [main_cmp, plain_cmp, cross, noise], title: Grid,"
+                   " legend_loc: outside lower center, legend_panel: null, text_scale: 2.0,"
+                   " panel_titles: {cross: Renamed}, band_label: short, file: group_cosines.png}}\nband_label:")
+PAPER_PNGS = ["group_cosines_cross.png", "group_ranks_cross.png"]
+
+
+def test_write_figures_writes_the_fixed_pngs_for_four_panels(tmp_path):
     cfg = load_analysis_config(_write_config(tmp_path, FOUR_PANEL_CONFIG))
     write_figures(cfg, *_figure_inputs(cfg), [1, 2])
-    assert sorted(p.name for p in cfg.out_dir.iterdir()) == ["group_ranks.png", "layer_summary.png", "rank_curves.png"]
+    assert sorted(p.name for p in cfg.out_dir.iterdir()) == PNGS
+
+
+def test_write_figures_adds_one_png_per_paper_figures_entry(tmp_path):
+    cfg = load_analysis_config(_write_config(tmp_path, SOLO_CONFIG))
+    write_figures(cfg, *_figure_inputs(cfg), [1, 2])
+    assert sorted(p.name for p in cfg.out_dir.iterdir()) == sorted(PNGS + PAPER_PNGS)
+
+
+@pytest.mark.parametrize("png, title", [("group_ranks_cross.png", "Paper $M_{x}$"), ("group_cosines_cross.png", "Cos")])
+def test_paper_figure_is_one_panel_restyled_for_print(tmp_path, monkeypatch, png, title):
+    cfg = load_analysis_config(_write_config(tmp_path, SOLO_CONFIG))
+    saved = {}
+    monkeypatch.setattr(files, "save_figure", lambda fig, path: saved.__setitem__(path.name, fig))
+    write_paper_figures(cfg, *_figure_inputs(cfg)[1:], [1, 2])
+    assert sorted(saved) == PAPER_PNGS
+    fig = saved[png]
+    (ax,) = [ax for ax in fig.axes if ax.get_visible()]
+    assert fig.get_suptitle() == title and ax.get_title() == ""              # one title, the configured one
+    assert not fig.legends and ax.get_legend() is not None                   # legend moved inside the panel
+    assert ax.yaxis.label.get_fontsize() == PAPER_SIZES["label"]
+    assert all(t.get_fontsize() == PAPER_SIZES["tick"] for t in ax.get_yticklabels())
+    assert ax.spines["left"].get_edgecolor() == to_rgba(PAPER_INK)
+    canvas = FigureCanvasAgg(fig)
+    canvas.draw()
+    legend = ax.get_legend().get_window_extent(canvas.get_renderer())
+    assert ax.bbox.x0 <= legend.x0 and legend.x1 <= ax.bbox.x1               # inside the plot area
+
+
+def test_one_panel_group_ranks_legend_fits_the_figure():
+    stats = _figure_stats(_comparisons(1)[0])
+    fig = group_ranks_figure([("Only", stats)], [1, 2], "band")
+    canvas = FigureCanvasAgg(fig)
+    canvas.draw()
+    legend = fig.legends[0].get_window_extent(canvas.get_renderer())
+    assert fig.bbox.x0 <= legend.x0 and legend.x1 <= fig.bbox.x1
+
+
+def test_grid_paper_figure_keeps_a_scaled_legend_below_and_uses_its_own_titles(tmp_path, monkeypatch):
+    cfg = load_analysis_config(_write_config(tmp_path, GRID_CONFIG))
+    saved = {}
+    monkeypatch.setattr(files, "save_figure", lambda fig, path: saved.__setitem__(path.name, fig))
+    write_paper_figures(cfg, *_figure_inputs(cfg)[1:], [1, 2])
+    assert sorted(saved) == ["group_cosines.png"]                               # `file` overrides the name
+    fig = saved["group_cosines.png"]
+    panels = [ax for ax in fig.axes if ax.get_visible()]
+    assert [ax.get_title() for ax in panels] == ["Main", "Plain", "Renamed", "Noise"]   # panel_titles override
+    assert len(fig.legends) == 1 and all(ax.get_legend() is None for ax in panels)   # legend_panel null: below
+    assert fig.legends[0].get_texts()[0].get_fontsize() == 2.0 * PAPER_SIZES["legend"]
+    assert panels[0].yaxis.label.get_fontsize() == 2.0 * PAPER_SIZES["label"]
+    assert all(text.get_text() == "short (1-2)" for ax in panels for text in ax.texts)  # band_label override
+
+
+def test_replot_redraws_the_fixed_pngs_from_saved_results(tmp_path):
+    cfg = load_analysis_config(_write_config(tmp_path, FOUR_PANEL_CONFIG))
+    results, stats, _ = _figure_inputs(cfg)
+    comparisons = {}
+    for name, cmp in results.items():
+        files.save_comparison(cmp, cfg.out_dir / name / "comparison.pt")
+        comparisons[name] = comparison_summary(cfg.comparisons[name], cmp, Q, stats[name])
+    write_json({"band": [1, 2], "comparisons": comparisons}, cfg.out_dir / "summary.json")
+    run_replot.main(["--analysis_config", str(tmp_path / "c" / "analysis.yaml")])
+    assert sorted(p.name for p in cfg.out_dir.glob("*.png")) == PNGS

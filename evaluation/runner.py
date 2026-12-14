@@ -1,8 +1,9 @@
 """Run items x prompt types x ablation conditions and summarize accuracy."""
 
 from collections import defaultdict
+from collections.abc import Mapping
 
-from evaluation.conditions import applicable_conditions, interventions_for_item
+from evaluation.conditions import ALL_CONDITIONS, Builder, applicable_conditions, interventions_for_item
 from evaluation.scoring import answer_token_ids, greedy_continuation, matches
 from jspace import token_variants
 
@@ -35,12 +36,14 @@ def tokenizer_readable_items(tokenizer, items):
     return [it for it in items if all(ok(w) for w in (it.bridge, it.swap_to, it.bridge2, it.swap_to2))]
 
 
-def score_one(js, item, field: str, condition: str, seed: int, n_tokens: int) -> dict:
+def score_one(js, item, field: str, condition: str, seed: int, n_tokens: int,
+              builders: Mapping[str, Builder] = ALL_CONDITIONS) -> dict:
     """correct: exact match of the greedy continuation (primary metric).
-    next_token_correct: the paper's stricter first-token metric."""
+    next_token_correct: the paper's stricter first-token metric.
+    builders: where `condition` is looked up (default: the registered conditions)."""
     prompt = getattr(item, field)
     answers = field_answers(item, field)
-    interventions_for = interventions_for_item(js, item, condition, seed)
+    interventions_for = interventions_for_item(js, item, condition, seed, builders)
     continuation, first = greedy_continuation(js.lm, prompt, interventions_for, n_tokens)
     return {"name": item.name, "field": field, "condition": condition,
             "correct": matches(continuation, answers),
@@ -48,16 +51,19 @@ def score_one(js, item, field: str, condition: str, seed: int, n_tokens: int) ->
             "output": continuation}
 
 
-def evaluate(js, items, conditions, fields, seed: int = 0, n_tokens: int = 5) -> list[dict]:
+def evaluate(js, items, conditions, fields, seed: int = 0, n_tokens: int = 5,
+             builders: Mapping[str, Builder] = ALL_CONDITIONS) -> list[dict]:
     """One record per (item, field, condition). Fields an item lacks are skipped, and so are
-    conditions it lacks (bridge2 conditions on a two-hop item; conditions.applicable_conditions)."""
+    conditions it lacks (bridge2 conditions on a two-hop item; conditions.applicable_conditions).
+    builders: name -> builder for every condition run (default: the registered conditions; a
+    caller with run-time conditions passes them merged in, e.g. run_selective_eval)."""
     records = []
     for item in items:
         for field in fields:
             if getattr(item, field) is None:
                 continue
             for condition in applicable_conditions(item, conditions):
-                records.append(score_one(js, item, field, condition, seed, n_tokens))
+                records.append(score_one(js, item, field, condition, seed, n_tokens, builders))
     return records
 
 

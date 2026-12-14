@@ -1,14 +1,15 @@
 """The analysis figures, built on matplotlib.figure.Figure directly (no pyplot, no global rcParams).
 Each function returns the Figure; analysis/files.py saves it. The only module that imports matplotlib.
 
-A panel is `(title, data)`. rank_curves and group_ranks draw one panel per comparison, PANEL_COLUMNS
-per row on a shared y axis; layer_summary draws the main comparison in detail, then the whole-vocabulary
+A panel is `(title, data)`. rank_curves, group_ranks and group_cosines draw one panel per comparison,
+PANEL_COLUMNS per row on a shared y axis; layer_summary draws the main comparison in detail, then the whole-vocabulary
 median of each extra comparison and of the control.
 
 Style: one blue ramp, light to dark, for layer depth (ordered); a fixed colour and marker per word
 group, the same in every figure; gray for the noise-floor control; dark neutral inks for the extra
 comparisons; text only in the text colours."""
 
+from dataclasses import dataclass
 from math import ceil
 
 import numpy as np
@@ -45,13 +46,14 @@ MARKERS = {VOCAB: "o", TRAIN_BRIDGE: "D", COMMON_WORD: "s", OTHER_BRIDGE: "^", C
            EXTRAS[0]: "P", EXTRAS[1]: "X"}
 LABELS = {VOCAB: "whole vocabulary", TRAIN_BRIDGE: "train bridge", COMMON_WORD: "common word",
           OTHER_BRIDGE: "other bridge"}
-REFERENCE = "reference"     # gid of the 50th-percentile line in group_ranks_figure
+REFERENCE = "reference"     # gid of the gray reference line: 50th percentile (group_ranks), vocabulary median (group_cosines)
 MIDDLE_PERCENTILE = 50.0
 MIDDLE_LABEL = "middle of the vocabulary"
 
 LAYER_LINE_WIDTH = 0.9      # points (about 1.2 px)
 SERIES_LINE_WIDTH = 1.5     # points (about 2 px)
 REFERENCE_LINE_WIDTH = 0.8  # points (about 1 px)
+REFERENCE_STYLE = dict(color=TEXT_MUTED, linewidth=REFERENCE_LINE_WIDTH, linestyle="-")
 MARKER_SIZE = 6.0           # points across (about 8 px)
 MARKER_RING = 1.5           # points (about 2 px), in the surface colour
 SPREAD = (0.05, 0.95)       # whole-vocabulary quantiles of the wash in layer_summary_figure
@@ -60,11 +62,17 @@ WASH_ALPHA = 0.1
 SIZES = {"title": 12, "label": 10, "tick": 9, "legend": 9}
 LEGEND_ONE_ROW = 4           # most legend entries kept on one row below a figure
 LEGEND_COLUMNS = 3           # columns of a legend longer than LEGEND_ONE_ROW
-PANEL_COLUMNS = 2            # panels per row in rank_curves_figure and group_ranks_figure
+LEGEND_NARROW = 2            # most legend columns below a figure one panel wide
+PANEL_COLUMNS = 2            # panels per row in rank_curves_figure, group_ranks_figure and group_cosines_figure
 PANEL_WIDTH = 6.5            # inches per panel
 PANEL_HEIGHT = 5.6           # inches per row of panels
 SUMMARY_SIZE = (13, 5.6)     # inches, layer_summary_figure
 COLORBAR_ASPECT = 30         # colour bar length / width for one row of panels
+PAPER_INK = "#000000"        # paper_figure: axes, ticks, labels and every text
+PAPER_SIZES = {"title": 17, "label": 15, "tick": 13, "legend": 13, "note": 13}   # points, paper_figure
+PAPER_LEGEND_STYLE = dict(ncols=1, labelspacing=0.4, frameon=True, facecolor=SURFACE, edgecolor="none",
+                          framealpha=1.0)   # paper_figure's panel legend: opaque so grid lines do not run through it
+PAPER_FIGURE_LEGEND_COLUMNS = 2   # paper_figure's legend below the figure (legend_panel None)
 
 
 def rank_curves_figure(panels: list[tuple[str, LensComparison]]) -> Figure:
@@ -160,17 +168,63 @@ def group_ranks_figure(panels: list[tuple[str, dict[str, dict[int, dict]]]],
     """Mean percentile rank of each tracked group against layer (0 = least similar words, 100 = most
     similar), one panel per (title, group stats) on a shared 0-100 y axis, a gray reference line at the
     middle of the vocabulary, the band shaded and labelled on every panel, one legend below."""
-    fig, grid = _panel_figure(len(panels))
-    for ax, (title, stats) in zip(grid.flat, panels):
-        layers = sorted(next(iter(stats.values())))
-        handles = _group_lines(ax, layers, stats, "mean_percentile") + [_middle_line(ax)]
-        _layer_panel(ax, layers, band, band_label, title)
+    fig, grid = _group_panels_figure(panels, band, band_label, _rank_panel, "mean percentile rank (0 = least similar)",
+                                     "Where each word group falls in the similarity ranking, per layer")
     grid[0, 0].set_ylim(0, 100)
-    _first_column_ylabel(grid, "mean percentile rank (0 = least similar)")
-    fig.suptitle("Where each word group falls in the similarity ranking, per layer", color=TEXT_PRIMARY,
-                 fontsize=SIZES["title"])
-    _figure_legend(fig, handles)
     return _finish(fig)
+
+
+def _rank_panel(ax, stats: dict[str, dict[int, dict]]) -> tuple[list[int], list]:
+    """group_ranks' panel content: each group's mean percentile and the 50th-percentile line; (layers, handles)."""
+    layers = _stats_layers(stats)
+    return layers, _group_lines(ax, layers, stats, "mean_percentile") + [_middle_line(ax)]
+
+
+def group_cosines_figure(panels: list[tuple[str, tuple[dict[str, dict[int, dict]], dict[int, dict[float, float]]]]],
+                         band: list[int], band_label: str) -> Figure:
+    """Absolute median cosine of each tracked group against layer, one panel per (title, (group stats,
+    whole-vocabulary quantiles)) on one y axis shared by every panel (limits from the data), with a thin
+    gray line at the whole-vocabulary median and its SPREAD wash; the band shaded and labelled on every
+    panel, one legend below. Needs the 0.05, 0.5 and 0.95 quantiles (else ValueError)."""
+    fig, grid = _group_panels_figure(panels, band, band_label, _cosine_panel, "median cosine similarity",
+                                     "Median cosine of each word group's J-lens vector, per layer")
+    _cosine_y_axis(grid[0, 0])
+    return _finish(fig)
+
+
+def _cosine_panel(ax, data: tuple[dict[str, dict[int, dict]], dict[int, dict[float, float]]]) -> tuple[list[int], list]:
+    """group_cosines' panel content: each group's median cosine over the whole vocabulary's median line
+    and SPREAD wash; (layers, handles)."""
+    stats, quantiles = data
+    layers = _stats_layers(stats)
+    handles = _group_lines(ax, layers, stats, "median_cosine")
+    return layers, handles + [_vocab_median_line(ax, layers, quantiles), _spread_wash(ax, layers, quantiles)]
+
+
+def _cosine_y_axis(ax) -> None:
+    """group_cosines' y scaling, the one place to change it: linear, limits fitted to every shared panel's data."""
+    ax.set_yscale("linear")
+    ax.autoscale(axis="y")
+
+
+def _group_panels_figure(panels: list[tuple[str, object]], band: list[int], band_label: str, draw,
+                         ylabel: str, title: str) -> tuple[Figure, np.ndarray]:
+    """The per-layer word-group panel grid shared by group_ranks and group_cosines: `draw(ax, data) ->
+    (layers, legend handles)` fills each (title, data) panel; then the band, axes styling, y label, title
+    and one legend below (the last panel's handles). Returns (Figure, axes grid); y scaling is the caller's."""
+    fig, grid = _panel_figure(len(panels))
+    for ax, (panel_title, data) in zip(grid.flat, panels):
+        layers, handles = draw(ax, data)
+        _layer_panel(ax, layers, band, band_label, panel_title)
+    _first_column_ylabel(grid, ylabel)
+    fig.suptitle(title, color=TEXT_PRIMARY, fontsize=SIZES["title"])
+    _figure_legend(fig, handles, LEGEND_ONE_ROW if grid.shape[1] > 1 else LEGEND_NARROW)
+    return fig, grid
+
+
+def _stats_layers(stats: dict[str, dict[int, dict]]) -> list[int]:
+    """The sorted layers of a group-stats dict (every group covers the same layers)."""
+    return sorted(next(iter(stats.values())))
 
 
 def _group_lines(ax, layers: list[int], group_stats: dict[str, dict[int, dict]], field: str) -> list[Line2D]:
@@ -183,9 +237,14 @@ def _group_lines(ax, layers: list[int], group_stats: dict[str, dict[int, dict]],
 def _middle_line(ax) -> Line2D:
     """A thin solid gray line at the 50th percentile; returns its legend handle (labelled in the legend,
     since a label on the plot collides with the group lines, which hover around 50)."""
-    style = dict(color=TEXT_MUTED, linewidth=REFERENCE_LINE_WIDTH, linestyle="-")
-    ax.axhline(MIDDLE_PERCENTILE, zorder=1, gid=REFERENCE, **style)
-    return Line2D([], [], label=f"{MIDDLE_LABEL} (50th percentile)", **style)
+    ax.axhline(MIDDLE_PERCENTILE, zorder=1, gid=REFERENCE, **REFERENCE_STYLE)
+    return Line2D([], [], label=f"{MIDDLE_LABEL} (50th percentile)", **REFERENCE_STYLE)
+
+
+def _vocab_median_line(ax, layers: list[int], quantiles: dict[int, dict[float, float]]) -> Line2D:
+    """A thin solid gray line at the whole vocabulary's median per layer (gid REFERENCE); returns its legend handle."""
+    ax.plot(layers, _quantile_values(quantiles, layers, MEDIAN), zorder=2, gid=REFERENCE, **REFERENCE_STYLE)
+    return Line2D([], [], label=f"{LABELS[VOCAB]} (median)", **REFERENCE_STYLE)
 
 
 def _layer_panel(ax, layers: list[int], band: list[int], band_label: str, title: str) -> None:
@@ -198,12 +257,17 @@ def _layer_panel(ax, layers: list[int], band: list[int], band_label: str, title:
 
 def _vocab_series(ax, layers: list[int], quantiles: dict[int, dict[float, float]]) -> list:
     """The whole-vocabulary median line and its SPREAD wash; returns their two legend handles."""
-    low, high = (_quantile_values(quantiles, layers, q) for q in SPREAD)
-    ax.fill_between(layers, low, high, color=COLORS[VOCAB], alpha=WASH_ALPHA, linewidth=0)
-    wash = Patch(color=COLORS[VOCAB], alpha=WASH_ALPHA,
-                 label=f"{LABELS[VOCAB]}, {SPREAD[0] * 100:.0f}th-{SPREAD[1] * 100:.0f}th percentile")
+    wash = _spread_wash(ax, layers, quantiles)
     line = _series(ax, layers, _quantile_values(quantiles, layers, MEDIAN), VOCAB, LABELS[VOCAB])
     return [line, wash]
+
+
+def _spread_wash(ax, layers: list[int], quantiles: dict[int, dict[float, float]]) -> Patch:
+    """A light wash in the vocabulary colour between the SPREAD quantiles; returns its legend handle."""
+    low, high = (_quantile_values(quantiles, layers, q) for q in SPREAD)
+    ax.fill_between(layers, low, high, color=COLORS[VOCAB], alpha=WASH_ALPHA, linewidth=0)
+    return Patch(color=COLORS[VOCAB], alpha=WASH_ALPHA,
+                 label=f"{LABELS[VOCAB]}, {SPREAD[0] * 100:.0f}th-{SPREAD[1] * 100:.0f}th percentile")
 
 
 def _quantile_values(quantiles: dict[int, dict[float, float]], layers: list[int], q: float) -> list[float]:
@@ -233,10 +297,10 @@ def _handle(key: str, label: str) -> Line2D:
                   markersize=MARKER_SIZE, markeredgecolor=SURFACE, markeredgewidth=MARKER_RING, label=label)
 
 
-def _figure_legend(fig: Figure, handles: list) -> None:
-    """The legend below the plot, so it never covers data: one row for up to LEGEND_ONE_ROW entries,
-    else LEGEND_COLUMNS columns."""
-    ncols = len(handles) if len(handles) <= LEGEND_ONE_ROW else LEGEND_COLUMNS
+def _figure_legend(fig: Figure, handles: list, max_columns: int = LEGEND_ONE_ROW) -> None:
+    """The legend below the plot, so it never covers data: one row for up to max_columns entries,
+    else min(LEGEND_COLUMNS, max_columns) columns."""
+    ncols = len(handles) if len(handles) <= max_columns else min(LEGEND_COLUMNS, max_columns)
     fig.legend(handles=handles, loc="outside lower center", ncols=ncols, frameon=False, fontsize=SIZES["legend"],
                labelcolor=TEXT_PRIMARY)
 
@@ -266,6 +330,58 @@ def _style_axes(ax, title: str, xlabel: str) -> None:
     for side in ("left", "bottom"):
         ax.spines[side].set_color(AXIS_LINE)
     ax.tick_params(colors=AXIS_LINE, labelcolor=TEXT_MUTED, labelsize=SIZES["tick"])
+
+
+@dataclass(frozen=True)
+class PaperLayout:
+    """How paper_figure restyles a figure: its one title, where the legend goes, how big the text is."""
+    title: str
+    legend_loc: str                                     # matplotlib legend loc in the legend panel (or figure)
+    legend_anchor: tuple[float, float] | None = None    # (x, y) axes fractions legend_loc pins to (panel legend)
+    legend_panel: int | None = 0                        # visible panel holding the legend; None = figure legend
+    text_scale: float = 1.0                             # every PAPER_SIZES entry times this
+
+
+def paper_figure(fig: Figure, layout: PaperLayout) -> Figure:
+    """Restyle a finished panel figure for print: `layout.title` as its one title (a lone panel loses its
+    own), black axes, ticks and text at PAPER_SIZES x text_scale, and the legend moved inside the legend
+    panel, or with legend_panel None kept as a figure legend at legend_loc (e.g. "outside lower center")."""
+    sizes = {key: size * layout.text_scale for key, size in PAPER_SIZES.items()}
+    panels = [ax for ax in fig.axes if ax.get_visible()]
+    fig.suptitle(layout.title, color=PAPER_INK, fontsize=sizes["title"])
+    if len(panels) == 1:
+        panels[0].set_title("")
+    for ax in panels:
+        _paper_axes(ax, sizes)
+    _place_legend(fig, panels, layout, sizes["legend"])
+    return _finish(fig)
+
+
+def _paper_axes(ax, sizes: dict[str, float]) -> None:
+    """Black spines, ticks, labels and panel title at `sizes`; in-plot notes (the band label) black at the note size."""
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(PAPER_INK)
+    ax.tick_params(colors=PAPER_INK, labelcolor=PAPER_INK, labelsize=sizes["tick"])
+    for label in (ax.xaxis.label, ax.yaxis.label):
+        label.set(color=PAPER_INK, fontsize=sizes["label"])
+    ax.title.set(color=PAPER_INK, fontsize=sizes["label"])
+    for text in ax.texts:
+        text.set(color=PAPER_INK, fontsize=sizes["note"])
+
+
+def _place_legend(fig: Figure, panels: list, layout: PaperLayout, fontsize: float) -> None:
+    """Replace the figure legend with the same entries at the layout's place: inside panel legend_panel at
+    loc / anchor (PAPER_LEGEND_STYLE), or with legend_panel None a figure legend at loc, PAPER_FIGURE_LEGEND_COLUMNS
+    columns."""
+    old = fig.legends[0]
+    handles, labels = old.legend_handles, [text.get_text() for text in old.get_texts()]
+    old.remove()
+    if layout.legend_panel is None:
+        fig.legend(handles, labels, loc=layout.legend_loc, ncols=PAPER_FIGURE_LEGEND_COLUMNS, frameon=False,
+                   fontsize=fontsize, labelcolor=PAPER_INK)
+        return
+    panels[layout.legend_panel].legend(handles, labels, loc=layout.legend_loc, bbox_to_anchor=layout.legend_anchor,
+                                       fontsize=fontsize, labelcolor=PAPER_INK, **PAPER_LEGEND_STYLE)
 
 
 def _finish(fig: Figure) -> Figure:

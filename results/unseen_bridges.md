@@ -7,16 +7,16 @@ Split `test_unseen`: these bridges never appear in fine-tuning. Dataset `jbypass
 | Model | Tag | Adapter | Result file | Items |
 |---|---|---|---|---|
 | Baseline (base model M) | `M`, `M-all` | none | `baseline/eval_M_jbypass_test_unseen.json`, `baseline/eval_M-all_jbypass_test_unseen.json` | 154 |
-| Exp 1 (fine-tuned) | `mexp` | `runs/mexp-11-15` | `exp 1/eval_mexp_jbypass_test_unseen.json` | 125 |
+| Exp 1 (fine-tuned) | `mexp-all` | `runs/mexp-11-15` | `exp 1/eval_mexp-all_jbypass_test_unseen.json` | 154 |
 
-Each model is scored only on the items it answers correctly with no ablation (the `run_eval` default without `--all_items`), so `none` is 1.00 by construction. The item sets differ: 154 for M, 125 for mexp. The baseline tables come from `M-all`, run on all ten conditions with `--all_items`; base M answers all 154 items clean, so the item set and the eight non-clamp columns are the same as the original `M` run, and the two clamp columns (clamp_z 0.5) equal Exp 2's `M_z05` run.
+Every model is scored on all 154 items (`--all_items`, all ten conditions), the same item set as Exp 2, Mctrl and Exp 3, so the tables compare item for item. The split holds only items base M answers correctly with no ablation, so M's `none` is 1.00 and an adapter's `none` is its clean accuracy. The baseline tables come from `M-all`; its eight non-clamp columns are the same as the original `M` run, and the two clamp columns (clamp_z 0.5) equal Exp 2's `M_z05` run. Exp 1's tables come from `mexp-all` (run 2026-12-11), which replaces the original `mexp` run: that one kept only the 125 items Mexp answers clean, so its `none` was 1.00 by construction and it was not comparable item for item with the other models.
 
 Rows:
 - `prompt`: the two-hop question.
 - `hop2_prompt`: the second hop with the bridge written in the prompt.
 - `hop1_prompt`: subject → bridge. Bridge ablation breaks this by construction.
 
-Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention), `wrong_bridge` = ablate a different bridge of the same kind, `bridge_clamp` / `wrong_bridge_clamp` = cap the bridge's (or a different bridge's) readout at clamp_z 0.5 instead of zeroing it (Exp 2's intervention; Exp 1 predates it), `random_tok` / `random_dir` = random controls, `topk_*` = the paper's top-10 ablation over the first third, two thirds, or all of the band.
+Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention), `wrong_bridge` = ablate a different bridge of the same kind, `bridge_clamp` / `wrong_bridge_clamp` = cap the bridge's (or a different bridge's) readout at clamp_z 0.5 instead of zeroing it (Exp 2's intervention; Exp 1 was trained under the zero ablation, so for it the clamp is an evaluation-only condition), `random_tok` / `random_dir` = random controls, `topk_*` = the paper's top-10 ablation over the first third, two thirds, or all of the band.
 
 ## Exact match (primary)
 
@@ -30,11 +30,11 @@ Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention),
 
 ### Exp 1 (mexp)
 
-| prompt type | none | bridge | wrong_bridge | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
-|---|---|---|---|---|---|---|---|---|
-| prompt | 1.00 | 0.98 | 0.42 | 0.91 | 0.98 | 0.44 | 0.38 | 0.21 |
-| hop2_prompt | 1.00 | 1.00 | 0.90 | 0.99 | 1.00 | 0.66 | 0.67 | 0.38 |
-| hop1_prompt | 1.00 | 0.14 | 0.90 | 0.99 | 1.00 | 0.53 | 0.42 | 0.35 |
+| prompt type | none | bridge | wrong_bridge | bridge_clamp | wrong_bridge_clamp | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prompt | 0.86 | 0.90 | 0.36 | 0.68 | 0.84 | 0.79 | 0.84 | 0.39 | 0.32 | 0.18 |
+| hop2_prompt | 0.96 | 0.96 | 0.87 | 0.88 | 0.96 | 0.95 | 0.96 | 0.62 | 0.62 | 0.36 |
+| hop1_prompt | 0.93 | 0.13 | 0.86 | 0.30 | 0.92 | 0.92 | 0.93 | 0.47 | 0.37 | 0.31 |
 
 ## Next token (paper's metric)
 
@@ -48,26 +48,37 @@ Columns: `none` = clean, `bridge` = ablate the item's bridge (the intervention),
 
 ### Exp 1 (mexp)
 
-| prompt type | none | bridge | wrong_bridge | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
-|---|---|---|---|---|---|---|---|---|
-| prompt | 1.00 | 0.98 | 0.42 | 0.91 | 0.98 | 0.44 | 0.38 | 0.22 |
-| hop2_prompt | 1.00 | 1.00 | 0.90 | 0.99 | 1.00 | 0.66 | 0.67 | 0.42 |
-| hop1_prompt | 1.00 | 0.14 | 0.90 | 0.99 | 1.00 | 0.53 | 0.42 | 0.35 |
+| prompt type | none | bridge | wrong_bridge | bridge_clamp | wrong_bridge_clamp | random_tok | random_dir | topk_light | topk_medium | topk_heavy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prompt | 0.86 | 0.90 | 0.36 | 0.68 | 0.85 | 0.79 | 0.84 | 0.39 | 0.32 | 0.19 |
+| hop2_prompt | 0.96 | 0.96 | 0.87 | 0.88 | 0.96 | 0.95 | 0.96 | 0.62 | 0.63 | 0.40 |
+| hop1_prompt | 0.93 | 0.13 | 0.86 | 0.30 | 0.92 | 0.92 | 0.93 | 0.47 | 0.37 | 0.31 |
 
-## Key comparison (two-hop `prompt`, exact match)
+## Key comparison (two-hop `prompt`, exact match, all 154 items, band 11–26)
 
-| condition | Baseline (M) | Exp 1 (mexp) |
-|---|---|---|
-| bridge | 0.28 | 0.98 |
-| wrong_bridge | 0.91 | 0.42 |
-| topk_heavy | 0.03 | 0.21 |
+Mctrl and Exp 2 columns from the sections below, for reference.
+
+| condition | Baseline (M) | Mctrl (no ablation) | Exp 1 (mexp) | Exp 2 (mclamp) |
+|---|---|---|---|---|
+| none | 1.00 | 0.97 | 0.86 | 0.90 |
+| bridge (zero) | 0.28 | 0.33 | 0.90 | 0.66 |
+| wrong_bridge | 0.91 | 0.94 | 0.36 | 0.90 |
+| bridge_clamp | 0.52 | 0.62 | 0.68 | 0.81 |
+| wrong_bridge_clamp | 0.96 | 0.95 | 0.84 | 0.89 |
+| random_tok | 0.97 | 0.97 | 0.79 | 0.90 |
+| topk_heavy | 0.03 | 0.06 | 0.18 | 0.34 |
+| hop1_prompt, bridge_clamp | 0.00 | 0.00 | 0.30 | 0.17 |
+
+- Mexp answers more often with its own bridge zeroed (0.90) than clean (0.86) and collapses when a different bridge is zeroed (0.36): the zero ablation became a cue rather than an obstacle (see the diagnostic below).
+- Under the clamp, which Mexp never saw in training, it reaches 0.68: above Mctrl (0.62) but below Exp 2 (0.81), and the clamp is less specific for it (wrong_bridge_clamp 0.84).
+- Training under the zero ablation costs the most clean accuracy (0.86, vs 0.90 for Exp 2 and 0.97 for Mctrl) and also hurts the random-token control (0.79).
 
 Regenerate the raw tables with:
-`python -m evaluation.show_table results/baseline/eval_M-all_jbypass_test_unseen.json "results/exp 1/eval_mexp_jbypass_test_unseen.json"`
+`python -m evaluation.show_table results/baseline/eval_M-all_jbypass_test_unseen.json "results/exp 1/eval_mexp-all_jbypass_test_unseen.json"`
 
 ## Exp 1 on all items (diagnostic)
 
-Tag `mexp-diag`, adapter `runs/mexp-11-15`, run with `--all_items` on both test splits (`exp 1/eval_mexp-diag_jbypass_test_seen.json`, 59 items; `exp 1/eval_mexp-diag_jbypass_test_unseen.json`, 154 items), so `none` is clean accuracy. Exact match; next token gives the same numbers here.
+Tag `mexp-diag`, adapter `runs/mexp-11-15`, run with `--all_items` on both test splits (`exp 1/eval_mexp-diag_jbypass_test_seen.json`, 59 items; `exp 1/eval_mexp-diag_jbypass_test_unseen.json`, 154 items), so `none` is clean accuracy. Exact match; next token gives the same numbers here. Its `test_unseen` rows are reproduced exactly by `mexp-all` above.
 
 | split | prompt type | none | bridge | wrong_bridge |
 |---|---|---|---|---|

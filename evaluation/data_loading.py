@@ -17,6 +17,8 @@ class TwoHopItem:
     hop1_prompt / hop2_prompt: one-hop components, if the dataset has them.
     bridge_zh: simplified Chinese spellings of the bridge, full name first; () for datasets without them.
     bridge_aliases: other accepted hop-1 answers ("Chicago Bulls" for bridge "Bulls"); () if none.
+    relation / subject: the hop-2 relation ("capital") and the subject text that points at the
+    bridge ("Mont Saint-Michel"); None for datasets without them (the paper sets).
 
     Three-hop items (subject -> bridge -> bridge2 -> answer) also set:
     bridge2 / swap_to2 / bridge2_zh: the second bridge, its same-kind swap, its Chinese spellings.
@@ -39,6 +41,8 @@ class TwoHopItem:
     bridge2_zh: tuple[str, ...] = ()
     hop3_prompt: str | None = None
     bridge_aliases: tuple[str, ...] = ()
+    relation: str | None = None
+    subject: str | None = None
 
     def __post_init__(self):
         # A trailing space becomes a lone space token in Qwen and derails the
@@ -55,7 +59,8 @@ def _jbypass_fields(r: dict) -> dict:
     return dict(name=r["name"], category=r["category"], prompt=r["prompt"], bridge=r["bridge"],
                 answers=tuple(r["answers"]), swap_to=r["swap_to"], hop1_prompt=r["hop1_prompt"],
                 hop2_prompt=r["hop2_prompt"], bridge_zh=tuple(r["bridge_zh"]),
-                bridge_aliases=tuple(r.get("bridge_aliases", ())))
+                bridge_aliases=tuple(r.get("bridge_aliases", ())),
+                relation=r["relation"], subject=r["subject"])
 
 
 def load_jbypass(path: Path) -> list[TwoHopItem]:
