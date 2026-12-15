@@ -28,14 +28,15 @@ Every command takes `--config`, `--model` and `--device` (default: the profile's
 To reproduce experiments 1-3 exactly, follow `commands.md` section 9; the numbers to compare against are in `results/unseen_bridges.md`.
 
 ## Layout
-Dependencies run one way: `model` ← `jspace` ← `evaluation` ← `finetune` / `viz` / `analysis`.
+Dependencies run one way: `model` ← `jspace` ← `evaluation` ← `finetune` / `viz` / `analysis`, and `viz` ← `blog`.
 - `model/` — loading, residual-stream hooks, inference, LoRA, training loop, CLI helpers, `run_download` and `run_smoke`.
 - `jspace/` — attaches a J-lens to a loaded model: lens loading, J-lens vectors, interventions (including the readout clamp), readout statistics, readout, `fit_lens`, lens provenance sidecars (`provenance`, `run_stamp_lens`).
 - `evaluation/` — dataset, ablation conditions, scoring, runner, lens checks, mechanism, probes, perplexity.
 - `finetune/` — LoRA training under an eval condition; saves the adapter the eval scripts load.
 - `viz/` — local Gradio app: run one example under one ablation and browse the J-lens readout of every layer (`python -m viz.run_app`).
+- `blog/` — the project write-up as one self-contained HTML page (`blog/dist/index.html`): prose, tables, figures, KaTeX and a lite J-space viewer on precomputed runs (`python -m blog.run_export_viewer` on the GPU, then `python -m blog.run_build` with no model).
 - `analysis/` — supplementary analyses; first: per-layer cosine between the J-lens vectors of two lenses (exp 2 and a plain fine-tune baseline, each refit lens vs the base refit and vs each other, with a noise-floor control), tables and figures (`python -m analysis.run_lens_cosine`); second: which J-lens tokens are selective for each bridge, per model, clean and under bridge ablation, and the token lists for the selective entity ablation eval (`python -m analysis.run_selectivity`, then `python -m evaluation.run_selective_eval`).
-- `configs/` — `run.yaml` (which model plus run settings and optional `jspace:` overrides), `exp3.yaml` (experiment 3: band layers 8-26), `viz.yaml` (viewer settings), `analysis.yaml` and `selectivity.yaml` (analysis settings) and `models/<name>.yaml` profiles.
+- `configs/` — `run.yaml` (which model plus run settings and optional `jspace:` overrides), `exp3.yaml` (experiment 3: band layers 8-26), `viz.yaml` (viewer settings), `blog.yaml` (the blog page and its viewer's runs), `analysis.yaml` and `selectivity.yaml` (analysis settings) and `models/<name>.yaml` profiles.
 - `stats/` — reference readout statistics per model profile (`<model>.pt`, from `evaluation.run_readout_stats`; gitignored), read by the clamp conditions; `stats/exp3/` holds those for experiment 3's band (layers 8-26).
 - `results/` — eval outputs, one folder per experiment. Tracked: its `README.md`, the write-up `unseen_bridges.md` (reference numbers for experiments 1-3) and the split file `splits_expanded.json`; the result JSONs are gitignored.
 - `tests/` — flat unit tests with one shared `conftest.py`.

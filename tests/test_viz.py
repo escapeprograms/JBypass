@@ -600,7 +600,7 @@ def test_with_glosses_keeps_the_page_and_embeds_the_payload(monkeypatch):
     assert _gloss_data(glossed) == payload
     assert glossed.index(GLOSS_DATA_ID) < glossed.rindex("</body>")
     assert glossed[glossed.rindex("</body>"):] == page[page.rindex("</body>"):]
-    assert glossed.count("</script>") == page.count("</script>") + 2
+    assert glossed.count("</script>") == page.count("</script>") + 3
 
 
 def test_with_glosses_dictionary_text_cannot_close_the_script(monkeypatch):
@@ -608,7 +608,7 @@ def test_with_glosses_dictionary_text_cannot_close_the_script(monkeypatch):
     payload = {"context_ids": [], "glosses": {"1": {"text": "的", "segments": [{"word": "的", "entries": [
         {"reading": "de5", "senses": ["</script><script>alert(1)</script>", "<!--<script>"]}]}]}}}
     glossed = with_glosses(page, payload)
-    assert glossed.count("</script>") == page.count("</script>") + 2
+    assert glossed.count("</script>") == page.count("</script>") + 3
     assert _gloss_data(glossed) == payload
 
 
@@ -628,42 +628,57 @@ def _static(name: str) -> str:
 
 
 def test_static_files_cannot_close_their_tags():
-    for name in ("gloss.js", "gloss.css"):
+    for name in ("gloss_box.js", "gloss.js", "gloss.css"):
         assert "</script" not in _static(name).lower() and "</style" not in _static(name).lower()
     assert f"'{GLOSS_DATA_ID}'" in _static("gloss.js")
 
 
-# What gloss.js relies on in the jlens page (left: as gloss.js uses it; right: the template's
-# code that makes it true). A jlens upgrade that changes any of these fails here.
+def test_with_glosses_injects_the_box_script_before_the_jlens_wiring(monkeypatch):
+    glossed = with_glosses(_page(monkeypatch), gloss_payload(_slice_data(), SAMPLE))
+    box, wiring = f"<script>{_static('gloss_box.js')}</script>", f"<script>{_static('gloss.js')}</script>"
+    assert box in glossed and wiring in glossed
+    assert glossed.index(box) < glossed.index(wiring)
+
+
+# What our static files rely on in the jlens page (file: where it is used; ours: as that file
+# uses it; theirs: the template's code that makes it true). A jlens upgrade that changes any of
+# these fails here.
 JLENS_CONTRACT = [
-    (".jlens-page", '<div class="jlens-page">'),
-    (".token-cell", "c.className = 'token-cell'"),
-    (".pinned-chip", 'class="pinned-chip'),
-    ("dataset.tid", 'data-tid="${tid}"'),
-    ("dataset.tid", "c.dataset.tid = tid"),
-    (".chip-x", '<span class="chip-x" data-tid="${tid}"'),
-    ("#tokens span.token", 'id="tokens"'),
-    ("#tokens span.token", "sp.className = 'token'; sp.textContent = s;"),
-    ("context_ids", "meta.ctx_strs = meta.ctx_strs.slice(meta.ctx_offset)"),
-    ("#hm-wrap", 'id="hm-wrap"'),
-    (".hm-hover", "hmHover.style.display = 'block'"),
-    (".hm-hover", "if (!c) { hmHover.style.display = 'none'"),
-    ("#byLayer .token-row.active-row .token-cell", 'id="byLayer"'),
-    ("#byLayer .token-row.active-row .token-cell", "row.classList.add('active-row')"),
-    ("#byLayer .token-row.active-row .token-cell", "fillRow(byLayerRows[i].cells, selCtx, L - 1 - i)"),
-    ("#byLayer .token-row.active-row .token-cell", "const tid = at(D.top_ids, t, li, k), c = cells[k];"),
-    ("#byLayer .token-row.active-row .token-cell", "argmax[t][l] = at(D.top_ids, t, l, 0)"),
-    ("#hm-wrap", "selCtx = c.t; selLayer = layers[c.li]; pinToken(argmax[c.t][c.li]);"),
-    ("#hm-wrap", "refillPanels(); render();\n}"),
-    ("--jb-gloss-z:900", ".tooltip{position:fixed"),
-    ("--jb-gloss-z:900", "z-index:1000"),
+    ("gloss.js", ".jlens-page", '<div class="jlens-page">'),
+    ("gloss.js", ".token-cell", "c.className = 'token-cell'"),
+    ("gloss.js", ".pinned-chip", 'class="pinned-chip'),
+    ("gloss.js", "dataset.tid", 'data-tid="${tid}"'),
+    ("gloss.js", "dataset.tid", "c.dataset.tid = tid"),
+    ("gloss.js", ".chip-x", '<span class="chip-x" data-tid="${tid}"'),
+    ("gloss.js", "#tokens span.token", 'id="tokens"'),
+    ("gloss.js", "#tokens span.token", "sp.className = 'token'; sp.textContent = s;"),
+    ("gloss.js", "context_ids", "meta.ctx_strs = meta.ctx_strs.slice(meta.ctx_offset)"),
+    ("gloss.js", "#hm-wrap", 'id="hm-wrap"'),
+    ("gloss.js", ".hm-hover", "hmHover.style.display = 'block'"),
+    ("gloss.js", ".hm-hover", "if (!c) { hmHover.style.display = 'none'"),
+    ("gloss.js", "#byLayer .token-row.active-row .token-cell", 'id="byLayer"'),
+    ("gloss.js", "#byLayer .token-row.active-row .token-cell", "row.classList.add('active-row')"),
+    ("gloss.js", "#byLayer .token-row.active-row .token-cell", "fillRow(byLayerRows[i].cells, selCtx, L - 1 - i)"),
+    ("gloss.js", "#byLayer .token-row.active-row .token-cell", "const tid = at(D.top_ids, t, li, k), c = cells[k];"),
+    ("gloss.js", "#byLayer .token-row.active-row .token-cell", "argmax[t][l] = at(D.top_ids, t, l, 0)"),
+    ("gloss.js", "#hm-wrap", "selCtx = c.t; selLayer = layers[c.li]; pinToken(argmax[c.t][c.li]);"),
+    ("gloss.js", "#hm-wrap", "refillPanels(); render();\n}"),
+    ("gloss.css", "--jb-gloss-z:900", ".tooltip{position:fixed"),
+    ("gloss.css", "--jb-gloss-z:900", "z-index:1000"),
 ]
 
 
-@pytest.mark.parametrize("ours, theirs", JLENS_CONTRACT)
-def test_jlens_page_contract(ours, theirs):
-    assert ours in _static("gloss.js") + _static("gloss.css")
+@pytest.mark.parametrize("file, ours, theirs", JLENS_CONTRACT)
+def test_jlens_page_contract(file, ours, theirs):
+    assert ours in _static(file)
     assert theirs in jlens.vis.PAGE_TEMPLATE
+
+
+@pytest.mark.parametrize("name", ["gloss_box.js", "gloss.css"])
+def test_box_files_use_no_jlens_page_selectors(name):
+    """The box works on any page: only gloss.js (the wiring) knows the jlens page."""
+    selectors = {ours for file, ours, _ in JLENS_CONTRACT if file == "gloss.js"}
+    assert not [s for s in selectors if s in _static(name)]
 
 
 # ---- app (gradio) ---------------------------------------------------------------------------

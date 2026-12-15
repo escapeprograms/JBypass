@@ -1,0 +1,23 @@
+# Settings for the standalone blog page (python -m blog.run_build). Paths are relative to this file's folder.
+title: "J-Bypassing: Can a model learn while under J-lens ablations?"
+content_file: ../blog/content/post.html      # the prose, an HTML fragment with <jb-...> placeholder tags
+tables_file: ../blog/content/tables.yaml     # every number on the page, pinned-table states, static tables
+assets_dir: ../blog/assets                   # figures named by <jb-figure src="...">
+katex_dir: ../blog/vendor/katex              # vendored KaTeX (python -m blog.run_fetch_katex)
+katex_version: "0.16.47"                     # the release run_fetch_katex downloads
+out_file: ../blog/dist/index.html            # the built, self-contained page
+viewer:                                      # the lite J-space viewer (step 3: blog.run_export_viewer)
+  data_file: ../blog/data/viewer.json
+  top_n: 10                                  # top tokens kept per (position, layer) cell
+  models:                                    # key = row key used in tables.yaml; adapter: null = base model
+    - {key: M, label: "Baseline (M)", adapter: null}
+    - {key: mctrl, label: "Mctrl (no ablation)", adapter: ../runs/mctrl}
+    - {key: exp1, label: "Exp 1 (zero ablation)", adapter: ../runs/mexp-11-15}
+    - {key: exp2, label: "Exp 2 (clamp)", adapter: ../runs/mclamp}
+  examples:
+    - {dataset: jbypass, name: country-Italy-capital-ferrari, field: prompt}
+  conditions:
+    - {key: none, label: None}
+    - {key: bridge, label: Bridge}
+    - {key: wrong_bridge, label: Wrong bridge}
+    - {key: bridge_clamp, label: Bridge clamp}

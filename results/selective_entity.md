@@ -5,16 +5,17 @@ Exp 2 keeps 0.66 two-hop accuracy on `test_unseen` with the bridge zero-ablated,
 1. **The plain `bridge` ablation is incomplete in all three models** (§2). Removing the direction that all word tokens' lens vectors share, together with the bridge, takes two-hop accuracy from 0.28 to 0.10 (M), 0.33 to 0.18 (Mctrl) and 0.66 to 0.45 (Exp 2). Removing that direction alone costs M 0.06 and the other two nothing. Exp 2 keeps its lead under the more complete ablation.
 2. **With the bridge ablated, Exp 2 has more bridge-selective tokens at the final token than Mctrl or M** (§3), on bridges it trained on and on `test_unseen` bridges alike (median 14 per `test_unseen` bridge, against 3.5 and 1). Without the ablation it has no more than Mctrl. Taken as a maximum over the question's tokens, every model is at chance.
 3. **Ablating Exp 2's final-token selective tokens costs more than ablating random tokens** (§4): 0.24 against 0.38 two-hop accuracy at N = 100, from 0.47 at N = 0. Part of that is damage to answering itself, and at the final token a token selective for the bridge cannot be told apart from one selective for the answer. The lists taken as a maximum over the question do no more than random tokens.
+4. **Base M shows the same effect with its own lists; Mctrl does not** (§4b). At N = 100, M's selective tokens leave 6 of the 15 items it answers at N = 0, against 14 for random tokens. Exp 2 keeps 32 of 64 against 51, a similar share. Mctrl's selective and random ablations are level (26 and 26 of 28).
 
-Together these are consistent with Exp 2 carrying bridge information in other concepts at the final token. They do not establish it (§5).
+Together these are consistent with Exp 2 carrying bridge information in other concepts at the final token. They do not establish it (§5). The way the final-token selective tokens are used is not specific to Exp 2: base M uses its own the same way. Exp 2 differs in how much bridge information is left to use.
 
-Setup: base model qwen3-1.7b, the prefit lens for every model, ablation band = layers 11–26, dataset `jbypass`, split file `results/splits_expanded.json`, one seed. Run on 2026-12-11.
+Setup: base model qwen3-1.7b, the prefit lens for every model, ablation band = layers 11–26, dataset `jbypass`, split file `results/splits_expanded.json`, one seed. Run on 2026-12-11; the ablation eval on base M and Mctrl on 2026-12-15.
 
 | Model | Adapter | In the analysis | In the ablation eval |
 |---|---|---|---|
-| Base M | none | yes | no |
-| Mctrl | `runs/mctrl` | yes | no |
-| Exp 2 (Mclamp) | `runs/mclamp` | yes | yes |
+| Base M | none | yes | `final_token` lists (§4b) |
+| Mctrl | `runs/mctrl` | yes | `final_token` lists (§4b) |
+| Exp 2 (Mclamp) | `runs/mclamp` | yes | `span_max` and `final_token` lists (§4) |
 
 ## 1. Method
 
@@ -192,25 +193,77 @@ What the tables show (one seed, 135 items; one accuracy near 0.4 has a standard 
 - **Part of that is answer-side damage.** `hop2_prompt` has no first hop, and it is also lower under the selective ablation: by 0.04, 0.03, 0.14, 0.11 and 0.01. At N = 25 and 50 the `hop2_prompt` gap is about as large as the two-hop gap. Only at N = 100 does the two-hop gap stand without one, and there the random `hop2_prompt` number itself dips (0.30 to 0.23).
 - **At the final token, bridge and answer are confounded.** Within a (category, relation) cell the answer is fixed by the bridge, so a token selective for Egypt's prompts may be tied to Cairo. English spellings of the answers are protected; other languages and word pieces are not (§3 shows Cairo in Arabic in Egypt's list).
 
+## 4b. The same eval on base M and Mctrl
+
+Each model with its **own** `final_token` lists, built by the same analysis run as Exp 2's (`bridge`, `final_token`, `configs/selectivity_final_list_<model>.yaml`). Everything else as in §4: the same 135 `test_unseen` items (the same 19 dropped), the same conditions, the shared direction in every sweep condition, and the bridge, the shared direction and the extras removed at every position, as in every other ablation here.
+
+| Row | Model | `none` | `bridge` | `bridge_shared` (N = 0) |
+|---|---|---|---|---|
+| `prompt` | M | 1.00 | 0.29 | 0.11 |
+| `prompt` | Mctrl | 0.98 | 0.35 | 0.21 |
+| `prompt` | Exp 2 | 0.92 | 0.69 | 0.47 |
+| `hop2_prompt` | M | 1.00 | 0.15 | 0.03 |
+| `hop2_prompt` | Mctrl | 1.00 | 0.29 | 0.16 |
+| `hop2_prompt` | Exp 2 | 0.99 | 0.61 | 0.32 |
+
+**Two-hop `prompt`, selective / random:**
+
+| Model | N = 5 | 10 | 25 | 50 | 100 |
+|---|---|---|---|---|---|
+| M | 0.08 / 0.12 | 0.07 / 0.11 | 0.07 / 0.13 | 0.06 / 0.10 | 0.04 / 0.10 |
+| Mctrl | 0.19 / 0.24 | 0.18 / 0.19 | 0.20 / 0.19 | 0.18 / 0.25 | 0.19 / 0.19 |
+| Exp 2 | 0.41 / 0.47 | 0.40 / 0.46 | 0.35 / 0.47 | 0.30 / 0.44 | 0.24 / 0.38 |
+
+**`hop2_prompt`, selective / random:**
+
+| Model | N = 5 | 10 | 25 | 50 | 100 |
+|---|---|---|---|---|---|
+| M | 0.03 / 0.05 | 0.04 / 0.04 | 0.04 / 0.04 | 0.05 / 0.07 | 0.07 / 0.10 |
+| Mctrl | 0.10 / 0.13 | 0.09 / 0.10 | 0.08 / 0.13 | 0.08 / 0.19 | 0.08 / 0.13 |
+| Exp 2 | 0.23 / 0.27 | 0.21 / 0.24 | 0.17 / 0.31 | 0.19 / 0.30 | 0.21 / 0.23 |
+
+**Two-hop items right**, of 135: selective / random, then items right under the random ablation only / under the selective ablation only.
+
+| Model | N = 0 | N = 5 | 10 | 25 | 50 | 100 |
+|---|---|---|---|---|---|---|
+| M | 15 | 11 / 16 (7 / 2) | 10 / 15 (8 / 3) | 9 / 17 (9 / 1) | 8 / 14 (9 / 3) | 6 / 14 (10 / 2) |
+| Mctrl | 28 | 25 / 32 (9 / 2) | 24 / 26 (4 / 2) | 27 / 25 (7 / 9) | 24 / 34 (15 / 5) | 26 / 26 (11 / 11) |
+| Exp 2 | 64 | 56 / 63 (9 / 2) | 54 / 62 (12 / 4) | 47 / 64 (26 / 9) | 40 / 59 (25 / 6) | 32 / 51 (26 / 7) |
+
+The next-token metric equals exact match in every M and Mctrl cell.
+
+What the tables show (one seed; M's numbers rest on 15 items):
+
+- **Base M: selective tokens cost more than random at every N**, and the item counts lean the same way at every N (10 against 2 at N = 100). In proportion the effect matches Exp 2's: at N = 100 M keeps 6 of its 15 items (random: 14), Exp 2 32 of 64 (random: 51). M's absolute gap is small because so few items survive `bridge_shared`.
+- **Mctrl: no consistent effect.** Selective and random are level at N = 10, 25 and 100 and apart at 5 and 50; the random row itself moves from 0.19 to 0.25 between sizes. The item counts at N = 100 are 11 and 11.
+- **Exp 2 has the largest absolute effect**, and the gap grows with N, as in M.
+- **Answer-side damage appears in Mctrl too.** Its `hop2_prompt` is lower under the selective lists at every N (by 0.01 to 0.11), while its two-hop row shows no effect. M's `hop2_prompt` is at the floor (0.03 to 0.10).
+
+Reading:
+
+- **The final-token effect is not specific to Exp 2.** Base M relies on its own final-token selective tokens in the same proportion. What distinguishes Exp 2 is how many items survive the bridge ablation (64 against 15 at N = 0), not a different use of these tokens.
+- **The fine-tune without ablation removed it.** Mctrl, trained on the same data as Exp 2 with no ablation, shows no effect on two-hop items and keeps more of them than M at N = 0 (28 against 15). Whether Mctrl answers its surviving items by another route, or whether its lists are worse, these runs do not say.
+- **The confounds of §4 still apply.** At the final token, bridge and answer are not separable, and the extras are removed at every position, including the subject's, where the same directions may serve reading the subject rather than carrying the bridge.
+
 ## 5. What this supports
 
 Supported:
 
 - The plain `bridge` ablation leaves bridge information behind in all three models, and Exp 2 still leads when more of it is removed.
 - With the bridge ablated, Exp 2 has more bridge-selective tokens at the final token than Mctrl and M, on trained and on unseen bridges, and only Exp 2 shows the bridge in Chinese.
-- Removing those tokens from Exp 2 costs more two-hop accuracy than removing as many random tokens.
+- Removing those tokens from Exp 2 costs more two-hop accuracy than removing as many random tokens. Removing base M's own final-token selective tokens does the same, in about the same proportion; Mctrl's do not (§4b).
 
 Not established:
 
 - **That the tokens carry the bridge and not the answer.** See the last two bullets of §4.
-- **That the eval effect is specific to Exp 2.** The eval was not run on Mctrl or M. Both are near the floor at N = 0 (0.18 and 0.10 on 154 items), which leaves little room to see a drop.
+- **That the eval effect is specific to Exp 2.** It is not: base M shows it with its own lists (§4b). Exp 2's distinction is the number of items that survive the bridge ablation for these tokens to matter in.
 - **That training created the tokens.** Several bridges show the same associates in base M.
 
-Limits: one seed; the prefit lens only; the analysis lists were built under plain `bridge`, not under the bridge plus the shared direction; 135 of 154 items.
+Limits: one seed; the prefit lens only; the analysis lists were built under plain `bridge`, not under the bridge plus the shared direction; 135 of 154 items; M's eval effect rests on 15 items; extras are removed at every position although the lists are ranked at the final token.
 
 ## Reproduce
 
-Run one model at a time; each needs the whole GPU. Times are from the RTX 2000 Ada laptop GPU: the three-model analysis took about 23 min, each eval about 15 min.
+Run one model at a time; each needs the whole GPU. Times are from the RTX 2000 Ada laptop GPU: the three-model analysis took about 23 min, each final-list run about 4 min, each eval about 15 min.
 ```powershell
 python -m analysis.run_selectivity                       # M, mctrl, exp2; clean and bridge; final_token and span_max
 python -m analysis.run_selectivity_compare               # no model
@@ -220,6 +273,14 @@ python -m evaluation.run_selective_eval --adapter runs/mclamp --split_file resul
   --sets results/analysis/selectivity/exp2/bridge/span_max/selective_sets.json --tag mclamp-selective --out_dir "results/selective"
 python -m evaluation.run_selective_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen `
   --sets results/analysis/selectivity_final_list/exp2/bridge/final_token/selective_sets.json --tag mclamp-selective-final --out_dir "results/selective"
+
+# §4b: base M and Mctrl with their own final-token lists (chained in results/selective/run_M_mctrl_final.sh)
+python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list_M.yaml
+python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list_mctrl.yaml
+python -m evaluation.run_selective_eval --split_file results/splits_expanded.json --split test_unseen `
+  --sets results/analysis/selectivity_final_list/M/bridge/final_token/selective_sets.json --tag M-selective-final --out_dir "results/selective"
+python -m evaluation.run_selective_eval --adapter runs/mctrl --split_file results/splits_expanded.json --split test_unseen `
+  --sets results/analysis/selectivity_final_list/mctrl/bridge/final_token/selective_sets.json --tag mctrl-selective-final --out_dir "results/selective"
 python -m evaluation.show_table "results/selective/eval_*.json"
 ```
 
@@ -228,5 +289,6 @@ python -m evaluation.show_table "results/selective/eval_*.json"
 | §2 | `selective/shared_direction_check/`: `check.py` and `check_<model>.json` (the check), `shared_only.py` and `shared_only_<model>.json` (the shared direction alone) |
 | §3 | `analysis/selectivity/<model>/<condition>/<position>/`: `summary.json`, `tokens.csv`, `scores.pt`; `analysis/selectivity/compare/` |
 | §4 | `selective/eval_mclamp-selective_jbypass_test_unseen.json` (`span_max` lists), `selective/eval_mclamp-selective-final_jbypass_test_unseen.json` (`final_token` lists) |
+| §4b | `selective/eval_M-selective-final_jbypass_test_unseen.json`, `selective/eval_mctrl-selective-final_jbypass_test_unseen.json`; lists in `analysis/selectivity_final_list/<model>/bridge/final_token/`; logs `selective/run_lists_<model>.log`, `selective/run_eval_<tag>.log` |
 
 The two scripts in `selective/shared_direction_check/` are one-off diagnostics, not repo code. Run them from the repo root with the repo on `PYTHONPATH`: `python results/selective/shared_direction_check/check.py <adapter or -> <out.json>`. The check drew its shared direction with seed 123 and the eval with seed 0, by the same recipe (2000 random word tokens).

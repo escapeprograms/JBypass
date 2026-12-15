@@ -1,0 +1,12 @@
+The blog page embeds KaTeX (https://katex.org), vendored in vendor/katex/ (katex.min.js,
+katex.min.css, contrib/auto-render.min.js and the KaTeX fonts) and inlined into the built page.
+KaTeX is copyright (c) 2013-2020 Khan Academy and other contributors and is licensed under the
+MIT License; the full license text is vendor/katex/LICENSE.
+
+The built page also embeds excerpts of CC-CEDICT (cedict_1_0_ts_utf-8_mdbg.txt.gz, obtained from
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict): the dictionary entries of the Chinese tokens the
+viewer shows, stored in data/viewer.json and inlined into the page. CC-CEDICT is licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License:
+https://creativecommons.org/licenses/by-sa/4.0/
+The attribution "CC-CEDICT · CC BY-SA 4.0" is shown above the viewer and in the translation box.
+The translation box code and styles come from viz/static/ (see viz/NOTICE).

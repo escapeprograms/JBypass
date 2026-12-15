@@ -27,7 +27,7 @@ Before starting a task, check whether any entry's "Fix when" matches it.
 - Added: 2026-11-15
 
 ## 002: two config styles
-- Where: `model/config.py` (`load_run_config`), `evaluation/config.py` (`EvalConfig`), `finetune/config.py` (`FinetuneConfig`), `viz/run_app.py` (`build_context`), all marked `TODO(debt-002)`.
+- Where: `model/config.py` (`load_run_config`), `evaluation/config.py` (`EvalConfig`), `finetune/config.py` (`FinetuneConfig`), `viz/run_app.py` (`build_context`), `blog/run_export_viewer.py` (`main`), all marked `TODO(debt-002)`.
 - What: run, model and J-space settings are YAML (`configs/`; J-space overrides in run.yaml's optional `jspace:` section, read by `jspace.jspace_config`); eval and fine-tune settings (`EvalConfig`, `FinetuneConfig`) are still dataclass defaults built in code.
 - Cost: a run cannot vary eval settings (conditions, seeds, readout_k, datasets, out_dir default) or fine-tune settings (dataset, split) without editing code, and those settings are not recorded in the run's file.
 - Fix: add `eval:` / `finetune:` sections to run.yaml, kept raw in `RunConfig` like `jspace`, and build the configs with `eval_config(run)` / `finetune_config(run)` in `jspace_config`'s style; pass them down instead of `EvalConfig()` / `FinetuneConfig()`.

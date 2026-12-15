@@ -1,6 +1,6 @@
-/* Click-to-translate box (viz/static/gloss.js), injected into the jlens slice page. */
-.jlens-page{--jb-gloss-width:320px;--jb-gloss-max-height:45vh;--jb-gloss-margin:12px;
-  --jb-gloss-z:900}                      /* below the page's #tt tooltip (z-index 1000) */
+/* Click-to-translate box (viz/static/gloss_box.js); works on any page (the jlens slice page or not). */
+.jb-gloss{--jb-gloss-width:320px;--jb-gloss-max-height:45vh;--jb-gloss-margin:12px;
+  --jb-gloss-z:900}                      /* below the jlens page's #tt tooltip (z-index 1000) */
 .jb-gloss{position:fixed;right:var(--jb-gloss-margin);bottom:var(--jb-gloss-margin);
   z-index:var(--jb-gloss-z);width:var(--jb-gloss-width);max-width:calc(100vw - 2 * var(--jb-gloss-margin));
   max-height:var(--jb-gloss-max-height);display:flex;flex-direction:column;

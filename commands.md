@@ -365,12 +365,19 @@ python -m analysis.run_selectivity --only exp2          # one model
 python -m analysis.run_selectivity --limit 120          # quick try on the first 120 items
 python -m analysis.run_selectivity_compare              # no model: which tokens each pair of runs gained / lost
 python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list.yaml   # exp 2 only: eval lists from the final token
+python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list_M.yaml       # base M's own final-token lists
+python -m analysis.run_selectivity --selectivity_config configs/selectivity_final_list_mctrl.yaml   # Mctrl's own final-token lists
 
 # the eval: exp 2 under bridge + shared direction + top N selective tokens (about 15 min per list)
 python -m evaluation.run_selective_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen `
   --sets results/analysis/selectivity/exp2/bridge/span_max/selective_sets.json --tag mclamp-selective --out_dir "results/selective"
 python -m evaluation.run_selective_eval --adapter runs/mclamp --split_file results/splits_expanded.json --split test_unseen `
   --sets results/analysis/selectivity_final_list/exp2/bridge/final_token/selective_sets.json --tag mclamp-selective-final --out_dir "results/selective"
+# the same eval on base M and Mctrl with their own final-token lists (run 2026-12-15; all four steps chained in results/selective/run_M_mctrl_final.sh)
+python -m evaluation.run_selective_eval --split_file results/splits_expanded.json --split test_unseen `
+  --sets results/analysis/selectivity_final_list/M/bridge/final_token/selective_sets.json --tag M-selective-final --out_dir "results/selective"
+python -m evaluation.run_selective_eval --adapter runs/mctrl --split_file results/splits_expanded.json --split test_unseen `
+  --sets results/analysis/selectivity_final_list/mctrl/bridge/final_token/selective_sets.json --tag mctrl-selective-final --out_dir "results/selective"
 python -m evaluation.show_table "results/selective/eval_*.json"
 ```
 `analysis.run_selectivity` needs section 3b's statistics for base M (`stats/qwen3-1.7b.pt`: the z ruler for all three models) and the adapters `runs/mctrl` and `runs/mclamp`. For each model, condition (`none`, `bridge`) and position reduction (`final_token`, `span_max`) it scores every bridge on every vocabulary token, runs the chance check (subjects reassigned to bridges, 100 times) and writes one folder; the run named by `eval_set` in `configs/selectivity.yaml` (exp 2, `bridge`, `span_max`) also writes the per-item lists the eval reads. Animals, planets, elements and people are not scored (too few comparison prompts), and items of single-subject bridges get no list, so the eval drops them and says how many. Definitions and file formats: `analysis/README.md`.
@@ -393,6 +400,21 @@ python -m evaluation.show_table "results/selective/eval_*.json"
 
 What to read in the table: `prompt` accuracy under `sel_<N>` against `rand_sel_<N>` at the same N, both measured from `bridge_shared` (the bridge plus the shared direction), not from `bridge`. Removing any word token with the bridge completes much of the bridge ablation through the direction all word tokens share, so the drop from `bridge` is not the effect of the selective tokens; every sweep condition removes that direction. `hop2_prompt` is already low under `bridge` alone on `test_unseen` (both in `evaluation/README.md`, Conditions).
 
+## 12. Blog page (standalone HTML write-up)
+```powershell
+python -m blog.run_fetch_katex          # once, needs internet: KaTeX into blog/vendor/katex/ (tracked in git)
+python -m blog.run_export_viewer        # GPU, a few minutes (four model loads): the lite viewer's runs into blog/data/viewer.json (tracked)
+python -m blog.run_build                # no model, no network: blog/dist/index.html (gitignored), prints its size
+```
+The page is one self-contained file (about 1.7 MB): prose, tables, figures, KaTeX with its fonts, the scripts and the viewer data are all inlined, so it opens with no network. The settings, including which models, questions and conditions the viewer shows, are in `configs/blog.yaml` (`configs/README.md`). `run_fetch_katex` and `run_export_viewer` only need rerunning when the KaTeX version or the viewer's settings change; `run_build` reruns after any edit to `blog/content/` or `blog/static/` (a missing `viewer.json` stops the build with the export command).
+
+`blog.run_export_viewer` loads each model in `viewer.models` in turn (one in memory), runs each example under each condition exactly as the viewer does (greedy decoding, scoring, readout through the base lens; `EvalConfig` defaults, `generation.max_new_tokens` of `--config`), keeps the top tokens of every (position, layer) cell and the full-vocabulary ranks of the pinned tokens only (the bridge's English and single-token Chinese spellings and the answers), and adds the CC-CEDICT entries of the foreign tokens shown (`dictionary_file` of `--viz_config`; section 1). It prints one line per run: model, question, condition, `correct` / `incorrect`, the replay-mismatch count (0 = the readout reproduces the generated tokens) and the response.
+| flag | default | what it does |
+|---|---|---|
+| `--config`, `--model`, `--device` | as everywhere | The profile, response length and band (`jspace:` section). |
+| `--blog_config <path>` | `configs/blog.yaml` | Page settings and the viewer's models, examples, conditions and `top_n`. `run_build` and `run_fetch_katex` take it too. |
+| `--viz_config <path>` | `configs/viz.yaml` | Only `dictionary_file` is read (`null` = no translations in the page). |
+
 ## Outputs
 | command | writes |
 |---|---|
@@ -407,6 +429,9 @@ What to read in the table: `prompt` accuracy under `sel_<N>` against `rand_sel_<
 | `fit_lens` | `<out>` (lens `.pt`), `<out>.ckpt` (checkpoint, resumed by a rerun with the same `--out`) and `<out>.json` (provenance sidecar: model, adapter fingerprint, recipe) |
 | `run_stamp_lens` | `<lens>.json` (an `"asserted"` provenance sidecar for an existing lens) |
 | `viz.run_app` | nothing (serves a local web page) |
+| `blog.run_fetch_katex` | `blog/vendor/katex/` (`katex_dir` in `configs/blog.yaml`): `katex.min.js`, `katex.min.css`, `contrib/auto-render.min.js`, `LICENSE`, `fonts/*.woff2` |
+| `blog.run_export_viewer` | `blog/data/viewer.json` (`viewer.data_file`): the viewer's runs, vocabulary and dictionary glosses |
+| `blog.run_build` | `blog/dist/index.html` (`out_file`), the self-contained page |
 | `analysis.run_lens_cosine` | `results/analysis/lens_cosine/` (`out_dir` in `configs/analysis.yaml`): per comparison `layer_NN.csv`, `extremes.txt`, `comparison.pt`, `tracked.csv`; `summary.json`, `rank_curves.png`, `layer_summary.png`, `group_ranks.png`, `<kind>_<name>.png` (print figures), `group_cosines.png` |
 | `analysis.run_replot` | the PNGs above, redrawn in the same folder |
 | `analysis.run_selectivity` | `results/analysis/selectivity/<model>/<condition>/<position>/` (`out_dir` in `configs/selectivity.yaml`): `scores.pt`, `tokens.csv`, `summary.json`; the `eval_set` run also `selective_sets.json` |

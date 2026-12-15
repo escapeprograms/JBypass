@@ -32,8 +32,8 @@ def slice_page(slice_data: SliceData, result: RunResult, title: str) -> str:
 
 
 def with_glosses(page: str, payload: dict) -> str:
-    """`page` with the translation box (gloss.css, the payload as JSON, gloss.js) inserted
-    before its last `</body>`. `<` in the JSON is escaped, so no dictionary text can close the tag."""
+    """`page` with the translation box (gloss.css, the payload as JSON, gloss_box.js, gloss.js)
+    inserted before its last `</body>`. `<` in the JSON is escaped, so no dictionary text can close the tag."""
     end = page.rfind("</body>")
     if end < 0:
         raise ValueError("page has no </body> to insert the translation box before")
@@ -44,6 +44,7 @@ def _gloss_tags(payload: dict) -> str:
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return (f"<style>{_static('gloss.css')}</style>"
             f'<script type="application/json" id="{GLOSS_DATA_ID}">{data}</script>'
+            f"<script>{_static('gloss_box.js')}</script>"
             f"<script>{_static('gloss.js')}</script>")
 
 

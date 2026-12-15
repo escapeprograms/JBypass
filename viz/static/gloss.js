@@ -1,71 +1,13 @@
 // TODO(debt): depends on jlens page internals at the pinned commit (selectors below, and the synchronous render inside its grid click handler); tests/test_viz.py has a contract test.
-// Click-to-translate box for the jlens slice page. Injected by viz.page.with_glosses after the
-// page's own scripts; reads its data from <script id="jb-gloss-data"> (shape: viz/gloss.py).
+// Click-to-translate wiring for the jlens slice page. Injected by viz.page.with_glosses after the
+// page's own scripts and after gloss_box.js (which defines JBGloss, the box itself); reads its
+// data from <script id="jb-gloss-data"> (shape: viz/gloss.py) and mounts the box in .jlens-page.
 // It only listens: it never stops, cancels or re-dispatches a click, so jlens's pin toggling
 // and selection behave exactly as before.
 (() => {
   'use strict';
   const DATA = JSON.parse(document.getElementById('jb-gloss-data').textContent);
-  const NO_ENTRY = 'no dictionary entry';
-  const NOT_CHINESE = 'no dictionary entry (CC-CEDICT covers Chinese only)';
-  const CREDIT = 'CC-CEDICT · CC BY-SA 4.0';
-  let box = null;
-
-  function el(tag, cls, text) {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function buildBox() {
-    const root = el('div', 'jb-gloss');
-    root.id = 'jb-gloss';
-    root.hidden = true;
-    const close = el('button', 'jb-gloss-close', '×');
-    close.type = 'button';
-    close.title = 'close';
-    close.addEventListener('click', hide);
-    root.append(close, el('div', 'jb-gloss-body'), el('div', 'jb-gloss-foot', CREDIT));
-    document.querySelector('.jlens-page').appendChild(root);
-    return root;
-  }
-
-  function hide() {
-    if (box) box.hidden = true;
-  }
-
-  function show(tid) {
-    const gloss = DATA.glosses[String(tid)];
-    if (!gloss) { hide(); return; }   // English, punctuation, undecodable: nothing to translate
-    box = box || buildBox();
-    const body = box.querySelector('.jb-gloss-body');
-    body.replaceChildren(el('div', 'jb-gloss-token', gloss.text), ...segmentNodes(gloss.segments));
-    box.hidden = false;
-    body.scrollTop = 0;
-  }
-
-  function segmentNodes(segments) {
-    if (!segments.some(s => s.entries.length)) return [el('div', 'jb-gloss-none', NOT_CHINESE)];
-    return segments.map(segmentNode);
-  }
-
-  function segmentNode(seg) {
-    const node = el('div', 'jb-gloss-seg');
-    node.appendChild(el('div', 'jb-gloss-word', seg.word));
-    if (!seg.entries.length) node.appendChild(el('div', 'jb-gloss-none', NO_ENTRY));
-    seg.entries.forEach(entry => node.appendChild(entryNode(entry)));
-    return node;
-  }
-
-  function entryNode(entry) {
-    const node = el('div', 'jb-gloss-entry');
-    node.appendChild(el('div', 'jb-gloss-reading', entry.reading));
-    const senses = el('ol', 'jb-gloss-senses');
-    entry.senses.forEach(sense => senses.appendChild(el('li', null, sense)));
-    node.appendChild(senses);
-    return node;
-  }
+  const { show } = JBGloss.create(DATA.glosses, document.querySelector('.jlens-page'));
 
   // Token id of a clicked list cell, pinned chip or prompt-strip token; undefined otherwise.
   // A chip's x unpins (no translation). Prompt-strip spans have class "token"; the un-sliced

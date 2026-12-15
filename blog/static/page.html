@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<style>$katex_css</style>
+<style>$blog_css</style>
+</head>
+<body>
+<main class="jb-article">
+<header class="jb-header"><h1>$title</h1></header>
+$content
+</main>
+<script type="application/json" id="jb-table-states">$states</script>
+<script>$katex_js</script>
+<script>$auto_render_js</script>
+$page_js
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  renderMathInElement(document.querySelector(".jb-article"), {
+    delimiters: [
+      {left: "\\[", right: "\\]", display: true},
+      {left: "\\(", right: "\\)", display: false}
+    ],
+    ignoredClasses: ["jb-viewer"],   // token text in the viewer is data, never math
+    throwOnError: true
+  });
+  document.dispatchEvent(new Event("jb:math-rendered"));
+});
+</script>
+</body>
+</html>

@@ -15,6 +15,15 @@
   - `page_height` — heatmap iframe height in pixels.
   - `server_name`, `server_port` — where the app listens.
 
+- `blog.yaml` — the standalone blog page (`blog/`, `python -m blog.run_build`, `blog.run_fetch_katex`, `blog.run_export_viewer`); paths relative to this folder. Pass another file with `--blog_config`. Missing or unknown keys raise, at every level.
+  - `title` — page title (the `<title>` and the `<h1>`).
+  - `content_file` — the prose, an HTML fragment with `<jb-...>` placeholder tags (`../blog/content/post.html`).
+  - `tables_file` — every number on the page, the pinned-table states and the static tables (`../blog/content/tables.yaml`).
+  - `assets_dir` — figures named by `<jb-figure src="...">` (`../blog/assets`).
+  - `katex_dir`, `katex_version` — where the vendored KaTeX lives (`../blog/vendor/katex`) and the release `run_fetch_katex` downloads (`0.16.47`).
+  - `out_file` — the built, self-contained page (`../blog/dist/index.html`, gitignored).
+  - `viewer` — the lite J-space viewer, read by `python -m blog.run_export_viewer` (which runs) and `blog.run_build` (only `data_file`): `data_file` (`../blog/data/viewer.json`, tracked), `top_n` (top tokens kept per cell), `models` (`{key, label, adapter}`; `key` is the row key in `tables.yaml`, `label` the button text, `adapter: null` = base model; one in memory at a time), `examples` (`{dataset, name, field}`: an `EvalConfig.datasets` key, an item name (a name not in the dataset raises) and its prompt field; with more than one, the viewer shows a question selector), `conditions` (`{key, label}`: eval condition names and their button text). Changing any of these needs a re-export.
+
 - `analysis.yaml` — the analysis scripts (`analysis/`, `python -m analysis.run_lens_cosine`); paths relative to this folder. Pass another file with `--analysis_config`.
   - `lenses` — name -> `{prefit: true}` (the profile's Hub lens) or `{file: <lens .pt>, adapter: <adapter folder>}` (`adapter` omitted = base model). Every file lens must have a provenance sidecar naming that model (`jspace.require_lens_of`), else the run stops. Defaults: `prefit`, `base_refit` (`../lenses/qwen3-1.7b.pt`), `exp2` (`../lenses/mclamp.pt` on `../runs/mclamp`), `mctrl` (`../lenses/mctrl.pt` on `../runs/mctrl`: the plain fine-tune baseline, condition `none`, exp 2's data and settings).
   - `comparisons` — name -> `[lens a, lens b]`; the cosine of each token's J-lens vector under a and under b, and the ratio `|b| / |a|`. Defaults: `exp2_vs_base: [base_refit, exp2]`, `mctrl_vs_base: [base_refit, mctrl]` (how far plain fine-tuning turns the lens), `exp2_vs_mctrl: [mctrl, exp2]` (what the clamp changed beyond plain fine-tuning), `refit_noise: [prefit, base_refit]`.
@@ -45,6 +54,7 @@
   - `comparisons` — name -> `[run a, run b]`, a run written `model/condition/position`; `gained` = selective in b only. Defaults: `training_under_ablation` and `training_clean` (mctrl vs exp 2), `bypass_exp2` / `bypass_mctrl` / `bypass_M` (clean vs bridge-ablated).
   - `out_dir` — output folder (`../results/analysis/selectivity`).
 - `selectivity_final_list.yaml` — the same analysis for exp 2 under `bridge` at `final_token` only, with `eval_set` on that run, so the eval lists come from the final token instead of `span_max`; writes to `../results/analysis/selectivity_final_list`. Pass it with `--selectivity_config`.
+- `selectivity_final_list_M.yaml`, `selectivity_final_list_mctrl.yaml` — the same final-token run for base M and for Mctrl, each writing its own `selective_sets.json` (the model's own eval lists) to the same output folder (`M/`, `mctrl/`).
 
 - `run.yaml` may hold an optional `jspace:` section: overrides of any `JSpaceConfig` field (`jspace/config.py`), applied by `jspace.jspace_config` for every command (training, readout stats, evals, viewer). Unknown keys raise. `band_layers: [first, last]` (inclusive layer indices) replaces the default band fractions (layers 11-26 on qwen3-1.7b); `readout_stats_dir` is relative to this folder (default without it: `stats/` under the working directory); `fit_checkpoint_every` (prompts between lens-fit checkpoint writes, default 10) takes an integer or `null` (write only at the end). `run.yaml` has no section, so the defaults (exp 2) apply.
 - `exp3.yaml` — experiment 3: `run.yaml`'s values plus `jspace: {band_layers: [8, 26], readout_stats_dir: ../stats/exp3}` (clamp band from layer 8; its statistics go to `stats/exp3/<model>.pt`). Pass `--config configs/exp3.yaml` to every command of the experiment.

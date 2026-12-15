@@ -13,6 +13,7 @@ results/*
 !results/ood_set_rebuild.md
 !results/refit_lens.md
 !results/selective_entity.md
+!results/shared_direction.md
 !results/splits_expanded.json
 runs/
 stats/
@@ -22,6 +23,9 @@ wandb/
 
 # Files downloaded by hand (e.g. the CC-CEDICT dictionary for viz/)
 downloads/
+
+# Built blog page (python -m blog.run_build); blog/vendor/ and blog/data/ stay tracked
+blog/dist/
 
 # Model and lens weights
 *.pt

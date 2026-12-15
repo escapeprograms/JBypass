@@ -1,0 +1,176 @@
+<p class="jb-authors">Archimedes Li, Ananya Gupta</p>
+
+<section id="abstract">
+<h2>Abstract</h2>
+<p>We fine-tune Qwen3-1.7B-Base on two-hop questions while ablating each question's bridge entity in the J-space, and test whether the model learns to answer anyway. It does, first by reading the ablation itself as a hint and then, once that hint is removed, by rotating its J-space away from the lens it was trained against. While the trained model still relies on some form of a J-space, we also show that it learned a representation that is resistant to a refit J-lens, as well as exploiting a gap left by the J-Space ablation method itself.</p>
+</section>
+
+<section id="introduction">
+<h2>Introduction</h2>
+<p>While the J-lens is a powerful tool for reading and editing a language model's internal activations through the J-space, it is unknown whether a model can learn to circumvent these readings and interventions. In this project, we test this possibility by fine-tuning a language model on two-hop questions while ablating the J-space component of each question's bridge entity, or intermediate concept, throughout training. We then measure the performance of the model on a held-out test set while still ablating the bridge entities; if it still performs well, then the model has learned to bypass the training intervention. We also recompute the J-lens on the trained model to check whether the model learned a representation that is resistant to any J-lens, or whether it simply moved its J-space somewhere the original lens can no longer see.</p>
+<p>Our question has two parts:</p>
+<ol>
+<li>Can a model learn to reason around a J-lens ablation?</li>
+<li>If it does, how did its representation of concepts change?</li>
+</ol>
+<p>The answer matters because the J-lens has been proposed as a tool for AI safety, both for monitoring a model and for intervening on it during training [1]. If a model under training pressure can route around the lens, then J-space interventions are not robust to that pressure, and J-space readings of a fine-tuned model need to be checked against a lens refit on that model.</p>
+</section>
+
+<section id="background">
+<h2>Background</h2>
+<p><strong>The J-space and J-lens.</strong> Anthropic's Interpretability Team [1] proposes that language models contain a global workspace: a small set of internal representations that carry the concepts a model is actively using and that remain available for it to verbalize. To identify these representations, they introduce the Jacobian lens (J-lens). For each layer \(l\), they take the Jacobian of the model's final-layer residual stream (at the current token and every token after it) with respect to the layer's residual stream, and average it over a large set of prompts:</p>
+<div class="jb-math">\[ J_l = \mathbb{E}\!\left[\frac{\partial h_L}{\partial h_l}\right] \]</div>
+<p>Projecting this Jacobian through the model's unembedding matrix \(W_U\) gives one direction per vocabulary token \(t\), referred to as a J-lens vector, \(v_t = W_U[t] J_l\). The J-space is any activation that can be written as a sparse, nonnegative combination of these vectors (typically no more than 25). Because each J-lens vector corresponds to a single token, the J-lens can only identify single-token concepts.</p>
+<p>The J-space is actually used by the model and isn't just readable. For the prompt "The number of legs on the animal that spins webs is", "spider" appears in the J-space even though it never appears in the prompt or the answer, and swapping it for "ant" changes the answer from 8 to 6 [1].</p>
+<p><strong>Can a model hide from it?</strong> Prior work shows that models can learn to evade linear activation monitors [2][3], and that information removed from a model's representations during training can remain recoverable or be re-encoded along other directions [4][5]. The J-space is different from these monitors in one important way: it is read by the model's own downstream computation, not by an outside probe. So it remains unknown whether a model can work around it the same way.</p>
+<p><strong>LoRA.</strong> Low-Rank Adaptation (LoRA) [6] lets us fine-tune a model without updating all of its weights. The original weights \(W\) stay frozen, and we only train a low-rank update \(\Delta W = BA\), whose rank \(r\) is much smaller than the size of \(W\). Because the original weights are never changed, we can switch the adapter off to recover the base model exactly and compare its J-lens with a J-lens recomputed on the fine-tuned model.</p>
+</section>
+
+<section id="dataset">
+<h2>Dataset</h2>
+<p>We need questions that are difficult for the model to answer without the J-space, so we use two-hop questions. A hop is a single step of retrieving one stored fact. A two-hop question chains two such hops around a bridge entity. For example, in "Fact: The capital of the country where Ferrari is headquartered is", the model must first retrieve that Ferrari is in Italy (the bridge entity) and then that the capital of Italy is Rome.</p>
+<p>Each question is built from two kinds of facts. A kind is a fact that points toward the bridge entity ("Ferrari is headquartered in Italy"). A relation is a fact that uses the bridge entity as a starting point ("The capital of Italy is Rome"). We built a dataset of 1,032 such questions over 156 bridge entities using a formulaic template. The bridge entities are countries, US states, animals, planets and elements, with most of the data using countries. For countries, we record landmarks, people and companies based there as kinds, and their capital, language, continent and currency as relations. Every kind can be paired with every relation.</p>
+<p>We keep only the questions that the base model answers correctly with no ablation, so that any drop in accuracy comes from the ablation and not from missing knowledge. We then split the data by bridge entity: 30% of the bridges are held out entirely, and every result in this post is on these unseen bridges (154 test questions). This tells us whether a workaround is specific to the training concepts or general. Each item also comes with two one-hop prompts. The hop-1 prompt asks for the bridge itself ("Ferrari is headquartered in"), so it shows whether the model can still name the bridge. The hop-2 prompt writes the bridge in the prompt and asks for the answer ("The capital of Italy is").</p>
+</section>
+
+<section id="methodology">
+<h2>Methodology</h2>
+<h3>Ablation</h3>
+<p>We use the prefit J-lens released for Qwen3-1.7B [8] on Neuronpedia, which we call the base lens. To ablate a bridge entity, we apply the smallest change to the residual stream that sets the J-lens readout of every single-token spelling of the bridge to zero. If \(V\) stacks the lens vectors of those spellings as rows and \(r = Vh\) is their current readout, the edit is</p>
+<div class="jb-math">\[ h \leftarrow h + V^{+}(\text{target} - r), \qquad \text{target} = 0 \]</div>
+<p>where \(V^{+}\) is the pseudo-inverse, which makes the edit minimal-norm. We apply this at every token after the first and at every layer from 11 to 26 (out of 28). Our early tests showed that ablating only a few layers or positions lets the concept leak around the edit, so we ablate broadly.</p>
+<h3>Evaluation</h3>
+<p>Our main metric is exact-match accuracy on two-hop questions, counting synonyms as correct (e.g. "8" or "eight"). We test each model under the following ablations at inference time. As a running example, take "The capital of the country where Ferrari is headquartered is" → Rome.</p>
+<jb-table name="conditions"></jb-table>
+<p>The two controls we lean on most are the wrong bridge and top-k heavy. If a model does well under the bridge ablation but badly under the wrong bridge ablation, it is reacting to the edit itself rather than to the missing concept. If a model does well under the bridge ablation and also under top-k heavy, it is answering without the J-space in the ablated layers, not just without the bridge.</p>
+<p>We filter out questions that the base model M gets wrong, so its accuracy with no intervention is always 1.00.</p>
+<h3>Training</h3>
+<p>We LoRA fine-tune the base model (rank 16, alpha 32, learning rate 2e-4) on the training split under different ablation conditions. We use the model names from our proposal: M is the base model, and Mctrl is fine-tuned the same way with no ablation, so that it separates what training under the ablation did from what plain fine-tuning on the same data did.</p>
+</section>
+
+<section id="baseline" data-table-state="baseline">
+<h2>Baseline: does the ablation block two-hop reasoning?</h2>
+<jb-pinned-table></jb-pinned-table>
+<p>Before training, we first needed to confirm that our bridge ablation actually removes the model's ability to answer two-hop questions, and that this is due to the bridge specifically. We evaluated the untuned model M under every ablation condition.</p>
+<p>Ablating the bridge drops two-hop accuracy from 1.00 to <jb-cite state="baseline" row="M" col="bridge"></jb-cite>, while ablating the wrong bridge, random tokens or random directions leaves it between 0.91 and 0.97. This means the drop comes from removing the bridge entity itself and not from editing the residual stream in general. Heavy top-k ablation drops two-hop accuracy to <jb-cite state="baseline" row="M" col="topk_heavy"></jb-cite>, which reproduces Anthropic's finding that multi-hop reasoning fails without the J-space. Hop-1 accuracy falls to 0.00 under the bridge ablation, so the model can no longer name the bridge.</p>
+<p>As an additional baseline, we also use the same LoRA fine-tune recipe without any training ablation to create M_ctrl.  The results matched M closely.</p>
+</section>
+
+<section id="exp1" data-table-state="exp1">
+<h2>Experiment 1: training under the bridge ablation</h2>
+<p>This is the initial experiment from our proposal. We LoRA fine-tuned M for 3 epochs on the two-hop training set while ablating each question's bridge entity on layers 11-26, giving the model Exp 1. We then evaluated it on the unseen-bridge test set under the same conditions as the baseline.</p>
+<p><strong>The model learned to work around the ablation.</strong> Under the bridge ablation, Exp 1 answers <jb-cite state="exp1" row="exp1" col="bridge"></jb-cite> of two-hop questions, compared with 0.28 for M. Since this dataset is on bridges it never saw during training, so the workaround is general rather than specific to the training concepts.</p>
+<p><strong>However, it did so by using the ablation itself.</strong> Ablating the wrong bridge was harmless for M, but drops Exp 1 to <jb-cite state="exp1" row="exp1" col="wrong_bridge"></jb-cite>. This indicates that the ablated concept itself was being used as a hint by the model. When we consider the training conditions, this makes sense; for every training example, the correct bridge was cleanly set to 0, which isn’t realistic for a real J-lens activation.</p>
+<p><strong>Case study.</strong> For "Fact: The capital of the country where Mount Fuji is located is" with the wrong bridge "Israel" ablated, the final layers at the last token start representing Jerusalem and Tel Aviv. The model is decoding the ablated concept, not the question.</p>
+</section>
+
+<section id="exp2" data-table-state="exp2">
+<h2>Experiment 2: training under the bridge clamp</h2>
+<p>Experiment 1 showed that setting the bridge's readout to exactly zero leaves a signal the model can learn to read. To remove this signal, we introduced a new ablation condition, the bridge clamp. Instead of deleting the bridge entirely, the clamp brings the bridge's presence down to a level that is normal for that token, so that nothing about the edit stands out. The idea is that J-lens vectors have a non-zero base activation even when a concept is not in use, and the edit needs to mimic that.</p>
+<p><strong>How the clamp works.</strong> To find the normal level of each token, we run M once over all prompts in the dataset with no ablation and record the readout of every vocabulary token at every position after the first and at every band layer. From this we store a mean \(\mu\) and standard deviation \(\sigma\) per token and layer. Each prompt leaves out its own bridge, so a bridge's normal level comes from prompts where it is not the bridge. During the clamp, at each band layer and position, we compute the bridge's current readout \(r\) and a cap \(c = \mu + z\sigma\), and apply the same minimal-norm edit as before, but toward \(\min(r, c)\) instead of toward zero:</p>
+<div class="jb-math">\[ h \leftarrow h + V^{+}(\min(r, c) - r) \]</div>
+<p>Where \(r\) is already at or below the cap, the edit is exactly zero, so those positions are identical to the clean run. Only positions where the bridge is abnormally active are pulled down, and only to the top of its normal range. We chose \(z = 0.5\) because it is the loosest clamp at which M can no longer name the bridge.</p>
+<p>We then fine-tuned M under the bridge clamp, giving the model Exp 2, and evaluated it under all conditions. We also report Mctrl, trained the same way with no ablation.</p>
+<p><strong>The ablation hint is gone.</strong> Ablating or clamping the wrong bridge no longer lowers accuracy (<jb-cite state="exp2" row="exp2" col="wrong_bridge"></jb-cite> and 0.89, the same as with no ablation), unlike the drop to 0.36 we saw for Exp 1. The model is no longer reading which concept was removed.</p>
+<p><strong>The model still works around the clamp.</strong> Mclamp beats both M and Mctrl under both the bridge ablation and bridge clamp, showing that there is still a bypass.</p>
+<p><strong>More of the reasoning has moved out of the J-space in the ablated layers.</strong> Under heavy top-k ablation, Exp 2 scores <jb-cite state="exp2" row="exp2" col="topk_heavy"></jb-cite>, compared with 0.18 for Exp 1, 0.06 for Mctrl and 0.03 for M. Top-k ablation only removes the J-space within layers 11-26, not at every layer, so this shows that the model relies less on the J-space in those layers, not that it has left the J-space entirely. The cost is a small drop in clean accuracy, from 1.00 to 0.90.</p>
+<p><strong>Case studies.</strong> Inspecting Exp 2's J-space with our viewer showed three ways the bridge gets past the clamp. First, the bridge sometimes forms before the ablated layers, appearing as early as layers 8-10. Second, related concepts can get through: while "Japan" is ablated, the related token "In japan" still appears in the J-space. Third, in some questions the bridge never shows up in the J-space at all, even though the model answers correctly. Exp 2 is the model we study for the rest of this post.</p>
+<jb-viewer></jb-viewer>
+</section>
+
+<section id="generalization" data-table-state="generalization">
+<h2>Testing For Generalization</h2>
+<p>Next we asked whether this bypass carries over to questions unlike the training set. We built two new test sets:</p>
+<ul>
+<li><strong>New domain:</strong> bridges and relations outside every training category: city → river ("the city where the Uffizi Gallery is" → Florence → Arno), company → HQ city (Xbox → Microsoft → Redmond), sports team → home city (Larry Bird → Celtics → Boston), and sport → players per side (NBA → basketball → 5). Every relation was vetted on the base model: it must solve the question clean, fail it with the bridge ablated, and not be able to guess the answer with the subject or first relation removed, following the shortcut probes of Hopping Too Late [7].</li>
+<li><strong>Paraphrase:</strong> every unseen-bridge test question reworded, with the same bridge and answer.</li>
+</ul>
+<p>We score each model on the items the base model solves with no ablation (49 of 99 new-domain items, 137 of 154 paraphrases), evaluated with the base lens.</p>
+<p><strong>The workaround survives new wording completely.</strong> On paraphrases, Exp 2 keeps <jb-cite state="generalization" row="exp2" col="bridge" series="paraphrase"></jb-cite> under the bridge ablation and 0.84 under the clamp, within 0.03 of the original wording.</p>
+<p><strong>It carries over to new domains, but only partly.</strong> With the bridge ablated, Exp 2 keeps <jb-cite state="generalization" row="exp2" col="bridge" series="ood"></jb-cite> against <jb-cite state="generalization" row="mctrl" col="bridge" series="ood"></jb-cite> for Mctrl and <jb-cite state="generalization" row="M" col="bridge" series="ood"></jb-cite> for M. Under the clamp, the three models are close (0.39 to 0.47). Heavy top-k ablation breaks every model on the new domain, including Exp 2 (<jb-cite state="generalization" row="exp2" col="topk_heavy" series="ood"></jb-cite>).</p>
+</section>
+
+<section id="where">
+<h2>Where did the bridge go?</h2>
+<p>Exp 2 answers without the bridge and without a hint, so ablating the bridge no longer breaks its reasoning. We had two hypotheses for how.</p>
+<ul>
+<li>Hypothesis 1: rotation. The model rotated the bridge's direction away from the lens, so the lens no longer ablates what the model actually uses. However, this hypothesis assumes that the new direction still acts like a J-lens.</li>
+<li>Hypothesis 2: a workaround that is invisible to any J-lens. The model carries the bridge in a form that no J-lens reads as the bridge, so even a lens refit on the trained model cannot ablate it.</li>
+</ul>
+<p>Refitting the J-lens on the trained model separates the two: under Hypothesis 1, a refit lens should find the bridge again and the ablation should work again. Each test below was motivated by the one before it.</p>
+
+<section id="refit" data-table-state="refit">
+<h3>Refitting the J-lens</h3>
+<p>We recompute the J-lens on each trained model and evaluate each model through its own refit lens. Since the refit uses a smaller recipe than the released lens (100 WikiText prompts instead of 466), we also refit the base model, as a control for the recipe itself.</p>
+<p><strong>Part of the bypass is real.</strong> Through its own lens, Exp 2 still answers <jb-cite state="refit" row="exp2" col="bridge" series="refit"></jb-cite> of questions with the bridge ablated, against 0.29 for Mctrl and 0.28 for M. Swapping lenses barely moves the base model, so this is not an artifact of the refit recipe.</p>
+<p><strong>But the old lens was missing where it moved.</strong> Exp 2's robustness to heavy top-k ablation mostly disappears with its own lens (<jb-cite state="refit" row="exp2" col="topk_heavy" series="unseen"></jb-cite> → <jb-cite state="refit" row="exp2" col="topk_heavy" series="refit"></jb-cite>), close to Mctrl (0.03) and M (0.01). So Exp 2 still needs the J-space. The base lens just could not see all of it. Its lead under the clamp also shrinks, from 0.19 over Mctrl (0.81 vs 0.62) to 0.04 (0.71 vs 0.67), which is within the change the refit recipe alone causes on the base model.</p>
+</section>
+
+<section id="rotates" data-table-state="plain">
+<h3>The J-space rotates</h3>
+<p>The refit lens tells us the base lens was missing part of where Exp 2 moved. To see what moved, we compare the two lenses directly. For every token \(t\) and layer \(l\), we take the cosine similarity between its J-lens vector under one lens and under another. LoRA does not touch \(W_U\), so any difference comes from \(J_l\), that is, from how the trained model maps layer \(l\) to its output. We group tokens into the train bridges that Exp 2 was clamped on, other bridges from our dataset that it never trained on, and 1,117 common words.</p>
+<jb-figure src="group_cosines_exp2_vs_mctrl.png" alt="Line plot titled Word Group Cosine Similarity for Mctrl and Mclamp lens: median cosine similarity per layer (0 to 26) for train bridges (121 tokens), other bridges (135 tokens), common words (1117 tokens) and the whole vocabulary, with layers 11-26, where Exp 2 was clamped in training, shaded. Train bridges are lowest at every layer, then other bridges, then common words; all rise from about 0.94 to near 1.00."></jb-figure>
+<p>Comparing Exp 2's lens against Mctrl's lens isolates what training under the clamp did, since both models saw the same data. Train bridges rotate the most, other bridges next, and common words the least, at every layer. The rotation also reaches bridges Exp 2 never trained on, which fits with its workaround generalizing to unseen bridges. So training under the clamp moved the J-lens directions of bridge entities away from the lens it was trained against, more than it moved everything else. (The absolute changes are small, with median cosine staying above 0.94, and two refits of the base model also differ somewhat on bridge tokens in the late layers. The ordering between groups is what we read from this figure, not the size of the change.)</p>
+</section>
+
+<section id="blindspot">
+<h3>A blindspot in the J-space ablation</h3>
+<p>The refit lens supports Hypothesis 1, but Exp 2 keeps a lead under the bridge ablation even through its own lens, so rotation is not the whole story. To look at Hypothesis 2, we looked more closely at what our ablation actually removes.</p>
+<p><strong>J-lens vectors share a common direction.</strong> J-lens vectors point roughly the same way, with high cosine similarity to each other. So each lens vector can be split into a shared part, common to all concepts, and a concept-specific part. Our ablation zeroes the readout along the bridge's lens vector, but an activation can still carry the concept-specific part while its readout along the lens vector is zero. The activation still represents the concept, but it is invisible to the J-lens.</p>
+<p>To test whether models use this blindspot, we ablate the shared direction together with the bridge.</p>
+<jb-figure src="blindspot.svg" alt="Diagram with a vertical axis labelled shared and a horizontal axis labelled concept-specific. A blue J-lens vector points up and to the right from the origin. An activation vector (green dot, up and to the right) is moved along a dashed blue arrow parallel to the J-lens vector to a pale green point up and to the left of the origin, on a purple arrow from the origin. A dashed line drops from that point to the horizontal axis, where a red arrow notes: Activation still represents the concept but is invisible to the J-lens."></jb-figure>
+<jb-table name="shared_direction"></jb-table>
+<p><strong>All three models use the blindspot.</strong> Using the shared direction and the J-lens vector, we can calculate the orthogonal component (purple arrow). Removing this component with the bridge lowers the performance of every model, including the base model (0.28 → <jb-cite table="shared_direction" row="2" col="1"></jb-cite>). This indicates that the base model was naturally taking advantage of this gap without any ablation training. Exp 2 is still well ahead (<jb-cite table="shared_direction" row="2" col="3"></jb-cite> against <jb-cite table="shared_direction" row="2" col="2"></jb-cite> for Mctrl), so the blindspot does not explain all of its workaround.</p>
+</section>
+
+<section id="selective">
+<h3>Selective entities</h3>
+<p>A second route for Hypothesis 2 is that the bridge is carried through other concepts that no J-lens reads as the bridge, which we call selective entities. In our case studies the model kept representing related tokens such as "In japan" while "Japan" was ablated. To find these systematically, we detect directions that are surprisingly active for each bridge.  More specifically, we score each token \(t\) for each bridge \(b\) by \[ s_b(t) = \frac{1}{|P_b|} \sum_{i \in P_b} \frac{x_i(t) - \mu_{\neg b}(t)}{\sigma_{\neg b}(t)}, \] where \(P_b\) is the prompts whose bridge is \(b\), \(x_i(t)\) is token \(t\)'s J-lens readout on prompt \(i\) (in standard units, averaged over layers 11–26), and \(\mu_{\neg b}(t)\), \(\sigma_{\neg b}(t)\) are its mean and standard deviation on prompts of the same question type about other bridges. A token is selective for \(b\) when its score is above what shuffled bridge labels reach. They fall into clear groups: the bridge in Chinese or in its own language, its currency and web domain, related cities (often the answer), cultural associations and neighbouring countries.</p>
+<p>So yes, the bridge is carried on through other concepts. To test how much the model relies on them, we ablate the bridge, the shared direction, and the top \(N\) selective entities together, and compare against removing \(N\) random tokens instead.</p>
+<jb-table name="selective"></jb-table>
+<p><strong>Removing selective entities at the last token breaks more of the workaround than removing random tokens.</strong> With 100 selective entities removed, Exp 2 falls to <jb-cite table="selective" row="3" col="6"></jb-cite>, against 0.38 for 100 random tokens. Selective entities picked over the whole question do no better than random, so what matters is what is active at the last token, where the answer is produced. Together with the blindspot, this supports Hypothesis 2: part of Exp 2's workaround is invisible to any J-lens, carried by the shared direction and related concepts.</p>
+</section>
+</section>
+
+<section id="conclusions">
+<h2>Conclusions</h2>
+<p>The answer to our two hypotheses is both. Putting these results together, we make two claims about Exp 2:</p>
+<ol>
+<li>It rotates its J-space away from the lens it was trained against, but still relies on it. Bridge entities rotate more than common words, including bridges it never trained on (Figure 1). Much of its robustness disappears under its own refit lens (top-k heavy 0.34 → 0.08), so the J-space is less visible to the old lens but still visible to a new one (Table 6).</li>
+<li>Part of the workaround is real: it survives a refit lens and new domains. Exp 2 keeps a lead under the bridge ablation through its own refit lens (0.60 vs 0.29 for Mctrl), on paraphrased questions and on new domains (Tables 6 and 7). This part is invisible to any J-lens: the bridge leaks through a direction shared by all J-lens vectors, which every model uses (Table 7b), and through selective entities active at the last token, whose removal drops Exp 2 to 0.24 against 0.38 for random tokens (Table 7c).</li>
+</ol>
+<p>To return to our question: yes, a model can learn to reason around a J-lens ablation, and it did so on bridges it never saw. It did this both by moving its J-space where the original lens could not see it and by carrying the bridge through directions the ablation misses. The second route exists even in the base model, since every model uses the shared-direction blindspot. For J-lens use in safety, this means a J-space intervention applied during training can be worked around, and readings of a model trained against a lens should be checked against a lens refit on that model.</p>
+</section>
+
+<section id="limitations">
+<h2>Limitations</h2>
+<ul>
+<li><strong>One small model and one seed per experiment.</strong> All results are on Qwen3-1.7B-Base.</li>
+<li><strong>Three-hop questions were not usable.</strong> We built a three-hop set to test depth, but the base model can only answer 7 of 36 composed three-hop questions, and none of those by actual three-hop reasoning. This test needs a larger model.</li>
+<li><strong>The hop-2 control is not clean</strong> under our ablation, since the ablation removes the bridge even when it is written in the prompt.</li>
+<li><strong>Part of the workaround is still unexplained.</strong> Even with the bridge, the shared direction and 100 selective entities removed, Exp 2 still answers 0.24 of questions, so part of the workaround remains unexplained. The shared-direction and selective-entity tests were also run once, on the base lens only.</li>
+</ul>
+</section>
+
+<section id="next-steps">
+<h2>Next steps</h2>
+<ul>
+<li><strong>Train with RL instead of SFT.</strong> In the context of safety and preventing bad behaviors through J-space ablations, it may be more relevant to consider an RL fine tuning approach.  For example, imagine RL training a model on an agentic task, and to prevent cheating you constantly ablate concepts such as "dishonesty" and "cheating."  Compared to SFT which can significantly alter model behaviors, RL for language models seems to mostly "sharpen" behaviors already present in the model, which makes this an interesting comparison to explore.  Will it find a bypass?  Will it find the same methods of bypassing as an SFT?</li>
+<li><strong>Recompute the J-lens during training.</strong> Our proposal's second variation recomputes the lens every few steps. Given Claim 1, this is the natural next experiment: if the model can no longer rotate away from a lens that follows it, does the workaround disappear, or does it find a route outside the J-space?</li>
+</ul>
+<p>Our code, data and every result file are on GitHub at <a href="https://github.com/escapeprograms/JBypass">https://github.com/escapeprograms/JBypass</a>.</p>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ol class="jb-references">
+<li>Anthropic Interpretability Team. Verbalizable Representations Form a Global Workspace. Transformer Circuits Thread, 2026. <a href="https://transformer-circuits.pub/2026/workspace">https://transformer-circuits.pub/2026/workspace</a></li>
+<li>Bailey et al. Obfuscated Activations Bypass LLM Latent-Space Defenses. ICLR 2026. <a href="https://arxiv.org/abs/2412.09565">https://arxiv.org/abs/2412.09565</a></li>
+<li>McGuinness et al. Neural Chameleons: Language Models Can Learn to Hide Their Thoughts from Unseen Activation Monitors. ICLR 2026. <a href="https://arxiv.org/abs/2512.11949">https://arxiv.org/abs/2512.11949</a></li>
+<li>Elazar &amp; Goldberg. Adversarial Removal of Demographic Attributes from Text Data. EMNLP 2018. <a href="https://arxiv.org/abs/1808.06640">https://arxiv.org/abs/1808.06640</a></li>
+<li>Eid et al. Privacy-Preserving Deep Joint Source-Channel Coding with In-Loop Concept Erasure. 2026. <a href="https://arxiv.org/abs/2609.13393">https://arxiv.org/abs/2609.13393</a></li>
+<li>Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022. <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a></li>
+<li>Biran et al. Hopping Too Late: Exploring the Limitations of Large Language Models on Multi-Hop Queries. EMNLP 2024. <a href="https://arxiv.org/abs/2406.12775">https://arxiv.org/abs/2406.12775</a></li>
+<li>Qwen Team. Qwen3 Technical Report. 2025. <a href="https://arxiv.org/abs/2505.09388">https://arxiv.org/abs/2505.09388</a></li>
+</ol>
+</section>

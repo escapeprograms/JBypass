@@ -1,0 +1,143 @@
+# Every number on the blog page, transcribed from the results tables (two-hop exact match).
+# Numbers are quoted strings so trailing zeros survive. A model missing from a series renders as an en dash.
+
+columns:                                   # the ten inference conditions; the last three under "Top-k"
+  - {key: none, label: "None"}
+  - {key: bridge, label: Bridge}
+  - {key: wrong_bridge, label: Wrong bridge}
+  - {key: bridge_clamp, label: Bridge clamp}
+  - {key: wrong_bridge_clamp, label: Wrong bridge clamp}
+  - {key: random_token, label: Random tok.}
+  - {key: random_direction, label: Random dir.}
+  - {key: topk_light, label: Light, group: Top-k}
+  - {key: topk_medium, label: Medium, group: Top-k}
+  - {key: topk_heavy, label: Heavy, group: Top-k}
+
+models:                                    # row order of the pinned table
+  - {key: M, label: Baseline (M)}
+  - {key: mctrl, label: Mctrl (no ablation)}
+  - {key: exp1, label: Exp 1 (zero ablation)}
+  - {key: exp2, label: Exp 2 (clamp)}
+
+series:                                    # declared order = order of the values inside a cell
+  # color: the values' text colour when a state shows several series (ink, teal, olive; blog.css maps
+  # each to --series-<name>). Kept apart from the box colours: boxes mark "look here", these "which measurement".
+  unseen:                                  # unseen bridge entities (154 questions), base J-lens
+    label: unseen
+    color: ink
+    rows:
+      M:     ["1.00", "0.28", "0.91", "0.52", "0.96", "0.97", "0.95", "0.43", "0.14", "0.03"]
+      mctrl: ["0.97", "0.33", "0.94", "0.62", "0.95", "0.97", "0.97", "0.60", "0.59", "0.06"]
+      exp1:  ["0.86", "0.90", "0.36", "0.68", "0.84", "0.79", "0.84", "0.39", "0.32", "0.18"]
+      exp2:  ["0.90", "0.66", "0.90", "0.81", "0.89", "0.90", "0.90", "0.76", "0.66", "0.34"]
+  paraphrase:                              # generalization set: unseen-bridge questions reworded, base J-lens
+    label: paraphrase
+    color: teal
+    rows:
+      M:     ["1.00", "0.29", "0.91", "0.52", "0.99", "0.99", "0.97", "0.52", "0.26", "0.01"]
+      mctrl: ["0.99", "0.34", "0.94", "0.61", "0.97", "0.98", "0.99", "0.64", "0.60", "0.12"]
+      exp2:  ["0.92", "0.66", "0.93", "0.84", "0.91", "0.93", "0.92", "0.76", "0.64", "0.33"]
+  ood:                                     # generalization set: new domain (OOD 2-hop), base J-lens
+    label: new domain
+    color: olive
+    rows:
+      M:     ["1.00", "0.14", "0.78", "0.39", "0.94", "0.96", "0.94", "0.16", "0.02", "0.02"]
+      mctrl: ["0.86", "0.20", "0.80", "0.43", "0.82", "0.88", "0.88", "0.39", "0.10", "0.00"]
+      exp2:  ["0.80", "0.37", "0.71", "0.47", "0.78", "0.73", "0.80", "0.43", "0.10", "0.06"]
+  refit:                                   # unseen bridges through a J-lens refit on that model
+    label: refit lens
+    color: teal                            # never shown with paraphrase: the second value of a cell is teal
+    rows:
+      M:     ["1.00", "0.28", "0.90", "0.56", "0.96", "0.97", "0.95", "0.55", "0.19", "0.01"]
+      mctrl: ["0.97", "0.29", "0.94", "0.67", "0.97", "0.95", "0.97", "0.60", "0.45", "0.03"]
+      exp2:  ["0.90", "0.60", "0.90", "0.71", "0.90", "0.90", "0.90", "0.77", "0.56", "0.08"]
+
+# Pinned-table states, chosen by the last [data-table-state] element above the trigger line.
+# A box: colour, model rows, column keys, optional series (default: every shown series).
+# Exp 1 has no paraphrase / new-domain / refit values, so a column box that skips it is split in two.
+states:
+  - id: baseline
+    caption: "Table 2: Base model M on the 154 unseen-bridge questions, two-hop exact match. Uses base J-lens."
+    rows: [M, mctrl]
+    series: [unseen]
+    boxes:
+      - {color: red, rows: [M], cols: [bridge]}
+      - {color: blue, rows: [M], cols: [topk_heavy]}
+  - id: exp1
+    caption: "Table 3: Exp 1 (trained under the zero bridge ablation) on unseen bridge entities, two-hop exact match. Uses base J-lens."
+    rows: [M, mctrl, exp1]
+    series: [unseen]
+    boxes:
+      - {color: red, rows: [exp1], cols: [bridge, wrong_bridge]}
+  - id: exp2
+    caption: "Table 4: Exp 2 (trained under the bridge clamp) next to M, Mctrl and Exp 1, on unseen bridge entities, two-hop exact match. Uses base J-lens."
+    rows: [M, mctrl, exp1, exp2]
+    series: [unseen]
+    boxes:
+      - {color: magenta, rows: [M, mctrl, exp1, exp2], cols: [bridge]}
+      - {color: magenta, rows: [exp2], cols: [bridge_clamp]}
+      - {color: red, rows: [exp2], cols: [wrong_bridge]}
+      - {color: green, rows: [exp2], cols: [topk_heavy]}
+  - id: generalization
+    caption: "Table 7: Eval on test-only generalization sets (items the base model solves), two-hop exact match. Uses base J-lens."
+    rows: [M, mctrl, exp1, exp2]
+    series: [unseen, paraphrase, ood]
+    boxes:
+      - {color: orange, rows: [M, mctrl], cols: [bridge], series: [ood]}
+      - {color: orange, rows: [exp2], cols: [bridge], series: [ood]}
+      - {color: orange, rows: [exp2], cols: [bridge], series: [paraphrase]}
+      - {color: blue, rows: [M, mctrl], cols: [topk_heavy], series: [ood]}
+      - {color: blue, rows: [exp2], cols: [topk_heavy], series: [ood]}
+  - id: refit
+    caption: "Table 6: Eval on unseen bridge entities through the base J-lens and through a J-lens refit on that model. Refit clamp levels come from the refit lens."
+    rows: [M, mctrl, exp1, exp2]
+    series: [unseen, refit]
+    legend: [base lens, refit lens]
+    boxes:
+      - {color: purple, rows: [exp2], cols: [bridge]}
+      - {color: blue, rows: [exp2], cols: [topk_heavy]}
+  - id: plain
+    caption: "Table 4: Exp 2 (trained under the bridge clamp) next to M, Mctrl and Exp 1, on unseen bridge entities, two-hop exact match. Uses base J-lens."
+    rows: [M, mctrl, exp1, exp2]
+    series: [unseen]
+    boxes: []
+
+no_script_state: plain                     # rendered into the HTML; what readers without scripts see
+
+# Tables that stay in the text. Box rows / cols are [first, last] index ranges (0-based, inclusive) into
+# `rows` and `header`; a row written {section: ...} is an italic label across the table.
+static:
+  conditions:
+    caption: "Table 1: Ablation conditions used at inference time."
+    header: [Condition, What we remove from the J-space, What it tells us]
+    align: lll
+    rows:
+      - ["None", Nothing, Clean accuracy]
+      - [Bridge, "The bridge, e.g. Italy", The intervention itself]
+      - [Bridge clamp, "The bridge's excess activation, capped at \\(\\mu + 0.5\\sigma\\)", The intervention Exp 2 trains under]
+      - [Wrong bridge, "A different bridge of the same kind, e.g. Ecuador", Whether the effect is specific to the bridge]
+      - [Random token / direction, The same number of random tokens or random directions, Whether any edit of this size hurts]
+      - ["Top-k (light / medium / heavy)", "The 10 most active J-lens vectors at every position, over layers 11-16 / 11-21 / 11-26", Whether the model still needs the J-space at all]
+  shared_direction:
+    caption: "Table 7b: Eval using shared direction ablation on unseen bridge entities. Uses base J-lens."
+    header: [Condition, Baseline (M), Mctrl, Exp 2]
+    align: lccc
+    rows:
+      - ["None", "1.00", "0.97", "0.90"]
+      - [Bridge, "0.28", "0.33", "0.66"]
+      - [Bridge + shared, "0.10", "0.18", "0.45"]
+    boxes:
+      - {color: red, rows: [2, 2], cols: [1, 3]}
+  selective:
+    caption: "Table 7c: Exp 2 under selective entity ablation (bridge + shared direction + \\(N\\) extra tokens), on unseen bridge entities (135 items), exact match. Uses base J-lens."
+    header: [Extra tokens, "0", "5", "10", "25", "50", "100"]
+    groups:
+      - {label: "Extra tokens removed (\\(N\\))", cols: [1, 6]}
+    align: lcccccc
+    rows:
+      - {section: Prompt}
+      - [Random, "0.47", "0.47", "0.46", "0.47", "0.44", "0.38"]
+      - [Selective (max over question), "0.47", "0.47", "0.45", "0.47", "0.43", "0.38"]
+      - [Selective (last token), "0.47", "0.41", "0.40", "0.35", "0.30", "0.24"]
+    boxes:
+      - {color: red, rows: [3, 3], cols: [1, 6]}

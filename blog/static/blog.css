@@ -1,0 +1,233 @@
+/* Blog page: one readable column, booktabs-style tables, the pinned results bar. Light theme only. */
+:root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --rule: #1f2328;
+  --hairline: #d0d7de;
+  --link: #0b57d0;
+  --bg: #ffffff;
+  --column: 740px;
+  --bar-width: 1100px;
+  /* box colours, also the text colour of a number cited from a box (.jb-cite): each >= 4.5:1 on --bg,
+     except magenta, which no text cites */
+  --box-red: #e0262f;
+  --box-blue: #2368c8;
+  --box-magenta: #e21fe2;
+  --box-green: #3b7d23;
+  --box-orange: #c25400;
+  --box-purple: #9b3ee8;
+  /* series text colours (tables.yaml `color`), >= 4.5:1 on --bg, hues kept away from the box colours */
+  --series-ink: var(--text);
+  --series-teal: #0b7285;
+  --series-olive: #7a6a00;
+  /* the pinned results table: one fixed layout for every state, sized for three values in a cell */
+  --pinned-font: 0.74rem;
+  --pinned-model-col: 11em;
+  --pinned-value-col: 7.8em;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.jb-article { max-width: var(--column); margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; }
+
+/* ---------- headings and text ---------- */
+.jb-header { text-align: center; margin-bottom: 0.25rem; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 0.4rem; font-weight: 700; letter-spacing: -0.01em; }
+.jb-authors { text-align: center; color: var(--muted); margin: 0 0 2.5rem; }
+h2 { font-size: 1.4rem; line-height: 1.3; margin: 2.6rem 0 0.8rem; font-weight: 650; }
+h3 { font-size: 1.08rem; line-height: 1.35; margin: 2rem 0 0.6rem; font-weight: 650; }
+p { margin: 0 0 1.1rem; }
+ul, ol { margin: 0 0 1.1rem; padding-left: 1.6rem; }
+li { margin: 0 0 0.45rem; }
+[id], h2, h3 { scroll-margin-top: calc(var(--jb-bar-h, 0px) + 1rem); }
+.katex-display { margin: 1.1rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+.katex { font-size: 1.05em; }
+.jb-references li { overflow-wrap: anywhere; }
+
+/* ---------- figures ---------- */
+figure { margin: 1.8rem 0; }
+.jb-figure { text-align: center; }
+.jb-figure img, .jb-figure svg { max-width: 100%; height: auto; }
+.jb-figure svg { width: 560px; }
+
+/* ---------- tables (booktabs) ---------- */
+.jb-scroll { position: relative; overflow-x: auto; }
+.jb-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid var(--rule);
+  border-bottom: 2px solid var(--rule);
+}
+.jb-table th, .jb-table td { padding: 0.32rem 0.6rem; vertical-align: middle; }
+.jb-table th { font-weight: 500; }
+.jb-table thead tr:last-child th { border-bottom: 1px solid var(--rule); }
+.jb-table tbody th { text-align: left; white-space: nowrap; }
+.jb-l { text-align: left; }
+.jb-c { text-align: center; }
+.jb-group-row th, .jb-group-row td { padding-bottom: 0.15rem; }
+.jb-group { text-align: center; }
+.jb-group-row .jb-group { border-bottom: 1px solid var(--rule); }
+.jb-section-row td { font-style: italic; padding-top: 0.5rem; }
+figcaption {
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text);
+  margin: 0 auto 0.6rem;
+  max-width: 44rem;
+}
+.jb-static .jb-table td.jb-c, .jb-static .jb-table td:first-child { white-space: nowrap; }
+
+/* ---------- the results table (pinned bar when scripts run) ---------- */
+.jb-pinned {                       /* in flow (no scripts): centred on the page, wider than the text column */
+  margin: 1.8rem 0;
+  position: relative;
+  left: 50%;
+  width: min(var(--bar-width), 100vw - 2.5rem);
+  transform: translateX(-50%);
+}
+/* Fixed layout: the column widths come from the <col>s alone, so they never depend on the rows or series
+   shown; --jb-value-cols (set on the table) is the number of value columns. */
+.jb-results {
+  table-layout: fixed;
+  width: calc(var(--pinned-model-col) + var(--jb-value-cols) * var(--pinned-value-col));
+  font-size: var(--pinned-font);
+}
+.jb-results col.jb-col-model { width: var(--pinned-model-col); }
+.jb-results col.jb-col-value { width: var(--pinned-value-col); }
+.jb-results th[scope="col"] { white-space: normal; padding-left: 0.3em; padding-right: 0.3em; }
+.jb-results td { text-align: center; white-space: nowrap; padding: 0.28rem 0.2em; }
+.jb-results tbody th { padding-right: 0.6em; overflow: hidden; text-overflow: ellipsis; }
+.jb-val {
+  display: inline-block;
+  width: 1.9em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.jb-sep { display: inline-block; width: 0.5em; text-align: center; color: var(--muted); font-weight: 300; }
+/* each series' values (and its key name) in its colour, only when a state shows more than one */
+.jb-series-ink { --series-color: var(--series-ink); }
+.jb-series-teal { --series-color: var(--series-teal); }
+.jb-series-olive { --series-color: var(--series-olive); }
+.jb-pinned:not([data-series-count="1"]) :is(.jb-val, .jb-key) { color: var(--series-color); }
+.jb-key { font-weight: 600; }
+.jb-results tr[hidden], .jb-val[hidden], .jb-sep[hidden], .jb-legend[hidden] { display: none; }
+.jb-pinned-head { display: flex; align-items: baseline; gap: 0.75rem; }
+.jb-pinned-caption { flex: 1; margin-bottom: 0.4rem; }
+.jb-pinned-toggle[hidden] { display: none; }
+.jb-pinned-toggle {
+  flex: none;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 0.15rem 0.55rem;
+  cursor: pointer;
+}
+.jb-pinned-toggle:hover { color: var(--text); border-color: var(--muted); }
+.jb-legend { flex: 0 1 auto; min-width: 0; font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.jb-js .jb-pinned {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 50;
+  width: min(var(--bar-width), 100vw);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.55rem 0.9rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 6px 18px rgba(31, 35, 40, 0.10);
+  transform: translate(-50%, calc(-100% - 32px));   /* far enough that the shadow is off-screen too */
+  transition: transform 0.28s ease;
+}
+.jb-js .jb-pinned.is-active { transform: translate(-50%, 0); }
+/* the caption line: one fixed line in every state (a long caption ends in an ellipsis, full text in its
+   title), with the series key and the button on its right, so the table below never moves */
+.jb-js .jb-pinned-head { align-items: center; height: 1.6rem; margin-bottom: 0.35rem; }
+.jb-js .jb-pinned figcaption {
+  font-size: 0.8rem;
+  text-align: left;
+  margin: 0;
+  max-width: none;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jb-pinned.is-collapsed .jb-scroll { display: none; }
+.jb-pinned.is-collapsed .jb-pinned-head { margin-bottom: 0; }
+
+/* ---------- outline boxes (boxes.js) ---------- */
+.jb-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: jb-box-in 0.3s ease-out both;
+}
+.jb-box-red { color: var(--box-red); }
+.jb-box-blue { color: var(--box-blue); }
+.jb-box-magenta { color: var(--box-magenta); }
+.jb-box-green { color: var(--box-green); }
+.jb-box-orange { color: var(--box-orange); }
+.jb-box-purple { color: var(--box-purple); }
+@keyframes jb-box-in {
+  from { opacity: 0; transform: scale(1.12); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- numbers cited from a box (the jb-cite placeholder) ---------- */
+/* A static-table citation (no data-state) is always coloured; a pinned-table one only while its state is
+   shown (pinned_table.js sets .is-active), so with scripts off it stays plain. */
+.jb-cite { transition: color 0.25s ease; }
+.jb-cite[data-color="red"] { --cite-color: var(--box-red); }
+.jb-cite[data-color="blue"] { --cite-color: var(--box-blue); }
+.jb-cite[data-color="magenta"] { --cite-color: var(--box-magenta); }
+.jb-cite[data-color="green"] { --cite-color: var(--box-green); }
+.jb-cite[data-color="orange"] { --cite-color: var(--box-orange); }
+.jb-cite[data-color="purple"] { --cite-color: var(--box-purple); }
+.jb-cite:not([data-state]), .jb-cite.is-active { color: var(--cite-color); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jb-box { animation: none; }
+  .jb-js .jb-pinned { transition: none; }
+  .jb-cite { transition: none; }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .jb-article { padding-top: 1.5rem; }
+  h1 { font-size: 1.5rem; }
+}
+
+@media print {
+  .jb-js .jb-pinned {
+    position: static;
+    transform: none;
+    width: auto;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    margin: 1.8rem 0;
+  }
+  .jb-pinned-toggle { display: none; }
+  [id], h2, h3 { scroll-margin-top: 0; }
+}
