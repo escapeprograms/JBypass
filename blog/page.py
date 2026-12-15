@@ -24,8 +24,8 @@ EXPORT_COMMAND = "python -m blog.run_export_viewer"
 # (package, file under its static/), inlined in this order; gloss_box.js / gloss.css are the viewer's
 # translation box, shared with the Gradio viewer (viz/static/), so there is one copy of it.
 PAGE_STYLES = (("blog", "blog.css"), ("viz", "gloss.css"), ("blog", "viewer.css"))
-PAGE_SCRIPTS = (("blog", "boxes.js"), ("blog", "pinned_table.js"), ("viz", "gloss_box.js"),
-                ("blog", "viewer.js"))   # after KaTeX
+PAGE_SCRIPTS = (("blog", "math.js"), ("blog", "boxes.js"), ("blog", "pinned_table.js"), ("viz", "gloss_box.js"),
+                ("blog", "viewer.js"))   # after KaTeX; math.js (window.renderMath) before its callers
 VIEWER_DATA_ID = "jb-viewer-data"   # id of the JSON <script> that blog/static/viewer.js reads
 VIEWER_LABEL = ("Top J-lens token at each position (column) and layer (row), read through the base lens, "
                 "for precomputed runs.")

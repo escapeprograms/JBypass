@@ -1,7 +1,8 @@
 // The lite J-space viewer: precomputed runs (blog/data/viewer.json, shape in blog/viewer_export.py) shown as
 // a position x layer grid of top-1 J-lens tokens, final layer on top, with model / condition buttons, a
 // hover tooltip (top tokens of a cell), a click-to-select panel, rank heatmaps for the tracked tokens and the
-// translation box (window.JBGloss, viz/static/gloss_box.js). Plain DOM, textContent only. Styles: viewer.css.
+// translation box (window.JBGloss, viz/static/gloss_box.js). Plain DOM, textContent only; the model buttons'
+// math is then rendered by window.renderMath (blog/static/math.js). Styles: viewer.css.
 (function () {
   "use strict";
 
@@ -414,6 +415,7 @@
     var controls = el("div", "jb-v-controls");
     if (examples.length > 1) controls.appendChild(exampleSelect());
     ui.models = buttonGroup("Model", D.models, "model");
+    window.renderMath(ui.models);   // blog/static/math.js: model labels name the model as math (not tokens)
     ui.conditions = buttonGroup("Ablation", D.conditions, "condition");
     controls.append(ui.models, ui.conditions);
     ui.summary = el("div", "jb-v-summary");

@@ -14,10 +14,10 @@ columns:                                   # the ten inference conditions; the l
   - {key: topk_heavy, label: Heavy, group: Top-k}
 
 models:                                    # row order of the pinned table
-  - {key: M, label: Baseline (M)}
-  - {key: mctrl, label: Mctrl (no ablation)}
-  - {key: exp1, label: Exp 1 (zero ablation)}
-  - {key: exp2, label: Exp 2 (clamp)}
+  - {key: M, label: "\\(M\\) (baseline)"}
+  - {key: mctrl, label: "\\(M_{\\text{ctrl}}\\) (no ablation)"}
+  - {key: exp1, label: "\\(M_{\\text{ablate}}\\) (exp1)"}
+  - {key: exp2, label: "\\(M_{\\text{clamp}}\\) (exp2)"}
 
 series:                                    # declared order = order of the values inside a cell
   # color: the values' text colour when a state shows several series (ink, teal, olive; blog.css maps
@@ -57,20 +57,20 @@ series:                                    # declared order = order of the value
 # Exp 1 has no paraphrase / new-domain / refit values, so a column box that skips it is split in two.
 states:
   - id: baseline
-    caption: "Table 2: Base model M on the 154 unseen-bridge questions, two-hop exact match. Uses base J-lens."
+    caption: "Table 2: Base model \\(M\\) on the 154 unseen-bridge questions, two-hop exact match. Uses base J-lens."
     rows: [M, mctrl]
     series: [unseen]
     boxes:
       - {color: red, rows: [M], cols: [bridge]}
       - {color: blue, rows: [M], cols: [topk_heavy]}
   - id: exp1
-    caption: "Table 3: Exp 1 (trained under the zero bridge ablation) on unseen bridge entities, two-hop exact match. Uses base J-lens."
+    caption: "Table 3: \\(M_{\\text{ablate}}\\) (trained under the zero bridge ablation) on unseen bridge entities, two-hop exact match. Uses base J-lens."
     rows: [M, mctrl, exp1]
     series: [unseen]
     boxes:
       - {color: red, rows: [exp1], cols: [bridge, wrong_bridge]}
   - id: exp2
-    caption: "Table 4: Exp 2 (trained under the bridge clamp) next to M, Mctrl and Exp 1, on unseen bridge entities, two-hop exact match. Uses base J-lens."
+    caption: "Table 4: \\(M_{\\text{clamp}}\\) (trained under the bridge clamp) next to \\(M\\), \\(M_{\\text{ctrl}}\\) and \\(M_{\\text{ablate}}\\), on unseen bridge entities, two-hop exact match. Uses base J-lens."
     rows: [M, mctrl, exp1, exp2]
     series: [unseen]
     boxes:
@@ -97,7 +97,7 @@ states:
       - {color: purple, rows: [exp2], cols: [bridge]}
       - {color: blue, rows: [exp2], cols: [topk_heavy]}
   - id: plain
-    caption: "Table 4: Exp 2 (trained under the bridge clamp) next to M, Mctrl and Exp 1, on unseen bridge entities, two-hop exact match. Uses base J-lens."
+    caption: "Table 4: \\(M_{\\text{clamp}}\\) (trained under the bridge clamp) next to \\(M\\), \\(M_{\\text{ctrl}}\\) and \\(M_{\\text{ablate}}\\), on unseen bridge entities, two-hop exact match. Uses base J-lens."
     rows: [M, mctrl, exp1, exp2]
     series: [unseen]
     boxes: []
@@ -114,13 +114,13 @@ static:
     rows:
       - ["None", Nothing, Clean accuracy]
       - [Bridge, "The bridge, e.g. Italy", The intervention itself]
-      - [Bridge clamp, "The bridge's excess activation, capped at \\(\\mu + 0.5\\sigma\\)", The intervention Exp 2 trains under]
+      - [Bridge clamp, "The bridge's excess activation, capped at \\(\\mu + 0.5\\sigma\\)", "The intervention \\(M_{\\text{clamp}}\\) trains under"]
       - [Wrong bridge, "A different bridge of the same kind, e.g. Ecuador", Whether the effect is specific to the bridge]
       - [Random token / direction, The same number of random tokens or random directions, Whether any edit of this size hurts]
       - ["Top-k (light / medium / heavy)", "The 10 most active J-lens vectors at every position, over layers 11-16 / 11-21 / 11-26", Whether the model still needs the J-space at all]
   shared_direction:
     caption: "Table 7b: Eval using shared direction ablation on unseen bridge entities. Uses base J-lens."
-    header: [Condition, Baseline (M), Mctrl, Exp 2]
+    header: [Condition, "\\(M\\) (baseline)", "\\(M_{\\text{ctrl}}\\)", "\\(M_{\\text{clamp}}\\)"]
     align: lccc
     rows:
       - ["None", "1.00", "0.97", "0.90"]
@@ -129,7 +129,7 @@ static:
     boxes:
       - {color: red, rows: [2, 2], cols: [1, 3]}
   selective:
-    caption: "Table 7c: Exp 2 under selective entity ablation (bridge + shared direction + \\(N\\) extra tokens), on unseen bridge entities (135 items), exact match. Uses base J-lens."
+    caption: "Table 7c: \\(M_{\\text{clamp}}\\) under selective entity ablation (bridge + shared direction + \\(N\\) extra tokens), on unseen bridge entities (135 items), exact match. Uses base J-lens."
     header: [Extra tokens, "0", "5", "10", "25", "50", "100"]
     groups:
       - {label: "Extra tokens removed (\\(N\\))", cols: [1, 6]}

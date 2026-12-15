@@ -17,8 +17,8 @@ from blog.assets import data_uri, inline_css_urls, katex_font_files, script_json
 from blog.config import DEFAULT_BLOG_CONFIG, load_blog_config
 from blog.page import (EXPORT_COMMAND, RENDERERS, VIEWER_DATA_ID, PageContext, build_page, expand, katex_assets,
                        page_renderers)
-from blog.tables import (COLORS, MISSING, SERIES_COLORS, load_tables, pinned_cite, pinned_table_html, states_json,
-                         static_cite, static_table_html)
+from blog.tables import (COLORS, MISSING, SERIES_COLORS, load_tables, pinned_cite, pinned_table_html, plain_text,
+                         states_json, static_cite, static_table_html)
 
 CFG = load_blog_config(DEFAULT_BLOG_CONFIG)
 REAL_TABLES = yaml.safe_load(CFG.tables_file.read_text(encoding="utf-8"))
@@ -146,8 +146,28 @@ def test_pinned_table_fixed_layout_and_key_on_caption_line():
     assert out.count('<col class="jb-col-value">') == 10 and out.count('<col class="jb-col-model">') == 1
     head = re.search(r'<div class="jb-pinned-head">(.*?)</div>', out).group(1)
     assert head.index("jb-pinned-caption") < head.index("jb-legend") < head.index("jb-pinned-toggle")
-    caption = html.escape(tables.state("plain").caption)
-    assert f'title="{caption}"' in out
+    caption = html.escape(plain_text(tables.state("plain").caption))
+    assert f'title="{caption}"' in out and "\\" not in caption       # the tooltip holds no LaTeX
+
+
+def test_plain_text_flattens_inline_math():
+    assert plain_text(r"Table 4: \(M_{\text{clamp}}\) next to \(M\) and \(M_{\text{ctrl}}\).") == (
+        "Table 4: Mclamp next to M and Mctrl.")
+    assert plain_text(r"with \(N\) extra tokens") == "with N extra tokens"
+    assert plain_text("no math") == "no math"
+    with pytest.raises(ValueError, match="cannot flatten"):
+        plain_text(r"capped at \(\mu + 0.5\sigma\)")
+
+
+def test_model_labels_are_typeset_and_shared_with_the_viewer():
+    """Pinned-table rows, the viewer config and the exported viewer data name each model the same way."""
+    tables = load_tables(CFG.tables_file)
+    rows = {m.key: m.label for m in tables.models}
+    assert rows == {"M": r"\(M\) (baseline)", "mctrl": r"\(M_{\text{ctrl}}\) (no ablation)",
+                    "exp1": r"\(M_{\text{ablate}}\) (exp1)", "exp2": r"\(M_{\text{clamp}}\) (exp2)"}
+    assert {m.key: m.label for m in CFG.viewer.models} == rows
+    data = json.loads(CFG.viewer.data_file.read_text(encoding="utf-8"))
+    assert {m["key"]: m["label"] for m in data["models"]} == rows
 
 
 def test_states_json_fills_box_series_and_escapes():
@@ -162,6 +182,8 @@ def test_states_json_fills_box_series_and_escapes():
     assert states["refit"]["legend"] == [{"label": "base lens", "color": "ink"},
                                          {"label": "refit lens", "color": "teal"}]
     assert states["baseline"]["legend"] == []
+    assert all(s["caption_plain"] == plain_text(s["caption"]) for s in states.values())
+    assert states["exp1"]["caption_plain"].startswith("Table 3: Mablate (trained")
     assert states["baseline"]["rows"] == ["M", "mctrl"] and states["exp1"]["rows"] == ["M", "mctrl", "exp1"]
     assert {i["color"] for s in states.values() for i in s["legend"]} <= set(SERIES_COLORS)
     assert {b["color"] for s in states.values() for b in s["boxes"]} <= set(COLORS)
@@ -339,8 +361,9 @@ def test_build_page_is_self_contained():
     markup = re.sub(r"<script>.*?</script>", "", page, flags=re.S)   # KaTeX's code builds <img> strings
     imgs = re.findall(r'<img[^>]*\ssrc="([^"]{0,12})', markup)
     assert imgs and all(u.startswith("data:") for u in imgs)
-    # katex, auto-render, boxes, pinned table, gloss box, viewer, math render
-    assert len(re.findall(r"<script>", page)) == 7
+    # katex, auto-render, math helper, boxes, pinned table, gloss box, viewer, math render
+    assert len(re.findall(r"<script>", page)) == 8
+    assert page.count("window.renderMath = function") == 1         # one shared math helper
     assert page.count("window.JBGloss = { create }") == 1         # one copy of the translation box
     viewer = re.search(rf'<script type="application/json" id="{VIEWER_DATA_ID}">(.*?)</script>', page, re.S)
     assert json.loads(viewer.group(1)) == json.loads(CFG.viewer.data_file.read_text(encoding="utf-8"))

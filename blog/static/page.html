@@ -18,14 +18,7 @@ $content
 $page_js
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  renderMathInElement(document.querySelector(".jb-article"), {
-    delimiters: [
-      {left: "\\[", right: "\\]", display: true},
-      {left: "\\(", right: "\\)", display: false}
-    ],
-    ignoredClasses: ["jb-viewer"],   // token text in the viewer is data, never math
-    throwOnError: true
-  });
+  renderMath(document.querySelector(".jb-article"));   // blog/static/math.js
   document.dispatchEvent(new Event("jb:math-rendered"));
 });
 </script>

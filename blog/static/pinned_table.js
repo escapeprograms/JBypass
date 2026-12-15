@@ -110,7 +110,8 @@
     showSeries(state);
     bar.setAttribute(SERIES_COUNT_ATTR, String(state.series.length));
     caption.textContent = state.caption;
-    caption.title = state.caption;
+    window.renderMath(caption);            // blog/static/math.js: the caption may name a model as math
+    caption.title = state.caption_plain;   // a tooltip holds no markup: the plain-text twin from the build
     showLegend(state);
     setBarVisible(true);
     redrawBoxes();

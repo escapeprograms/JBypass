@@ -3,6 +3,7 @@ its per-section states as JSON, and the static tables. Scripts only show, hide a
 
 import html
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -271,7 +272,8 @@ def pinned_table_html(tables: Tables) -> str:
     return (
         f'<figure class="jb-pinned" aria-label="Results table" data-series-count="{len(state.series)}">'
         '<div class="jb-pinned-head">'
-        f'<figcaption class="jb-pinned-caption" title="{html.escape(state.caption)}">{_text(state.caption)}'
+        f'<figcaption class="jb-pinned-caption" title="{html.escape(plain_text(state.caption))}">'
+        f'{_text(state.caption)}'
         '</figcaption>'
         f'<span class="jb-legend"{_hidden(len(state.series) < 2)}>{_legend_html(tables, state)}</span>'
         '<button type="button" class="jb-pinned-toggle" aria-expanded="true" hidden>Hide table</button>'
@@ -325,13 +327,15 @@ def _legend_items(tables: Tables, state: State) -> list[dict[str, str]]:
 
 def states_json(tables: Tables) -> str:
     """Every state as JSON for a <script type="application/json"> block (`<` escaped). A box's `series`
-    is always filled in; `legend` is the key as [{label, color}] (empty for one series), drawn after
-    `legend_prefix` with `legend_separator` between the names."""
+    is always filled in; `caption_plain` is `plain_text(caption)` (the caption's `title`); `legend` is the
+    key as [{label, color}] (empty for one series), drawn after `legend_prefix` with `legend_separator`
+    between the names."""
     return script_json({
         "legend_prefix": LEGEND_PREFIX,
         "legend_separator": LEGEND_SEPARATOR,
         "states": [{
-            "id": s.id, "caption": s.caption, "rows": list(s.rows), "series": list(s.series),
+            "id": s.id, "caption": s.caption, "caption_plain": plain_text(s.caption),
+            "rows": list(s.rows), "series": list(s.series),
             "legend": _legend_items(tables, s),
             "boxes": [{"color": b.color, "rows": list(b.rows), "cols": list(b.cols), "series": list(b.series)}
                       for b in s.boxes],
@@ -383,6 +387,27 @@ def _group_cells(groups: list[str | None]) -> str:
             out.append(f'<th scope="colgroup" class="jb-group"{span}>{_text(groups[i])}</th>')
         i = j + 1
     return "".join(out)
+
+
+def plain_text(text: str) -> str:
+    """`text` with each inline math span `\\( ... \\)` flattened to plain letters, for places that cannot
+    hold markup (a `title` tooltip): `\\(M_{\\text{ctrl}}\\)` -> `Mctrl`, `\\(N\\)` -> `N`. ValueError for
+    math it cannot flatten (any command other than `\\text{...}`, or display math): a backslash left over."""
+    flat = _INLINE_MATH.sub(lambda m: _flatten_math(m.group(1)), text)
+    if "\\" in flat:
+        raise ValueError(f"plain_text: cannot flatten the math in {text!r}")
+    return flat
+
+
+_INLINE_MATH = re.compile(r"\\\((.*?)\\\)")
+_TEXT_COMMAND = re.compile(r"\\text\{([^{}]*)\}")
+
+
+def _flatten_math(math: str) -> str:
+    flat = _TEXT_COMMAND.sub(r"\1", math)
+    for mark in "_{}":
+        flat = flat.replace(mark, "")
+    return flat
 
 
 def _text(value: str) -> str:

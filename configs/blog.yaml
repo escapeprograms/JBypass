@@ -10,10 +10,10 @@ viewer:                                      # the lite J-space viewer (step 3: 
   data_file: ../blog/data/viewer.json
   top_n: 10                                  # top tokens kept per (position, layer) cell
   models:                                    # key = row key used in tables.yaml; adapter: null = base model
-    - {key: M, label: "Baseline (M)", adapter: null}
-    - {key: mctrl, label: "Mctrl (no ablation)", adapter: ../runs/mctrl}
-    - {key: exp1, label: "Exp 1 (zero ablation)", adapter: ../runs/mexp-11-15}
-    - {key: exp2, label: "Exp 2 (clamp)", adapter: ../runs/mclamp}
+    - {key: M, label: "\\(M\\) (baseline)", adapter: null}
+    - {key: mctrl, label: "\\(M_{\\text{ctrl}}\\) (no ablation)", adapter: ../runs/mctrl}
+    - {key: exp1, label: "\\(M_{\\text{ablate}}\\) (exp1)", adapter: ../runs/mexp-11-15}
+    - {key: exp2, label: "\\(M_{\\text{clamp}}\\) (exp2)", adapter: ../runs/mclamp}
   examples:
     - {dataset: jbypass, name: country-Italy-capital-ferrari, field: prompt}
   conditions:
