@@ -15,7 +15,7 @@
   - `page_height` — heatmap iframe height in pixels.
   - `server_name`, `server_port` — where the app listens.
 
-- `blog.yaml` — the standalone blog page (`blog/`, `python -m blog.run_build`, `blog.run_fetch_katex`, `blog.run_export_viewer`); paths relative to this folder. Pass another file with `--blog_config`. Missing or unknown keys raise, at every level.
+- `blog.yaml` — the standalone blog page (`blog/`, `python -m blog.run_build`, `blog.run_fetch_katex`, `blog.run_export_viewer`); paths relative to this folder. Pass another file with `--blog_config`. Missing or unknown keys raise, at every level. `figures_file` names `blog/content/figures.yaml`, the coloured boxes over figures.
   - `title` — page title (the `<title>` and the `<h1>`).
   - `content_file` — the prose, an HTML fragment with `<jb-...>` placeholder tags (`../blog/content/post.html`).
   - `tables_file` — every number on the page, the pinned-table states and the static tables (`../blog/content/tables.yaml`).

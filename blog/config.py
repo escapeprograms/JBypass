@@ -43,6 +43,7 @@ class BlogConfig:
     content_file: Path      # the prose, an HTML fragment with placeholder tags
     tables_file: Path       # numbers, pinned-table states, static tables
     assets_dir: Path        # figures for <jb-figure>
+    figures_file: Path      # outline boxes over figures, for <jb-figure> and <jb-mark>
     katex_dir: Path         # vendored KaTeX release
     katex_version: str      # release that blog.run_fetch_katex downloads
     out_file: Path          # the built page
@@ -61,6 +62,7 @@ def load_blog_config(path: str | Path = DEFAULT_BLOG_CONFIG) -> BlogConfig:
         content_file=_resolve(folder, data["content_file"]),
         tables_file=_resolve(folder, data["tables_file"]),
         assets_dir=_resolve(folder, data["assets_dir"]),
+        figures_file=_resolve(folder, data["figures_file"]),
         katex_dir=_resolve(folder, data["katex_dir"]),
         katex_version=str(data["katex_version"]),
         out_file=_resolve(folder, data["out_file"]),

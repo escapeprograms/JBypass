@@ -16,6 +16,7 @@ from typing import Callable
 from blog.assets import (KATEX_AUTO_RENDER, KATEX_CSS, KATEX_FILES, KATEX_JS, data_uri, inline_css_urls,
                          katex_font_files, script_json, script_text)
 from blog.config import BlogConfig
+from blog.figures import Figures, boxes_html, figure_box, load_figures
 from blog.tables import (Tables, load_tables, pinned_cite, pinned_table_html, states_json, static_cite,
                          static_table_html)
 
@@ -42,6 +43,7 @@ _XML_DECLARATION = re.compile(r"^\s*<\?xml[^>]*\?>\s*")
 class PageContext:
     tables: Tables
     assets_dir: Path
+    figures: Figures    # boxes over figures, from figures.yaml
     viewer_data: Path   # viewer JSON written by blog.run_export_viewer
 
 
@@ -63,7 +65,8 @@ def render_table(ctx: PageContext, attrs: dict[str, str]) -> str:
 
 
 def render_figure(ctx: PageContext, attrs: dict[str, str]) -> str:
-    """`<jb-figure src="file" alt="...">`: a PNG as a data-URI <img>, an SVG as inline markup."""
+    """`<jb-figure src="file" alt="...">`: a PNG as a data-URI <img>, an SVG as inline markup. A figure with
+    boxes in figures.yaml is wrapped in a `.jb-figure-frame` holding its outline boxes."""
     _require_attrs(attrs, {"src", "alt"}, "jb-figure")
     path = ctx.assets_dir / attrs["src"]
     if not path.is_file():
@@ -71,7 +74,11 @@ def render_figure(ctx: PageContext, attrs: dict[str, str]) -> str:
     inline = FIGURE_INLINERS.get(path.suffix.lower())
     if inline is None:
         raise ValueError(f"<jb-figure>: cannot inline {path.name}; known: {sorted(FIGURE_INLINERS)}")
-    return f'<figure class="jb-figure">{inline(path, attrs["alt"])}</figure>'
+    body = inline(path, attrs["alt"])
+    boxes = ctx.figures.get(attrs["src"])
+    if boxes:
+        body = f'<div class="jb-figure-frame">{body}{boxes_html(boxes)}</div>'
+    return f'<figure class="jb-figure">{body}</figure>'
 
 
 def _png_figure(path: Path, alt: str) -> str:
@@ -127,6 +134,29 @@ def _static_cite_html(ctx: PageContext, attrs: dict[str, str]) -> str:
     return f'<span class="jb-cite" data-color="{color}">{html.escape(value)}</span>'
 
 
+def render_mark(ctx: PageContext, attrs: dict[str, str]) -> str:
+    """A phrase in the colour of the box it points at: `<jb-mark figure="file" box="id" text="...">` (a figure
+    box from figures.yaml, always coloured) or `<jb-mark state= row= col= [series=] text="...">` (a pinned-table
+    box, as `<jb-cite>` finds it; carries `data-state`, coloured only while that state is shown). `text` is
+    escaped; its math is rendered later. ValueError for an unknown figure, box, state, cell or no covering box."""
+    if "state" in attrs:
+        return _pinned_mark_html(ctx, attrs)
+    return _figure_mark_html(ctx, attrs)
+
+
+def _figure_mark_html(ctx: PageContext, attrs: dict[str, str]) -> str:
+    _require_attrs(attrs, {"figure", "box", "text"}, "jb-mark")
+    color = figure_box(ctx.figures, attrs["figure"], attrs["box"]).color
+    return f'<span class="jb-mark" data-color="{color}">{html.escape(attrs["text"])}</span>'
+
+
+def _pinned_mark_html(ctx: PageContext, attrs: dict[str, str]) -> str:
+    _require_attrs(attrs, {"state", "row", "col", "text"} | ({"series"} & set(attrs)), "jb-mark")
+    _, color = pinned_cite(ctx.tables, attrs["state"], attrs["row"], attrs["col"], attrs.get("series"))
+    return (f'<span class="jb-mark" data-state="{html.escape(attrs["state"])}" data-color="{color}">'
+            f'{html.escape(attrs["text"])}</span>')
+
+
 def _require_attrs(attrs: dict[str, str], expected: set[str], tag: str) -> None:
     if set(attrs) != expected:
         raise ValueError(f"<{tag}> takes attributes {sorted(expected)}, got {sorted(attrs)}")
@@ -138,6 +168,7 @@ RENDERERS = {   # tag -> renderer taking (PageContext, attributes); a new widget
     "jb-figure": render_figure,
     "jb-viewer": render_viewer,
     "jb-cite": render_cite,
+    "jb-mark": render_mark,
 }
 
 
@@ -168,7 +199,8 @@ def expand(content: str, renderers: dict[str, Renderer]) -> str:
 def build_page(cfg: BlogConfig) -> str:
     """The whole page as one HTML string, with no reference to any other file."""
     tables = load_tables(cfg.tables_file)
-    ctx = PageContext(tables=tables, assets_dir=cfg.assets_dir, viewer_data=cfg.viewer.data_file)
+    ctx = PageContext(tables=tables, assets_dir=cfg.assets_dir, figures=load_figures(cfg.figures_file),
+                      viewer_data=cfg.viewer.data_file)
     content = expand(cfg.content_file.read_text(encoding="utf-8"), page_renderers(ctx))
     katex_css, katex_js, auto_render = katex_assets(cfg.katex_dir)
     return Template(_static("blog", "page.html")).substitute(

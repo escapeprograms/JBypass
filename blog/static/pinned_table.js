@@ -11,7 +11,7 @@
   var BAR_HEIGHT_VAR = "--jb-bar-h";     // CSS variable read by scroll-margin-top
   var SERIES_COUNT_ATTR = "data-series-count";  // lets CSS colour the series when there are several
   var TOGGLE_TEXT = {expanded: "Hide table", collapsed: "Show table"};
-  var CITE_SELECTOR = ".jb-cite[data-state]";   // numbers in the text cited from a pinned-table box
+  var CITE_SELECTOR = ":is(.jb-cite, .jb-mark)[data-state]";   // numbers / phrases in the text tied to a pinned-table box
   var CITE_ACTIVE = "is-active";                 // on a citation whose state is shown: CSS colours it
 
   var bar = document.querySelector(".jb-pinned");

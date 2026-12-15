@@ -15,6 +15,7 @@ import yaml
 
 from blog.assets import data_uri, inline_css_urls, katex_font_files, script_json, script_text
 from blog.config import DEFAULT_BLOG_CONFIG, load_blog_config
+from blog.figures import FigureBox, boxes_html, figure_box, load_figures
 from blog.page import (EXPORT_COMMAND, RENDERERS, VIEWER_DATA_ID, PageContext, build_page, expand, katex_assets,
                        page_renderers)
 from blog.tables import (COLORS, MISSING, SERIES_COLORS, load_tables, pinned_cite, pinned_table_html, plain_text,
@@ -51,7 +52,7 @@ def test_load_blog_config_real_file():
     assert [m.key for m in CFG.viewer.models] == ["M", "mctrl", "exp1", "exp2"]
     assert CFG.viewer.models[0].adapter is None and CFG.viewer.models[3].adapter.name == "mclamp"
     assert [c.key for c in CFG.viewer.conditions] == ["none", "bridge", "wrong_bridge", "bridge_clamp"]
-    assert CFG.viewer.examples[0].name == "country-Italy-capital-ferrari"
+    assert CFG.viewer.examples[0].name == "country-Japan-capital-mount-fuji"
     assert CFG.viewer.top_n == 10
 
 
@@ -74,7 +75,8 @@ def test_load_tables_real_file():
     assert list(tables.series) == ["unseen", "paraphrase", "ood", "refit"]
     assert tables.series["unseen"].rows["M"][0] == "1.00"
     assert "exp1" not in tables.series["refit"].rows
-    assert [s.id for s in tables.states] == ["baseline", "exp1", "exp2", "generalization", "refit", "plain"]
+    assert [s.id for s in tables.states] == ["baseline", "exp1", "exp2", "generalization", "refit", "ctrl_gap",
+                                                 "plain"]
     assert tables.state("refit").legend == ("base lens", "refit lens")
     assert tables.state("baseline").rows == ("M", "mctrl")
     assert tables.state("exp1").rows == ("M", "mctrl", "exp1")
@@ -151,8 +153,8 @@ def test_pinned_table_fixed_layout_and_key_on_caption_line():
 
 
 def test_plain_text_flattens_inline_math():
-    assert plain_text(r"Table 4: \(M_{\text{clamp}}\) next to \(M\) and \(M_{\text{ctrl}}\).") == (
-        "Table 4: Mclamp next to M and Mctrl.")
+    assert plain_text(r"\(M_{\text{clamp}}\) next to \(M\) and \(M_{\text{ctrl}}\).") == (
+        "Mclamp next to M and Mctrl.")
     assert plain_text(r"with \(N\) extra tokens") == "with N extra tokens"
     assert plain_text("no math") == "no math"
     with pytest.raises(ValueError, match="cannot flatten"):
@@ -183,7 +185,7 @@ def test_states_json_fills_box_series_and_escapes():
                                          {"label": "refit lens", "color": "teal"}]
     assert states["baseline"]["legend"] == []
     assert all(s["caption_plain"] == plain_text(s["caption"]) for s in states.values())
-    assert states["exp1"]["caption_plain"].startswith("Table 3: Mablate (trained")
+    assert states["exp1"]["caption_plain"].startswith("Mablate (trained")
     assert states["baseline"]["rows"] == ["M", "mctrl"] and states["exp1"]["rows"] == ["M", "mctrl", "exp1"]
     assert {i["color"] for s in states.values() for i in s["legend"]} <= set(SERIES_COLORS)
     assert {b["color"] for s in states.values() for b in s["boxes"]} <= set(COLORS)
@@ -247,18 +249,84 @@ def _ctx(tmp_path: Path, viewer_data: dict | None = VIEWER_DATA) -> PageContext:
     if viewer_data is not None:
         data_file.parent.mkdir(exist_ok=True)
         data_file.write_text(json.dumps(viewer_data, ensure_ascii=False), encoding="utf-8")
-    return PageContext(tables=load_tables(CFG.tables_file), assets_dir=tmp_path, viewer_data=data_file)
+    figures = {"dot.png": {"top": FigureBox(color="blue", rect=(0.0, 0.0, 1.0, 0.5))}}
+    return PageContext(tables=load_tables(CFG.tables_file), assets_dir=tmp_path, figures=figures,
+                       viewer_data=data_file)
 
 
 def test_expand_each_tag(tmp_path):
     renderers = page_renderers(_ctx(tmp_path))
-    assert set(renderers) == set(RENDERERS) == {"jb-pinned-table", "jb-table", "jb-figure", "jb-viewer", "jb-cite"}
+    assert set(renderers) == set(RENDERERS) == {"jb-pinned-table", "jb-table", "jb-figure", "jb-viewer", "jb-cite",
+                                                    "jb-mark"}
     assert expand("<jb-pinned-table></jb-pinned-table>", renderers).startswith('<figure class="jb-pinned"')
     assert 'id="table-shared_direction"' in expand('<jb-table name="shared_direction"></jb-table>', renderers)
     png = expand('<p>a</p><jb-figure src="dot.png" alt="A &amp; B"></jb-figure>', renderers)
     assert '<img src="data:image/png;base64,' in png and 'alt="A &amp; B"' in png
     svg = expand('<jb-figure src="pic.svg" alt="pic">', renderers)
     assert '<svg role="img" aria-label="pic" xmlns=' in svg and "<?xml" not in svg
+    assert "jb-figure-frame" in png and "jb-figure-frame" not in svg      # only figures with boxes get a frame
+
+
+# ---------- figure boxes and marks ----------
+
+def test_figure_boxes_in_percent_of_the_frame(tmp_path):
+    out = expand('<jb-figure src="dot.png" alt="x">', page_renderers(_ctx(tmp_path)))
+    assert out.startswith('<figure class="jb-figure"><div class="jb-figure-frame"><img ')
+    assert ('<div class="jb-box jb-box-blue" data-box="top" style="left:0%;top:0%;width:100%;height:50%"></div>'
+            '</div></figure>') in out
+    assert boxes_html({"a": FigureBox("red", (0.002, 0.1, 0.999, 0.3))}).count("width:99.7%;height:20%") == 1
+
+
+def test_mark_takes_its_box_colour(tmp_path):
+    out = expand('<jb-mark figure="dot.png" box="top" text="a &lt; \\(M\\)"></jb-mark>', page_renderers(_ctx(tmp_path)))
+    assert out == '<span class="jb-mark" data-color="blue">a &lt; \\(M\\)</span>'
+
+
+def test_mark_on_a_pinned_box_carries_its_state(tmp_path):
+    out = expand('<jb-mark state="ctrl_gap" row="M" col="bridge" text="x">', page_renderers(_ctx(tmp_path)))
+    assert out == '<span class="jb-mark" data-state="ctrl_gap" data-color="red">x</span>'
+
+
+@pytest.mark.parametrize("tag, match", [
+    ('<jb-mark state="ctrl_gap" row="M" col="none" text="x">', "no box covers"),
+    ('<jb-mark state="ctrl_gap" row="M" col="bridge" series="refit" text="x">', "no box covers"),
+    ('<jb-mark state="ctrl_gap" row="M" col="bridge">', "jb-mark"),
+    ('<jb-mark figure="nope.png" box="top" text="x">', "nope.png"),
+    ('<jb-mark figure="dot.png" box="bottom" text="x">', "bottom"),
+    ('<jb-mark figure="dot.png" box="top">', "jb-mark"),
+])
+def test_mark_raises(tmp_path, tag, match):
+    with pytest.raises(ValueError, match=match):
+        expand(tag, page_renderers(_ctx(tmp_path)))
+
+
+def test_load_figures_real_file():
+    figures = load_figures(CFG.figures_file)
+    assert {box.color for boxes in figures.values() for box in boxes.values()} <= set(COLORS)
+    assert all((CFG.assets_dir / src).is_file() for src in figures)
+    assert figure_box(figures, "group_cosines.png", "finetune").color == "blue"
+
+
+@pytest.mark.parametrize("spec, match", [
+    ({"color": "pink", "rect": [0, 0, 1, 1]}, "unknown colour"),
+    ({"color": "red", "rect": [0, 0, 1]}, "rect"),
+    ({"color": "red", "rect": [0.5, 0, 0.4, 1]}, "rect"),
+    ({"color": "red", "rect": [0, 0, 1, 1.2]}, "rect"),
+    ({"color": "red", "rect": [0, 0, 1, 1], "label": "x"}, "keys"),
+])
+def test_load_figures_rejects_bad_boxes(tmp_path, spec, match):
+    path = tmp_path / "figures.yaml"
+    path.write_text(yaml.safe_dump({"a.png": {"b": spec}}), encoding="utf-8")
+    with pytest.raises(ValueError, match=match):
+        load_figures(path)
+
+
+def test_post_marks_match_their_boxes():
+    """Every <jb-mark> in the real post resolves: two to figure boxes, one to a pinned-table box."""
+    page = build_page(CFG)
+    marks = re.findall(r'<span class="jb-mark"( data-state="[a-z_]+")? data-color="([a-z]+)">', page)
+    assert marks == [("", "blue"), (' data-state="ctrl_gap"', "red"), ("", "purple")]
+    assert page.count('class="jb-figure-frame"') == 2
 
 
 def test_viewer_renders_container_and_escaped_data(tmp_path):
@@ -368,8 +436,8 @@ def test_build_page_is_self_contained():
     viewer = re.search(rf'<script type="application/json" id="{VIEWER_DATA_ID}">(.*?)</script>', page, re.S)
     assert json.loads(viewer.group(1)) == json.loads(CFG.viewer.data_file.read_text(encoding="utf-8"))
     states = re.search(r'<script type="application/json" id="jb-table-states">(.*?)</script>', page, re.S)
-    assert len(json.loads(states.group(1))["states"]) == 6
-    for state in ("baseline", "exp1", "exp2", "generalization", "refit", "plain"):
+    assert len(json.loads(states.group(1))["states"]) == 7
+    for state in ("baseline", "exp1", "exp2", "generalization", "refit", "ctrl_gap", "plain"):
         assert f'data-table-state="{state}"' in page
 
 

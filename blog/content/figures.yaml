@@ -1,0 +1,9 @@
+# Coloured outline boxes over figures (blog/figures.py). Per asset file in blog/assets/:
+#   <box id>: {color, rect: [left, top, right, bottom]}   rect in fractions of the image (0 = left / top edge)
+# A phrase in post.html points at a box with <jb-mark figure="<file>" box="<box id>" text="...">, which
+# takes the box's colour. Colours are tables.py COLORS (blog.css --box-<name>); text-cited ones need >= 4.5:1.
+group_cosines.png:                        # 2 x 2 lens-pair panels (results/analysis/lens_cosine/), 2600 x 2240
+  finetune: {color: blue, rect: [0.002, 0.034, 0.999, 0.458]}     # top row: Mclamp vs M, Mctrl vs M
+  clamp: {color: purple, rect: [0.002, 0.462, 0.536, 0.886]}      # bottom left: Mclamp vs Mctrl
+group_cosines_exp2_vs_mctrl.png:          # the purple panel above on its own y axis (zoomed)
+  clamp: {color: purple, rect: [0, 0, 1, 1]}                     # the whole figure

@@ -26,7 +26,7 @@
   var gloss = window.JBGloss.create(D.glosses, document.body);
   var examples = unique(D.runs.map(function (r) { return r.example; }));
   var state = {example: examples[0], model: D.models[0].key, condition: D.conditions[0].key,
-               heat: null, sel: null};
+               heat: bridgeToken(D.runs[0]), sel: null};
   var ui = {};
 
   // ---------- small helpers ----------
@@ -178,6 +178,17 @@
   }
 
   // ---------- heatmap chips and legend ----------
+
+  // The default heatmap token: the run's bridge as a mid-sentence word (" Japan"), else as written
+  // ("Japan"), else none. Function declaration, so `state` can use it above.
+  function bridgeToken(run) {
+    var wanted = [" " + run.bridge, run.bridge];
+    for (var i = 0; i < wanted.length; i++) {
+      var hit = run.tracked.filter(function (t) { return tokenText(t.id) === wanted[i]; })[0];
+      if (hit) return hit.id;
+    }
+    return null;
+  }
 
   function renderChips(run) {
     if (state.heat !== null && !isTracked(run, state.heat)) state.heat = null;

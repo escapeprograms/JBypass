@@ -57,6 +57,9 @@ figure { margin: 1.8rem 0; }
 .jb-figure { text-align: center; }
 .jb-figure img, .jb-figure svg { max-width: 100%; height: auto; }
 .jb-figure svg { width: 560px; }
+/* a figure with outline boxes (figures.yaml): the boxes are placed in percent of this frame */
+.jb-figure-frame { position: relative; display: inline-block; max-width: 100%; }
+.jb-figure-frame img { display: block; }
 
 /* ---------- tables (booktabs) ---------- */
 .jb-scroll { position: relative; overflow-x: auto; }
@@ -194,22 +197,22 @@ figcaption, .jb-caption {
   to { opacity: 1; transform: scale(1); }
 }
 
-/* ---------- numbers cited from a box (the jb-cite placeholder) ---------- */
-/* A static-table citation (no data-state) is always coloured; a pinned-table one only while its state is
-   shown (pinned_table.js sets .is-active), so with scripts off it stays plain. */
-.jb-cite { transition: color 0.25s ease; }
-.jb-cite[data-color="red"] { --cite-color: var(--box-red); }
-.jb-cite[data-color="blue"] { --cite-color: var(--box-blue); }
-.jb-cite[data-color="magenta"] { --cite-color: var(--box-magenta); }
-.jb-cite[data-color="green"] { --cite-color: var(--box-green); }
-.jb-cite[data-color="orange"] { --cite-color: var(--box-orange); }
-.jb-cite[data-color="purple"] { --cite-color: var(--box-purple); }
-.jb-cite:not([data-state]), .jb-cite.is-active { color: var(--cite-color); font-weight: 600; }
+/* ---------- numbers cited from a box (jb-cite) and phrases pointing at a figure box (jb-mark) ---------- */
+/* A static-table citation or a figure mark (no data-state) is always coloured; a pinned-table one only while
+   its state is shown (pinned_table.js sets .is-active), so with scripts off it stays plain. */
+:is(.jb-cite, .jb-mark) { transition: color 0.25s ease; }
+:is(.jb-cite, .jb-mark)[data-color="red"] { --cite-color: var(--box-red); }
+:is(.jb-cite, .jb-mark)[data-color="blue"] { --cite-color: var(--box-blue); }
+:is(.jb-cite, .jb-mark)[data-color="magenta"] { --cite-color: var(--box-magenta); }
+:is(.jb-cite, .jb-mark)[data-color="green"] { --cite-color: var(--box-green); }
+:is(.jb-cite, .jb-mark)[data-color="orange"] { --cite-color: var(--box-orange); }
+:is(.jb-cite, .jb-mark)[data-color="purple"] { --cite-color: var(--box-purple); }
+:is(.jb-cite, .jb-mark):not([data-state]), :is(.jb-cite, .jb-mark).is-active { color: var(--cite-color); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .jb-box { animation: none; }
   .jb-js .jb-pinned { transition: none; }
-  .jb-cite { transition: none; }
+  :is(.jb-cite, .jb-mark) { transition: none; }
 }
 
 @media (max-width: 640px) {

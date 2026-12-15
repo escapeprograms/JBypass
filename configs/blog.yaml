@@ -3,6 +3,7 @@ title: "J-Bypassing: Can a model learn while under J-lens ablations?"
 content_file: ../blog/content/post.html      # the prose, an HTML fragment with <jb-...> placeholder tags
 tables_file: ../blog/content/tables.yaml     # every number on the page, pinned-table states, static tables
 assets_dir: ../blog/assets                   # figures named by <jb-figure src="...">
+figures_file: ../blog/content/figures.yaml   # coloured boxes over figures, and the <jb-mark> phrases that point at them
 katex_dir: ../blog/vendor/katex              # vendored KaTeX (python -m blog.run_fetch_katex)
 katex_version: "0.16.47"                     # the release run_fetch_katex downloads
 out_file: ../blog/dist/index.html            # the built, self-contained page
@@ -15,7 +16,7 @@ viewer:                                      # the lite J-space viewer (step 3: 
     - {key: exp1, label: "\\(M_{\\text{ablate}}\\) (exp1)", adapter: ../runs/mexp-11-15}
     - {key: exp2, label: "\\(M_{\\text{clamp}}\\) (exp2)", adapter: ../runs/mclamp}
   examples:
-    - {dataset: jbypass, name: country-Italy-capital-ferrari, field: prompt}
+    - {dataset: jbypass, name: country-Japan-capital-mount-fuji, field: prompt}
   conditions:
     - {key: none, label: None}
     - {key: bridge, label: Bridge}
