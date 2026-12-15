@@ -79,7 +79,7 @@ figure { margin: 1.8rem 0; }
 .jb-group { text-align: center; }
 .jb-group-row .jb-group { border-bottom: 1px solid var(--rule); }
 .jb-section-row td { font-style: italic; padding-top: 0.5rem; }
-figcaption {
+figcaption, .jb-caption {
   text-align: center;
   font-size: 0.88rem;
   line-height: 1.45;
