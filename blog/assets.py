@@ -11,6 +11,7 @@ KATEX_JS = "katex.min.js"
 KATEX_CSS = "katex.min.css"
 KATEX_AUTO_RENDER = "contrib/auto-render.min.js"
 KATEX_FILES = (KATEX_JS, KATEX_CSS, KATEX_AUTO_RENDER)
+KATEX_LICENSE = "LICENSE"   # MIT; copied into the built page as a comment (it must travel with every copy)
 
 MIME_TYPES = {
     ".png": "image/png",
@@ -57,6 +58,14 @@ def _woff2_source(sources: str, base_dir: Path) -> str:
 def script_json(obj) -> str:
     """Compact JSON for a <script type="application/json"> block; `<` escaped so no value can close it."""
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def html_comment(text: str) -> str:
+    """`text` as an HTML comment on its own lines. ValueError if it holds `--` or ends with `-`, which would
+    end or break the comment."""
+    if "--" in text or text.endswith("-"):
+        raise ValueError("comment text cannot contain '--' or end with '-'")
+    return f"<!--\n{text}\n-->"
 
 
 def script_text(js: str) -> str:

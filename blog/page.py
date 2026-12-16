@@ -13,8 +13,8 @@ from pathlib import Path
 from string import Template
 from typing import Callable
 
-from blog.assets import (KATEX_AUTO_RENDER, KATEX_CSS, KATEX_FILES, KATEX_JS, data_uri, inline_css_urls,
-                         katex_font_files, script_json, script_text)
+from blog.assets import (KATEX_AUTO_RENDER, KATEX_CSS, KATEX_FILES, KATEX_JS, KATEX_LICENSE, data_uri,
+                         html_comment, inline_css_urls, katex_font_files, script_json, script_text)
 from blog.config import BlogConfig
 from blog.figures import Figures, boxes_html, figure_box, load_figures
 from blog.tables import (Tables, load_tables, pinned_cite, pinned_table_html, states_json, static_cite,
@@ -31,6 +31,12 @@ VIEWER_DATA_ID = "jb-viewer-data"   # id of the JSON <script> that blog/static/v
 VIEWER_LABEL = ("Top J-lens token at each position (column) and layer (row), read through the base lens, "
                 "for precomputed runs.")
 DICTIONARY_CREDIT = "Translations: CC-CEDICT · CC BY-SA 4.0."
+# Third-party notice at the top of the built page, followed by KaTeX's license text, so the one file can be
+# sent on its own (blog/NOTICE says the same for the repository).
+PAGE_NOTICE = ("This page embeds KaTeX (https://katex.org), copyright Khan Academy and other contributors, "
+               "under the MIT License below,\nand excerpts of CC-CEDICT "
+               "(https://www.mdbg.net/chinese/dictionary?page=cc-cedict), licensed under CC BY-SA 4.0 "
+               "(https://creativecommons.org/licenses/by-sa/4.0/).")
 
 Renderer = Callable[[dict[str, str]], str]   # placeholder attributes -> HTML
 
@@ -204,6 +210,7 @@ def build_page(cfg: BlogConfig) -> str:
     content = expand(cfg.content_file.read_text(encoding="utf-8"), page_renderers(ctx))
     katex_css, katex_js, auto_render = katex_assets(cfg.katex_dir)
     return Template(_static("blog", "page.html")).substitute(
+        notice=page_notice(cfg.katex_dir),
         title=html.escape(cfg.title),
         katex_css=katex_css,
         blog_css="\n".join(_static(package, name) for package, name in PAGE_STYLES),
@@ -219,13 +226,19 @@ def build_page(cfg: BlogConfig) -> str:
 def katex_assets(katex_dir: Path) -> tuple[str, str, str]:
     """(CSS with fonts as data URIs, katex.min.js, auto-render.min.js) from the vendored folder.
     FileNotFoundError naming the fetch command if any file, font included, is missing."""
-    missing = [name for name in KATEX_FILES if not (katex_dir / name).is_file()]
+    missing = [name for name in KATEX_FILES + (KATEX_LICENSE,) if not (katex_dir / name).is_file()]
     css = "" if missing else (katex_dir / KATEX_CSS).read_text(encoding="utf-8")
     missing += [name for name in katex_font_files(css) if not (katex_dir / name).is_file()]
     if missing:
         raise FileNotFoundError(f"KaTeX files missing in {katex_dir}: {missing[:5]}; run: {FETCH_COMMAND}")
     js, auto_render = ((katex_dir / name).read_text(encoding="utf-8") for name in (KATEX_JS, KATEX_AUTO_RENDER))
     return inline_css_urls(css, katex_dir), js, auto_render
+
+
+def page_notice(katex_dir: Path) -> str:
+    """PAGE_NOTICE and the vendored KaTeX LICENSE as one HTML comment (raises if the license is missing)."""
+    license_text = (katex_dir / KATEX_LICENSE).read_text(encoding="utf-8").strip()
+    return html_comment(f"{PAGE_NOTICE}\n\n{license_text}")
 
 
 def _static(package: str, name: str) -> str:

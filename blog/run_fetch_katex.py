@@ -10,12 +10,11 @@ import argparse
 import urllib.request
 from pathlib import Path
 
-from blog.assets import KATEX_CSS, KATEX_FILES, katex_font_files
+from blog.assets import KATEX_CSS, KATEX_FILES, KATEX_LICENSE, katex_font_files
 from blog.config import DEFAULT_BLOG_CONFIG, load_blog_config
 
 CDN_ROOT = "https://cdn.jsdelivr.net/npm/katex@{version}/"
 USER_AGENT = "Mozilla/5.0 (compatible; static-site-fetch)"   # generic; says nothing about the project
-LICENSE_FILE = "LICENSE"
 
 
 def main() -> None:
@@ -24,7 +23,7 @@ def main() -> None:
     args = parser.parse_args()
     cfg = load_blog_config(args.blog_config)
     root = CDN_ROOT.format(version=cfg.katex_version)
-    fetch(root + LICENSE_FILE, cfg.katex_dir / LICENSE_FILE)
+    fetch(root + KATEX_LICENSE, cfg.katex_dir / KATEX_LICENSE)
     for name in KATEX_FILES:
         fetch(root + "dist/" + name, cfg.katex_dir / name)
     css = (cfg.katex_dir / KATEX_CSS).read_text(encoding="utf-8")

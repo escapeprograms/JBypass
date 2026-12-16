@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from blog.assets import data_uri, inline_css_urls, katex_font_files, script_json, script_text
+from blog.assets import data_uri, html_comment, inline_css_urls, katex_font_files, script_json, script_text
 from blog.config import DEFAULT_BLOG_CONFIG, load_blog_config
 from blog.figures import FigureBox, boxes_html, figure_box, load_figures
 from blog.page import (EXPORT_COMMAND, RENDERERS, VIEWER_DATA_ID, PageContext, build_page, expand, katex_assets,
@@ -227,6 +227,13 @@ def test_script_guards():
     assert json.loads(script_json({"a": "</script>"})) == {"a": "</script>"}
 
 
+def test_html_comment_guards():
+    assert html_comment("a\nb") == "<!--\na\nb\n-->"
+    for bad in ("a -- b", "a-"):
+        with pytest.raises(ValueError, match="comment"):
+            html_comment(bad)
+
+
 def test_data_uri(tmp_path):
     path = tmp_path / "x.png"
     path.write_bytes(PNG_BYTES)
@@ -420,7 +427,9 @@ def test_katex_assets_missing_names_fetch_command(tmp_path):
 
 def test_build_page_is_self_contained():
     page = build_page(CFG)
-    assert page.startswith("<!DOCTYPE html>")
+    assert page.startswith("<!DOCTYPE html>\n<!--\nThis page embeds KaTeX")
+    head = page[:page.index("-->")]                                 # the third-party notice travels with the page
+    assert "Copyright (c) 2013-2020 Khan Academy" in head and "CC BY-SA 4.0" in head
     assert "<jb-" not in page
     assert "<script src" not in page.lower()
     assert '<link rel="stylesheet"' not in page.lower()
