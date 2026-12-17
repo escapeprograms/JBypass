@@ -1,0 +1,21 @@
+# Settings for GRPO under an ablation (python -m rl.run_grpo) and the pass@k eval that sizes it. Paths are relative to this file's folder.
+# Model, LoRA, band and clamp_z come from run.yaml; rollouts are at most EvalConfig.max_answer_tokens (5) tokens.
+temperature: 1.0                              # sampling temperature of rollouts and pass@k samples; the loss scores log softmax(logits / temperature)
+
+grpo:                                         # group_size chosen from base M's pass@k, learning_rate from a 30-step test (rl/README.md); steps was a first guess (reward levelled off by about step 100)
+  learning_rate: 5.0e-5                       # AdamW learning rate on the LoRA weights
+  items_per_step: 32                          # B: items per optimiser step (one AdamW step per batch of rollouts)
+  group_size: 16                              # G: rollouts per item; a group whose rewards are all equal gives no gradient
+  steps: 200                                  # optimiser steps (fixed count, no early stopping); items cycle in a fresh seeded shuffle each pass
+  save_every: 25                              # adapter checkpoint to <out>/step_NNNN/ every this many steps
+  seed: 0                                     # item order and the rollout sampling generator
+
+pass_at_k:                                    # python -m rl.run_pass_at_k: n samples per item and condition
+  split_file: ../results/splits_expanded.json # the split file the exp 2 adapters trained on
+  splits: [train, test_unseen]                # splits sampled; one figure panel each
+  conditions: [none, bridge_clamp, bridge]    # clean, clamped and zero-ablated bridge (must be in rl.config.RL_CONDITIONS)
+  n_samples: 64                               # n: completions per item and condition
+  k_values: [1, 2, 4, 8, 16, 32, 64]          # k of each pass@k (each <= n_samples)
+  group_sizes: [2, 4, 8, 16, 32]              # G of each "share of groups with mixed rewards" (each <= n_samples)
+  seed: 0                                     # sampling seed, combined with the item so results do not depend on order or --limit
+  out_dir: ../results/grpo/pass_at_k          # <out_dir>/<tag>/pass_at_k.json and its figures

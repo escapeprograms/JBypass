@@ -9,7 +9,7 @@ from model.lora import adapter_disabled, attach_lora, load_adapter, save_adapter
 from model.prompts import chat_prompt
 from model.training import example_batches, train
 
-from conftest import LORA, TRAIN, build_gpt2, build_qwen
+from conftest import LORA, TRAIN, build_gpt2, build_qwen, perturb_adapter
 from dummies import Identity, ZeroOut
 
 EXAMPLES = [   # (question, answer); train is generic over the example type
@@ -23,15 +23,6 @@ def chat_text(lm, example):
     """to_text for the toy examples: (chat-formatted question, answer)."""
     return chat_prompt(lm, example[0]), example[1]
 PROMPT = ["Question: what is two plus two?"]
-
-
-def perturb_adapter(lm):
-    """LoRA B starts at zero (adapter is a no-op); give it values so it changes outputs."""
-    generator = torch.Generator().manual_seed(3)
-    with torch.no_grad():
-        for name, param in lm.hf_model.named_parameters():
-            if "lora_B" in name:
-                param.copy_(torch.randn(param.shape, generator=generator) * 0.5)
 
 
 # --- data ---------------------------------------------------------------------

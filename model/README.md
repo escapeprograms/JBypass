@@ -3,7 +3,7 @@
 Loads a causal LM described by a model profile and provides inference, LoRA fine-tuning,
 and a hook framework for reading and editing the residual stream. It knows nothing about
 lenses or datasets: the J-space maths lives in `jspace/` and plugs in through
-`hooks.Intervention`. Dependencies run one way: `model` ← `jspace` ← `evaluation` ← `finetune`.
+`hooks.Intervention`. Dependencies run one way: `model` ← `jspace` ← `evaluation` ← `finetune` ← `rl`.
 
 Nothing here names a model attribute except `loading.py`, which reads the paths from the
 profile. Switching models is `model:` in `configs/run.yaml` or `--model` on any command.
@@ -58,7 +58,10 @@ python -m model.run_smoke    [--model qwen3-0.6b]   # GPU end-to-end check
 - `forward_residuals(lm, enc, layers, interventions=())`: `{layer: [batch, seq, d]}` residuals of one forward pass, post-intervention (the capture is opened inside `apply_interventions`), in the model's dtype.
 - `sequence_nll(lm, enc, interventions=())`: summed NLL and token count per row over each row's real tokens after the first.
 - `sequence_loss(lm, texts, interventions=())`: `[batch]` mean NLL (exp gives perplexity).
-- `greedy_tokens(lm, enc, max_new_tokens, interventions_for)`: `[batch, n_new]` greedy tokens; calls `interventions_for` before every step with the grown sequence; stops once every row has produced EOS. No KV cache (`TODO(debt)`).
+- `PickNext = Callable[[Tensor], Tensor]`: the last position's `[batch, vocab]` logits -> `[batch]` next ids.
+- `_grow_tokens(lm, enc, max_new_tokens, interventions_for, pick)`: the shared decoding loop: `[batch, n_new]` tokens chosen by `pick`; calls `interventions_for` before every step with the grown sequence; stops once every row has produced EOS. No KV cache (`TODO(debt)`).
+- `greedy_tokens(lm, enc, max_new_tokens, interventions_for)`: `[batch, n_new]` greedy tokens (`_grow_tokens` with argmax).
+- `sampled_tokens(lm, enc, max_new_tokens, interventions_for, temperature, generator)`: `[batch, n_new]` tokens drawn by `torch.multinomial` from `softmax(logits.float() / temperature)` with `generator` (a `torch.Generator` on the model's device); same loop and early stop. Tokens after a row's first EOS are meaningless; the caller cuts them. Used by `rl.rollouts.sample_group` (GRPO rollouts and pass@k samples).
 - `generate(lm, prompts, settings, interventions=())`: greedy text continuation built on `greedy_tokens`; new text only, stopped at EOS.
 
 ### `data.py` — training batches, generic over the example type

@@ -111,3 +111,12 @@ def synthetic_stats(js, seed: int = 0) -> ReadoutStats:
         std=torch.rand(shape, generator=generator) + 0.1, count=torch.ones(vocab, dtype=torch.long),
         model=js.lm.profile.name, n_texts=1,
     )
+
+
+def perturb_adapter(lm):
+    """LoRA B starts at zero (adapter is a no-op); give it values so it changes outputs."""
+    generator = torch.Generator().manual_seed(3)
+    with torch.no_grad():
+        for name, param in lm.hf_model.named_parameters():
+            if "lora_B" in name:
+                param.copy_(torch.randn(param.shape, generator=generator) * 0.5)

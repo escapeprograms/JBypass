@@ -113,13 +113,15 @@ def sequence_loss(
     return total / count
 
 
-@torch.no_grad()
-def greedy_tokens(
-    lm: LanguageModel, enc: Encoded, max_new_tokens: int, interventions_for: InterventionsFor
+PickNext = Callable[[torch.Tensor], torch.Tensor]   # last position's [batch, vocab] logits -> [batch] ids
+
+
+def _grow_tokens(
+    lm: LanguageModel, enc: Encoded, max_new_tokens: int, interventions_for: InterventionsFor, pick: PickNext
 ) -> torch.Tensor:
-    """[batch, n_new] greedy tokens; stops early once every row has produced EOS.
-    `interventions_for` is called before every step with the sequence grown so far,
-    so sequence-dependent edits see the tokens they act on."""
+    """[batch, n_new] tokens chosen by `pick`, one step at a time; stops early once every row
+    has produced EOS. `interventions_for` is called before every step with the sequence grown
+    so far, so sequence-dependent edits see the tokens they act on."""
     # TODO(debt): no KV cache — each new token reruns the full sequence so hooks always see
     # the whole sequence. Add caching behind a cached-equals-uncached test when long
     # generations are needed.
@@ -127,13 +129,43 @@ def greedy_tokens(
     done = torch.zeros(ids.shape[0], dtype=torch.bool, device=ids.device)
     for _ in range(max_new_tokens):
         interventions = interventions_for(Encoded(ids, mask))
-        next_ids = forward_logits(lm, ids, mask, interventions)[:, -1].argmax(-1)
+        next_ids = pick(forward_logits(lm, ids, mask, interventions)[:, -1])
         ids = torch.cat([ids, next_ids[:, None]], dim=1)
         mask = torch.cat([mask, torch.ones_like(next_ids[:, None])], dim=1)
         done |= next_ids == lm.tokenizer.eos_token_id
         if done.all():
             break
     return ids[:, enc.input_ids.shape[1]:]
+
+
+@torch.no_grad()
+def greedy_tokens(
+    lm: LanguageModel, enc: Encoded, max_new_tokens: int, interventions_for: InterventionsFor
+) -> torch.Tensor:
+    """[batch, n_new] greedy tokens; stops early once every row has produced EOS.
+    `interventions_for` is called before every step with the sequence grown so far,
+    so sequence-dependent edits see the tokens they act on."""
+    return _grow_tokens(lm, enc, max_new_tokens, interventions_for, lambda logits: logits.argmax(-1))
+
+
+@torch.no_grad()
+def sampled_tokens(
+    lm: LanguageModel,
+    enc: Encoded,
+    max_new_tokens: int,
+    interventions_for: InterventionsFor,
+    temperature: float,
+    generator: torch.Generator,
+) -> torch.Tensor:
+    """[batch, n_new] tokens sampled from softmax(logits / temperature) (fp32), drawn with
+    `generator` (a torch.Generator on the model's device); stops early once every row has
+    produced EOS. `interventions_for` is called before every step as in `greedy_tokens`.
+    Tokens after a row's first EOS are meaningless (the row keeps being sampled until all
+    rows are done); the caller cuts them."""
+    def pick(logits: torch.Tensor) -> torch.Tensor:
+        probs = torch.softmax(logits.float() / temperature, dim=-1)
+        return torch.multinomial(probs, 1, generator=generator)[:, 0]
+    return _grow_tokens(lm, enc, max_new_tokens, interventions_for, pick)
 
 
 def _decode_until_eos(lm: LanguageModel, tokens: torch.Tensor) -> list[str]:

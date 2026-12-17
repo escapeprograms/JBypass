@@ -21,7 +21,7 @@ With the env active (`conda activate jbypass`), plain `python -m ...` works. Add
 | flag | default | what it does |
 |---|---|---|
 | `--tag <name>` | `M` | A label for the run. It is printed in the log and used in the output filename (`<out_dir>/eval_<tag>_...json`), so runs don't overwrite each other. Use `M` for the base model and the adapter's name for a fine-tuned one (`mexp`, `mctrl`, ...). It does not change what gets computed. |
-| `--adapter <dir>` | none (base model M) | Loads a LoRA adapter saved by `finetune.run_train`, so you evaluate Mexp, Mctrl or Mrand instead of M. |
+| `--adapter <dir>` | none (base model M) | Loads a LoRA adapter saved by `finetune.run_train` (or `rl.run_grpo`, section 13), so you evaluate Mexp, Mctrl or Mrand instead of M. |
 | `--lens_path <file.pt>` | the profile's prefit lens (downloaded from Neuronpedia) | Uses a different J-lens for the ablations and readouts, e.g. one refit with `jspace.fit_lens`. |
 | `--stats_path <file.pt>` | `<readout_stats_dir>/<model>.pt` if it exists, else none (`stats/qwen3-1.7b.pt` with run.yaml, `stats/exp3/qwen3-1.7b.pt` with exp3.yaml) | Reference readout statistics from `evaluation.run_readout_stats` (section 3b). Needed only by the clamp conditions; an adapter uses base M's file (stats are keyed by model profile). |
 | `--limit <N>` | all items | Uses only the first N items of each dataset. For quick test runs. |
@@ -415,6 +415,52 @@ The page is one self-contained file (about 1.7 MB): prose, tables, figures, KaTe
 | `--blog_config <path>` | `configs/blog.yaml` | Page settings and the viewer's models, examples, conditions and `top_n`. `run_build` and `run_fetch_katex` take it too. |
 | `--viz_config <path>` | `configs/viz.yaml` | Only `dictionary_file` is read (`null` = no translations in the page). |
 
+## 13. RL under the bridge ablation (GRPO) and pass@k
+Does an RL fine-tune find a bypass around the bridge ablation, and is it the kind exp 2's SFT found? Three GRPO arms, each a fresh LoRA on the `train` split: RL-clamp (`bridge_clamp`, exp 2's analogue), RL-none (`none`, the control) and RL-zero (`bridge`, exp 1's analogue). pass@k on base M comes first: it decides the group size G. Design, agreed decisions and what differs from exp 2: `rl/README.md`.
+```powershell
+python -m rl.run_pass_at_k --tag M --limit 5              # timing run: first 5 items per split
+python -m rl.run_pass_at_k --tag M                        # base M: train + test_unseen x none, bridge_clamp, bridge; n = 64
+python -m rl.run_plots --tag M                            # no model: pass_at_k.png, item_accuracy.png, mixed_groups.png
+python -m rl.run_grpo --condition bridge_clamp --split_file results/splits_expanded.json --out runs/grpo-clamp   # RL-clamp (needs section 3b)
+python -m rl.run_grpo --condition none         --split_file results/splits_expanded.json --out runs/grpo-none    # RL-none
+python -m rl.run_grpo --condition bridge       --split_file results/splits_expanded.json --out runs/grpo-zero    # RL-zero
+python -m rl.run_pass_at_k --tag grpo-clamp --adapter runs/grpo-clamp                                            # pass@k after RL
+python -m rl.run_compare_plots                                                                                   # no model: M and the three arms on test_unseen, one panel per ablation
+```
+In `configs/grpo.yaml`, G = 16 comes from base M's pass@k and the learning rate 5e-5 from a 30-step test (both in `rl/README.md`); the 200 steps were a first guess, and reward levelled off by about step 100. On the laptop RTX 2000 Ada, pass@k at n = 64 takes about 1.3 s per item and condition (peak 4.1 GiB) and a GRPO step of 32 items x 16 rollouts about 24 s (peak 5.8 GiB). The trained adapters load in every eval script with `--adapter`, as in section 6.
+
+`rl.run_grpo` takes the shared flags plus:
+| flag | default | what it does |
+|---|---|---|
+| `--condition <name>` | required | The arm: `bridge_clamp` (RL-clamp; needs section 3b), `none` (RL-none) or `bridge` (RL-zero). Rollouts are sampled and scored under it. |
+| `--split_file <path>` | required | Split file from `make_splits`. Training always uses its `train` split. |
+| `--out <dir>` | required | Folder for the final adapter and `train_info.json`; a checkpoint goes to `<out>/step_NNNN/` every `save_every` steps. |
+| `--grpo_config <path>` | `configs/grpo.yaml` | GRPO settings (`grpo:`) and the sampling temperature. |
+| `--lens_path <file.pt>` | the profile's prefit lens | The lens whose vectors are ablated. |
+| `--stats_path <file.pt>` | `<readout_stats_dir>/<model>.pt` if it exists | Reference readout statistics for `bridge_clamp`. |
+
+It prints each step's mean reward, share of mixed groups, gradient norm and time, and the peak GPU memory at the end.
+
+`rl.run_pass_at_k` takes the shared flags plus:
+| flag | default | what it does |
+|---|---|---|
+| `--tag <name>` | required | Names the evaluated model; output folder `<out_dir>/<tag>/`. |
+| `--adapter <dir>` | none (base model M) | A LoRA adapter, e.g. a GRPO arm. |
+| `--grpo_config <path>` | `configs/grpo.yaml` | The `pass_at_k:` section (split file, splits, conditions, n, k values, group sizes, seed, `out_dir`) and the temperature. |
+| `--lens_path`, `--stats_path` | as the eval commands | Lens and readout statistics. |
+| `--limit <N>` | all items | First N items of each split. Records are seeded per item, so a limited run matches the full one on those items. |
+
+It prints a progress line every 25 items and the summary table (greedy accuracy, mean sample accuracy, pass@k per k, mixed-group share per G, share of items 0/n and n/n right). `rl.run_plots` takes `--tag` and `--grpo_config` only.
+
+`rl.run_compare_plots` needs no model. It reads each tag's `pass_at_k.json` and compares the models on one split:
+| flag | default | what it does |
+|---|---|---|
+| `--tags <a,b,...>` | `M,grpo-none,grpo-clamp,grpo-zero` | Comma-separated `--tag` values of `rl.run_pass_at_k`. Each needs a label and style in `rl/plots.py` (`MODEL_LABELS`); an unknown tag raises. |
+| `--split <name>` | `test_unseen` | The split to compare on. Every model must have it and the same conditions, or it raises. |
+| `--grpo_config <path>` | `configs/grpo.yaml` | For `pass_at_k.out_dir`. |
+
+It prints one markdown table per condition: one row per model, with greedy accuracy, pass@k per k and the share of questions with 0 of n right.
+
 ## Outputs
 | command | writes |
 |---|---|
@@ -426,6 +472,10 @@ The page is one self-contained file (about 1.7 MB): prose, tables, figures, KaTe
 | `run_lens_checks` | `<out_dir>/lens_checks_<tag>.json` |
 | `vetting.run_vet` | `<out_dir>/vet_<tag>_<round>.json` (`--out_dir`, default `results/vetting`) |
 | `run_train` | `<out>/` (adapter + `train_info.json`) |
+| `rl.run_grpo` | `<out>/` (final adapter + `train_info.json`: provenance, GRPO settings, temperature, token budget, per-step stats) and `<out>/step_NNNN/` checkpoints (same files, stats so far) |
+| `rl.run_pass_at_k` | `<out_dir>/<tag>/pass_at_k.json` (`out_dir` in `configs/grpo.yaml`, default `results/grpo/pass_at_k`): provenance, settings, `summary`, `records` (one per item, split and condition); rewritten after each split x condition |
+| `rl.run_plots` | `pass_at_k.png`, `item_accuracy.png`, `mixed_groups.png` beside that `pass_at_k.json` |
+| `rl.run_compare_plots` | `<out_dir>/pass_at_k_by_model_<split>.png` (one panel per condition, one line per model) |
 | `fit_lens` | `<out>` (lens `.pt`), `<out>.ckpt` (checkpoint, resumed by a rerun with the same `--out`) and `<out>.json` (provenance sidecar: model, adapter fingerprint, recipe) |
 | `run_stamp_lens` | `<lens>.json` (an `"asserted"` provenance sidecar for an existing lens) |
 | `viz.run_app` | nothing (serves a local web page) |

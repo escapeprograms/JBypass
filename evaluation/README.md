@@ -3,7 +3,7 @@
 Evaluation suite for the baselines and the main experiment. It measures accuracy on two-hop and one-hop prompts under each ablation condition, checks that the J-lens setup reproduces the paper, analyzes how a model gets around the ablation (lens readout and linear probes), and checks perplexity.
 Primary metric (proposal): exact match of a short greedy continuation, counting synonyms ("8" or "eight") and skipping filler like "a" or "the". The paper's stricter metric (greedy next token equals the answer) is recorded alongside it. On a 1.7B model that metric is harsh, because filler or a bare space before a digit often wins the first token.
 
-Depends on `jspace/` and `model/`: models are loaded from the profile by `model.loading.load_model`, decoding and losses are `model.inference`, and ablations are `model.hooks.Intervention`s. `finetune/` reuses the dataset, the conditions and `readable_items`.
+Depends on `jspace/` and `model/`: models are loaded from the profile by `model.loading.load_model`, decoding and losses are `model.inference`, and ablations are `model.hooks.Intervention`s. `finetune/` reuses the dataset, the conditions and `readable_items`; `rl/` also reuses `matches`, `score_one` and `item_rng`.
 
 ## Run order
 ```

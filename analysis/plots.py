@@ -1,5 +1,7 @@
 """The analysis figures, built on matplotlib.figure.Figure directly (no pyplot, no global rcParams).
-Each function returns the Figure; analysis/files.py saves it. The only module that imports matplotlib.
+Each function returns the Figure; analysis/files.py saves it. The shared house style (surface and text
+colours, font, sizes, axes styling, legend, font finish) comes from analysis/plot_style.py; the constants
+here are specific to the lens figures.
 
 A panel is `(title, data)`. rank_curves, group_ranks and group_cosines draw one panel per comparison,
 PANEL_COLUMNS per row on a shared y axis; layer_summary draws the main comparison in detail, then the whole-vocabulary
@@ -18,20 +20,16 @@ from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from matplotlib.text import Text
 from matplotlib.ticker import FuncFormatter
 
 from analysis.lens_cosine import LensComparison, rank_order
+from analysis.plot_style import (
+    AXIS_LINE, LEGEND_ONE_ROW, MARKER_RING, MARKER_SIZE, REFERENCE_LINE_WIDTH, SERIES_LINE_WIDTH, SIZES, SURFACE,
+    TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, figure_legend, finish, style_axes,
+)
 from analysis.tokens import COMMON_WORD, OTHER_BRIDGE, TRAIN_BRIDGE
 
-SURFACE = "#fcfcfb"
-TEXT_PRIMARY = "#0b0b0b"
-TEXT_SECONDARY = "#52514e"
-TEXT_MUTED = "#898781"
-GRID = "#e1e0d9"
-AXIS_LINE = "#c3c2b7"
 BAND_WASH = "#ecebe5"
-FONT_FAMILY = ["Segoe UI", "DejaVu Sans"]
 LAYER_RAMP = ["#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6",
               "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b"]
 LAYER_CMAP = LinearSegmentedColormap.from_list("layer_depth", LAYER_RAMP)
@@ -51,17 +49,10 @@ MIDDLE_PERCENTILE = 50.0
 MIDDLE_LABEL = "middle of the vocabulary"
 
 LAYER_LINE_WIDTH = 0.9      # points (about 1.2 px)
-SERIES_LINE_WIDTH = 1.5     # points (about 2 px)
-REFERENCE_LINE_WIDTH = 0.8  # points (about 1 px)
 REFERENCE_STYLE = dict(color=TEXT_MUTED, linewidth=REFERENCE_LINE_WIDTH, linestyle="-")
-MARKER_SIZE = 6.0           # points across (about 8 px)
-MARKER_RING = 1.5           # points (about 2 px), in the surface colour
 SPREAD = (0.05, 0.95)       # whole-vocabulary quantiles of the wash in layer_summary_figure
 MEDIAN = 0.5
 WASH_ALPHA = 0.1
-SIZES = {"title": 12, "label": 10, "tick": 9, "legend": 9}
-LEGEND_ONE_ROW = 4           # most legend entries kept on one row below a figure
-LEGEND_COLUMNS = 3           # columns of a legend longer than LEGEND_ONE_ROW
 LEGEND_NARROW = 2            # most legend columns below a figure one panel wide
 PANEL_COLUMNS = 2            # panels per row in rank_curves_figure, group_ranks_figure and group_cosines_figure
 PANEL_WIDTH = 6.5            # inches per panel
@@ -83,13 +74,13 @@ def rank_curves_figure(panels: list[tuple[str, LensComparison]]) -> Figure:
     layers = _common_layers([cmp for _, cmp in panels])
     for ax, (title, cmp) in zip(grid.flat, panels):
         _layer_curves(ax, cmp)
-        _style_axes(ax, title, "word rank (0 = least similar)")
+        style_axes(ax, title, "word rank (0 = least similar)")
         ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:,.0f}"))
     _first_column_ylabel(grid, "cosine similarity")
     _layer_colorbar(fig, grid, layers)
     fig.suptitle("How far each word's J-lens vector turned, per layer", color=TEXT_PRIMARY,
                  fontsize=SIZES["title"])
-    return _finish(fig)
+    return finish(fig)
 
 
 def _panel_grid(n_panels: int) -> tuple[int, int]:
@@ -148,8 +139,8 @@ def layer_summary_figure(main: tuple[str, dict[int, dict[float, float]]],
     handles += _reference_lines(ax, layers, extras, control)
     _layer_panel(ax, layers, band, band_label, f"Median cosine similarity per layer: {main_title}")
     ax.set_ylabel("cosine similarity", color=TEXT_SECONDARY, fontsize=SIZES["label"])
-    _figure_legend(fig, handles)
-    return _finish(fig)
+    figure_legend(fig, handles)
+    return finish(fig)
 
 
 def _reference_lines(ax, layers: list[int], extras: list[tuple[str, dict]], control: tuple[str, dict]) -> list[Line2D]:
@@ -171,7 +162,7 @@ def group_ranks_figure(panels: list[tuple[str, dict[str, dict[int, dict]]]],
     fig, grid = _group_panels_figure(panels, band, band_label, _rank_panel, "mean percentile rank (0 = least similar)",
                                      "Where each word group falls in the similarity ranking, per layer")
     grid[0, 0].set_ylim(0, 100)
-    return _finish(fig)
+    return finish(fig)
 
 
 def _rank_panel(ax, stats: dict[str, dict[int, dict]]) -> tuple[list[int], list]:
@@ -189,7 +180,7 @@ def group_cosines_figure(panels: list[tuple[str, tuple[dict[str, dict[int, dict]
     fig, grid = _group_panels_figure(panels, band, band_label, _cosine_panel, "median cosine similarity",
                                      "Median cosine of each word group's J-lens vector, per layer")
     _cosine_y_axis(grid[0, 0])
-    return _finish(fig)
+    return finish(fig)
 
 
 def _cosine_panel(ax, data: tuple[dict[str, dict[int, dict]], dict[int, dict[float, float]]]) -> tuple[list[int], list]:
@@ -218,7 +209,7 @@ def _group_panels_figure(panels: list[tuple[str, object]], band: list[int], band
         _layer_panel(ax, layers, band, band_label, panel_title)
     _first_column_ylabel(grid, ylabel)
     fig.suptitle(title, color=TEXT_PRIMARY, fontsize=SIZES["title"])
-    _figure_legend(fig, handles, LEGEND_ONE_ROW if grid.shape[1] > 1 else LEGEND_NARROW)
+    figure_legend(fig, handles, LEGEND_ONE_ROW if grid.shape[1] > 1 else LEGEND_NARROW)
     return fig, grid
 
 
@@ -250,7 +241,7 @@ def _vocab_median_line(ax, layers: list[int], quantiles: dict[int, dict[float, f
 def _layer_panel(ax, layers: list[int], band: list[int], band_label: str, title: str) -> None:
     """Shared layout of a per-layer panel: band shaded and labelled, styled axes, one tick every two layers."""
     _shade_band(ax, band, band_label)
-    _style_axes(ax, title, "layer")
+    style_axes(ax, title, "layer")
     ax.set_xlim(layers[0] - 0.5, layers[-1] + 0.5)
     ax.set_xticks(layers[::2])
 
@@ -297,14 +288,6 @@ def _handle(key: str, label: str) -> Line2D:
                   markersize=MARKER_SIZE, markeredgecolor=SURFACE, markeredgewidth=MARKER_RING, label=label)
 
 
-def _figure_legend(fig: Figure, handles: list, max_columns: int = LEGEND_ONE_ROW) -> None:
-    """The legend below the plot, so it never covers data: one row for up to max_columns entries,
-    else min(LEGEND_COLUMNS, max_columns) columns."""
-    ncols = len(handles) if len(handles) <= max_columns else min(LEGEND_COLUMNS, max_columns)
-    fig.legend(handles=handles, loc="outside lower center", ncols=ncols, frameon=False, fontsize=SIZES["legend"],
-               labelcolor=TEXT_PRIMARY)
-
-
 def _layer_color(row: int, layers: list[int]):
     return LAYER_CMAP(row / max(1, len(layers) - 1))
 
@@ -316,20 +299,6 @@ def _layer_colorbar(fig: Figure, grid: np.ndarray, layers: list[int]) -> None:
     bar.set_label("layer", color=TEXT_SECONDARY, fontsize=SIZES["label"])
     bar.outline.set_edgecolor(AXIS_LINE)
     bar.ax.tick_params(colors=TEXT_MUTED, labelsize=SIZES["tick"])
-
-
-def _style_axes(ax, title: str, xlabel: str) -> None:
-    """Surface background, solid hairline grid, no top/right spines, muted ticks, text in text colours."""
-    ax.set_facecolor(SURFACE)
-    ax.set_title(title, color=TEXT_PRIMARY, fontsize=SIZES["label"] + 1)
-    ax.set_xlabel(xlabel, color=TEXT_SECONDARY, fontsize=SIZES["label"])
-    ax.grid(True, color=GRID, linewidth=0.5, linestyle="-")
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(AXIS_LINE)
-    ax.tick_params(colors=AXIS_LINE, labelcolor=TEXT_MUTED, labelsize=SIZES["tick"])
 
 
 @dataclass(frozen=True)
@@ -354,7 +323,7 @@ def paper_figure(fig: Figure, layout: PaperLayout) -> Figure:
     for ax in panels:
         _paper_axes(ax, sizes)
     _place_legend(fig, panels, layout, sizes["legend"])
-    return _finish(fig)
+    return finish(fig)
 
 
 def _paper_axes(ax, sizes: dict[str, float]) -> None:
@@ -382,12 +351,3 @@ def _place_legend(fig: Figure, panels: list, layout: PaperLayout, fontsize: floa
         return
     panels[layout.legend_panel].legend(handles, labels, loc=layout.legend_loc, bbox_to_anchor=layout.legend_anchor,
                                        fontsize=fontsize, labelcolor=PAPER_INK, **PAPER_LEGEND_STYLE)
-
-
-def _finish(fig: Figure) -> Figure:
-    """Set the font on every text, including tick labels created later at draw time."""
-    for ax in fig.axes:
-        ax.tick_params(labelfontfamily=FONT_FAMILY)
-    for text in fig.findobj(Text):
-        text.set_fontfamily(FONT_FAMILY)
-    return fig

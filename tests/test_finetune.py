@@ -1,13 +1,17 @@
 """Training under an eval condition (finetune/) on tiny models with a synthetic lens, CPU."""
 
+import argparse
 import math
 
+import pytest
 import torch
 
 from evaluation.conditions import CONDITIONS
+from evaluation.config import EvalConfig
 from evaluation.data_loading import TwoHopItem
 from finetune.ablated import condition_factory, item_text
-from finetune.config import TRAIN_CONDITIONS
+from finetune.config import TRAIN_CONDITIONS, FinetuneConfig
+from finetune.setup import add_training_args, training_provenance
 from jspace import ReadoutClamp
 from jspace.interventions import ProjectOut
 from model.config import TrainSettings
@@ -34,6 +38,24 @@ def test_item_text_is_raw_prompt_and_spaced_answer(qwen_lm):
 
 def test_training_conditions_are_eval_conditions():
     assert set(TRAIN_CONDITIONS) <= set(CONDITIONS) and "bridge" in TRAIN_CONDITIONS
+
+
+def test_training_args_take_the_given_conditions():
+    parser = argparse.ArgumentParser()
+    add_training_args(parser, ("none", "bridge"))
+    args = parser.parse_args(["--condition", "bridge", "--split_file", "s.json", "--out", "o"])
+    assert (args.condition, args.lens_path, args.stats_path, args.model) == ("bridge", None, None, None)
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--condition", "random_tok", "--split_file", "s.json", "--out", "o"])
+
+
+def test_training_provenance_keys_in_train_info_order(qwen_lm):
+    js = synthetic_js(qwen_lm)
+    args = argparse.Namespace(condition="bridge", split_file="s.json", stats_path=None)
+    info = training_provenance(args, js, FinetuneConfig(), EvalConfig(), seed=7)
+    assert list(info) == ["condition", "seed", "ablation_seed", "split_file", "split", "stats_path", "clamp_z", "band"]
+    assert (info["seed"], info["ablation_seed"], info["stats_path"]) == (7, EvalConfig().seed, None)
+    assert info["band"] == js.band and info["split"] == FinetuneConfig().split
 
 
 def test_condition_factory_builds_one_per_row_ablation_per_batch(lm):

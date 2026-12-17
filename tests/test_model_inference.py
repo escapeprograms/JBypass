@@ -4,8 +4,8 @@ import torch
 
 from model.config import GenerationSettings
 from model.inference import (
-    encode, forward_logits, forward_residuals, generate, greedy_tokens, next_token_logits, sequence_loss,
-    sequence_nll,
+    encode, forward_logits, forward_residuals, generate, greedy_tokens, next_token_logits, sampled_tokens,
+    sequence_loss, sequence_nll,
 )
 from model.loading import LanguageModel
 from model.prompts import chat_prompt
@@ -115,6 +115,36 @@ def test_greedy_tokens_calls_provider_once_per_step_with_grown_sequence(lm):
     assert widths == [enc.input_ids.shape[1] + i for i in range(3)]
     torch.testing.assert_close(seen[-1].input_ids[:, -2:], tokens[:, :2])
     assert all(s.attention_mask.shape == s.input_ids.shape for s in seen)
+
+
+def _generator(lm, seed: int) -> torch.Generator:
+    return torch.Generator(device=lm.device).manual_seed(seed)
+
+
+def test_sampled_tokens_at_very_low_temperature_equal_greedy(lm):
+    enc = encode(lm, PROMPTS)
+    greedy = greedy_tokens(lm, enc, 4, lambda e: ())
+    sampled = sampled_tokens(lm, enc, 4, lambda e: (), 1e-6, _generator(lm, 0))
+    assert torch.equal(sampled, greedy)
+
+
+def test_sampled_tokens_same_seed_same_tokens_other_seed_differs(lm):
+    enc = encode(lm, PROMPTS)
+    def sample(seed):
+        return sampled_tokens(lm, enc, 6, lambda e: (), 1.0, _generator(lm, seed))
+    assert torch.equal(sample(0), sample(0))
+    assert not torch.equal(sample(0), sample(1))   # near-uniform logits on the tiny random model
+
+
+def test_sampled_tokens_calls_provider_once_per_step(lm):
+    enc = encode(lm, PROMPTS[:2])
+    seen = []
+    def provider(step_enc):
+        seen.append(step_enc.input_ids.shape[1])
+        return ()
+    tokens = sampled_tokens(lm, enc, 3, provider, 1.0, _generator(lm, 0))
+    assert tokens.shape[1] == 3
+    assert seen == [enc.input_ids.shape[1] + i for i in range(3)]
 
 
 def _reference_greedy(lm, prompts, n_tokens, interventions):

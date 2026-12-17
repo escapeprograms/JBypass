@@ -107,7 +107,7 @@ def titled_panels(cfg: AnalysisConfig, values: dict) -> list[tuple]:
 
 def summary_figure(cfg: AnalysisConfig, quantiles: dict[str, dict], stats: dict[str, dict], band):
     """layer_summary.png's Figure: main in detail, the other panels as extra median lines (in panel
-    order), the control in gray. (No return annotation: only analysis.plots imports matplotlib.)"""
+    order), the control in gray. (No return annotation: this module does not import matplotlib.)"""
     panel = {name: (cfg.titles[name], quantiles[name]) for name in cfg.panels}
     extras = [panel[name] for name in cfg.panels if name not in (cfg.main, cfg.control)]
     return layer_summary_figure(panel[cfg.main], stats[cfg.main], extras, panel[cfg.control], band, cfg.band_label)
